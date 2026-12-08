@@ -23,6 +23,7 @@ import { setFlag } from "@/lib/backend/prefsFlags";
 import { motion, AnimatePresence } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import mountainAsset from "@/assets/mountain.mp4.asset.json";
+import kwendiCutout from "@/assets/characters/kwendi-cutout.png";
 
 /* ----- Conteúdo dos slides (resumido e fluido) ----- */
 type Slide = { bold?: string; text: string };
@@ -125,48 +126,35 @@ const ApresentationScreen = () => {
       path="/apresentation"
     />
     <div
-      className="relative w-full overflow-hidden"
+      className="apresentation-scene"
       onPointerDown={() => videoRef.current?.play().catch(() => undefined)}
-      style={{ minHeight: "100dvh" }}
+      onClick={handleTap}
     >
-      {/* Wrapper centralizado em telas grandes (estilo mockup mobile) */}
-      <div
-        className="relative mx-auto h-[100dvh] w-full max-w-[480px] overflow-hidden"
-        style={{ background: "linear-gradient(180deg, hsl(var(--kwendi-green)) 0%, hsl(var(--kwendi-forest)) 100%)" }}
-      >
+      <video
+        ref={videoRef}
+        src={mountainAsset.url}
+        autoPlay
+        preload="auto"
+        loop
+        muted={muted}
+        playsInline
+        className="apresentation-video"
+      />
+      <div className="apresentation-shade" aria-hidden="true" />
+      <div className="apresentation-frame">
         <h1 className="sr-only">Apresentação do Kwendi: uma jornada pela língua Umbundu e cultura angolana</h1>
-        {/* Vídeo background */}
-        <video
-          ref={videoRef}
-          src={mountainAsset.url}
-          autoPlay
-          preload="auto"
-          loop
-          muted={muted}
-          playsInline
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        {/* Overlay para legibilidade */}
-        <div className="absolute inset-0 bg-black/20" />
-
-        {/* Área de toque (controla pausa/avanço/recuo) */}
-        <div
-          className="absolute inset-0"
-          onClick={handleTap}
-          aria-label="Área interativa: 1 toque pausa, duplo toque avança ou recua"
-        />
 
         {/* ---- Top bar ---- */}
-        <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 pt-4">
+        <div className="apresentation-topbar">
           {/* Indicadores de progresso (stories) */}
-          <div className="flex flex-1 gap-1 mr-3">
+          <div className="apresentation-progress">
             {SLIDES.map((_, i) => (
               <div
                 key={i}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-white/30"
+                className="apresentation-progress-track"
               >
                 <div
-                  className="h-full bg-white transition-all"
+                  className="apresentation-progress-fill"
                   style={{
                     width:
                       i < index ? "100%" : i === index && !finished ? "60%" : i === index && finished ? "100%" : "0%",
@@ -177,8 +165,12 @@ const ApresentationScreen = () => {
           </div>
           {/* Botão PULAR */}
           <button
-            onClick={handleSkip}
-            className="rounded-full bg-white/20 backdrop-blur px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/30 transition"
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSkip();
+            }}
+            className="apresentation-control rounded-full px-4 py-1.5 text-xs font-extrabold uppercase"
           >
             Pular
           </button>
@@ -197,7 +189,7 @@ const ApresentationScreen = () => {
             }
           }}
           aria-label={muted ? "Ativar som" : "Desativar som"}
-          className="absolute top-14 right-4 z-20 rounded-full bg-white/20 backdrop-blur p-2.5 text-white hover:bg-white/30 transition"
+          className="apresentation-control apresentation-sound"
         >
           {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
         </button>
@@ -210,18 +202,24 @@ const ApresentationScreen = () => {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/40 p-4 backdrop-blur"
+              className="apresentation-pause"
             >
-              <div className="flex gap-1.5">
-                <div className="h-6 w-1.5 rounded-sm bg-white" />
-                <div className="h-6 w-1.5 rounded-sm bg-white" />
+              <div className="apresentation-pause-glyph">
+                <div className="h-6 w-1.5 rounded-sm bg-primary-foreground" />
+                <div className="h-6 w-1.5 rounded-sm bg-primary-foreground" />
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* ---- Caixa inferior: texto ou CTA final ---- */}
-        <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-8 pointer-events-none">
+        <img
+          className="apresentation-mascot"
+          src={kwendiCutout}
+          alt=""
+          aria-hidden="true"
+        />
+        <div className="apresentation-copy-wrap">
           <AnimatePresence mode="wait">
             {!finished ? (
               <motion.div
@@ -230,13 +228,12 @@ const ApresentationScreen = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.55, ease: "easeOut" }}
-                className="rounded-2xl px-5 py-5 text-white shadow-lg"
-                style={{ background: "hsl(var(--kwendi-green) / 0.78)", backdropFilter: "blur(6px)" }}
+                className="apresentation-caption"
               >
                 {current.bold && (
-                  <p className="text-2xl leading-tight mb-1 font-semibold">
+                  <h2 className="text-2xl leading-tight mb-1 font-semibold">
                     Olá, eu sou a <span className="font-black">Kwendi</span>
-                  </p>
+                  </h2>
                 )}
                 <p className="text-base font-semibold leading-relaxed">
                   {current.text}
@@ -249,17 +246,21 @@ const ApresentationScreen = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.6 }}
-                className="pointer-events-auto flex flex-col items-center"
+                className="pointer-events-auto flex flex-col items-start"
               >
                 <button
+                  type="button"
                   className="btn-duo btn-duo-green max-w-xs flex items-center justify-center gap-2"
-                  onClick={handleGo}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleGo();
+                  }}
                   disabled={loading}
                 >
                   {loading ? (
                     <>
                       <span
-                        className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent"
                         aria-hidden
                       />
                       Vamos!
@@ -272,7 +273,6 @@ const ApresentationScreen = () => {
             )}
           </AnimatePresence>
         </div>
-      </div>
     </div>
     </>
   );

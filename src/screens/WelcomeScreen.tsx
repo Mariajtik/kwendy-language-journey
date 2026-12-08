@@ -9,7 +9,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useEffect } from "react";
-import logo from "@/assets/logo.jpg";
 import natureRoad from "@/assets/nature-road.jpg";
 import { useAuth } from "@/contexts/AuthContext";
 import RouteSeo from "@/components/seo/RouteSeo";
@@ -45,7 +44,7 @@ const WelcomeScreen = () => {
       path="/welcome"
     />
     <motion.div
-      className="app-shell flex flex-col items-center px-6 py-8"
+      className="app-shell app-shell--wide welcome-shell"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -56,54 +55,40 @@ const WelcomeScreen = () => {
         variants={container}
         initial="hidden"
         animate="show"
-        className="flex flex-col items-center w-full max-w-sm"
+        className="welcome-layout"
       >
-        <h1 className="sr-only">Kwendi — aprenda Umbundu e descubra a cultura angolana</h1>
-        {/* Greeting text in Umbundu + Portuguese */}
-        <motion.div variants={item} className="text-center mb-1">
-          <p className="text-lg font-bold text-foreground leading-relaxed">
-            Kalunga, ndati okasi?
-          </p>
-          <p className="text-lg font-bold text-foreground leading-relaxed">
-            Onduko yange ame <span className="text-primary">Kwendi</span>.
-          </p>
-        </motion.div>
+        <motion.section variants={item} className="welcome-intro">
+          <h1 className="sr-only">Kwendi — aprenda Umbundu e descubra a cultura angolana</h1>
+          <div className="mb-1">
+            <p className="text-lg font-bold leading-relaxed text-foreground">
+              Kalunga, ndati okasi?
+            </p>
+            <p className="text-lg font-bold leading-relaxed text-foreground">
+              Onduko yange ame <span className="text-primary">Kwendi</span>.
+            </p>
+          </div>
+          <div className="mt-3">
+            <p className="font-semibold text-muted-foreground">Você já fala Umbundu?</p>
+            <p className="font-semibold text-muted-foreground">Ou não?</p>
+            <p className="font-semibold text-muted-foreground">Junte-se a nós!</p>
+          </div>
+        </motion.section>
 
-        <motion.div variants={item} className="text-center mb-4">
-          <p className="text-muted-foreground font-semibold">
-            Você já fala Umbundu?
+        <motion.section variants={item} className="welcome-landscape">
+          <div className="welcome-landscape-frame">
+            <img
+              src={natureRoad}
+              alt="Estrada entre árvores — o caminho para a descoberta"
+            />
+          </div>
+          <p className="welcome-quote text-sm italic font-semibold">
+            "Cada caminho começa com um primeiro passo.
+            <br />
+            Este é o teu rumo pela língua e cultura de Angola."
           </p>
-          <p className="text-muted-foreground font-semibold">Ou não?</p>
-          <p className="text-muted-foreground font-semibold">
-            Junte-se a nós!
-          </p>
-        </motion.div>
+        </motion.section>
 
-        {/* Scenic nature road image */}
-        <motion.div
-          variants={item}
-          className="w-full rounded-2xl overflow-hidden shadow-lg mb-4"
-        >
-          <img
-            src={natureRoad}
-            alt="Estrada entre árvores — o caminho para a descoberta"
-            className="w-full h-44 object-cover"
-          />
-        </motion.div>
-
-        {/* Cultural motivational quote — placed after the image */}
-        <motion.p
-          variants={item}
-          className="text-center text-sm italic mb-6 px-2 font-semibold"
-          style={{ color: "hsl(var(--kwendi-forest))" }}
-        >
-          "Cada caminho começa com um primeiro passo.
-          <br />
-          Este é o teu rumo pela língua e cultura de Angola."
-        </motion.p>
-
-        {/* ---- ACTION BUTTONS ---- */}
-        <motion.div variants={item} className="w-full flex flex-col gap-3">
+        <motion.div variants={item} className="welcome-actions">
           <button
             className="btn-duo btn-duo-primary"
             onClick={() => navigate("/signup")}
