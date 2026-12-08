@@ -144,7 +144,6 @@ const BottomNav = ({ active }: BottomNavProps) => {
           {/* "..." */}
           <button
             onClick={() => setMoreOpen((v) => !v)}
-            className="w-11 h-9 rounded-xl flex items-center justify-center"
             aria-label="Mais opções"
             aria-expanded={moreOpen}
             className="w-11 h-9 rounded-xl flex items-center justify-center bg-accent text-accent-foreground"

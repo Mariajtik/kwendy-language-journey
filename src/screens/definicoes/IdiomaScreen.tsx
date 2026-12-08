@@ -23,7 +23,7 @@ const IdiomaScreen = () => {
 
   return (
     <motion.div
-      className="app-shell bg-background"
+      className="app-shell app-shell--reading bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

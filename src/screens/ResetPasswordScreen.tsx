@@ -43,7 +43,7 @@ const ResetPasswordScreen = () => {
   if (done) {
     return (
       <motion.div
-        className="app-shell flex flex-col items-center justify-center px-6"
+        className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
         style={{ minHeight: "100dvh" }}
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -66,7 +66,7 @@ const ResetPasswordScreen = () => {
 
   return (
     <motion.div
-      className="app-shell flex flex-col px-6 py-6"
+      className="app-shell app-shell--form flex flex-col px-6 py-6"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

@@ -76,7 +76,7 @@ const EstatisticasScreen = () => {
 
   return (
     <motion.div
-      className="app-shell bg-background"
+      className="app-shell app-shell--wide bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -85,7 +85,7 @@ const EstatisticasScreen = () => {
         titulo={t("stats.titulo", "Estatísticas")}
         subtitulo={t("stats.subtitulo", "Progresso e ofensiva")}
       />
-      <div className="px-4 py-5 pb-32 space-y-4 relative">
+      <div className="relative mx-auto w-full max-w-6xl space-y-4 px-4 py-5 pb-32">
         <SemanaOfensiva titulo={t("stats.semana", "Esta semana")} />
 
         <div className={premium ? "space-y-4" : "space-y-4 pointer-events-none blur-sm select-none"}>

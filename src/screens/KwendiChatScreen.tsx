@@ -11,7 +11,7 @@ export default function KwendiChatScreen() {
   const nav = useNavigate();
   return (
     <motion.div
-      className="app-shell flex flex-col items-center justify-center px-6 text-center"
+      className="app-shell app-shell--form flex flex-col items-center justify-center px-6 text-center"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

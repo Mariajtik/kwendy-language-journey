@@ -207,7 +207,7 @@ const FeaturesScreen = () => {
           Continuar
         </button>
         <p className="mt-4 text-center text-xs font-semibold text-primary-foreground/90">
-          <Link to="/privacy" className="underline hover:text-white">
+          <Link to="/privacy" className="underline hover:text-primary-foreground">
             Política de Privacidade
           </Link>
           {"  ·  "}

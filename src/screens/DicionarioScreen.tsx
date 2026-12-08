@@ -142,12 +142,12 @@ const DicionarioScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--wide relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
-      <div className="sticky top-0 z-20 px-4 pt-4 pb-3 bg-background/95 backdrop-blur border-b border-border">
+      <div className="sticky top-0 z-20 mx-auto w-full max-w-6xl px-4 pt-4 pb-3 bg-background/95 backdrop-blur border-b border-border">
         <div className="flex items-center gap-3 mb-3">
           <button
             onClick={() => nav(-1)}
@@ -202,7 +202,7 @@ const DicionarioScreen = () => {
       </div>
 
       {/* Resultados */}
-      <div className="px-4 py-4 pb-28 space-y-3">
+      <div className="mx-auto w-full max-w-6xl px-4 py-4 pb-28 space-y-3">
         {query.trim() && resultados.length === 0 && (
           <div className="rounded-2xl border-2 border-dashed border-border p-4 text-center">
             <p className="text-sm font-bold text-foreground">

@@ -77,7 +77,7 @@ const AuthCallbackScreen = () => {
 
   return (
     <motion.div
-      className="app-shell flex flex-col items-center justify-center px-6"
+      className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

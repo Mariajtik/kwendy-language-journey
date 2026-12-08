@@ -164,7 +164,7 @@ const ProfileScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--wide relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -172,7 +172,7 @@ const ProfileScreen = () => {
     >
       {/* ---------- Curved red header ---------- */}
       <header
-        className="relative w-full text-white px-6 pt-10 pb-16"
+        className="relative mx-auto w-full max-w-6xl text-white px-6 pt-10 pb-16"
         style={{
           background: "hsl(var(--primary))",
           borderBottomLeftRadius: "55% 35%",
@@ -218,7 +218,7 @@ const ProfileScreen = () => {
       </header>
 
       {/* ---------- Tabs ---------- */}
-      <div className="px-6 mt-14">
+      <div className="mx-auto mt-14 w-full max-w-6xl px-6">
         <div className="flex items-center gap-6 border-b border-border">
           {([
             { id: "perfil", label: t("profile.tabPerfil", "Perfil") },
@@ -247,7 +247,7 @@ const ProfileScreen = () => {
       </div>
 
       {/* ---------- Tab content ---------- */}
-      <div className="px-6 mt-6 pb-32">
+      <div className="mx-auto mt-6 w-full max-w-6xl px-6 pb-32">
         {tab === "perfil" && (
           <div className="space-y-7">
             {/* Visão geral */}

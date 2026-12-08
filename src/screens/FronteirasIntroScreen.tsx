@@ -104,8 +104,7 @@ const FronteirasIntroScreen = () => {
       style={{ minHeight: "100dvh" }}
     >
       <div
-        className="relative mx-auto h-[100dvh] w-full max-w-[480px] overflow-hidden"
-        style={{ background: "linear-gradient(180deg, hsl(var(--kwendi-blue)) 0%, hsl(var(--kwendi-blue-dark)) 100%)" }}
+        className="fronteiras-intro-frame relative mx-auto h-[100dvh] w-full overflow-hidden"
       >
         <video
           ref={videoRef}
@@ -117,7 +116,7 @@ const FronteirasIntroScreen = () => {
           playsInline
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/25" />
+        <div className="absolute inset-0 bg-foreground/30" />
 
         <div
           className="absolute inset-0"
@@ -142,7 +141,7 @@ const FronteirasIntroScreen = () => {
           </div>
           <button
             onClick={handleSkip}
-            className="rounded-full bg-white/20 backdrop-blur px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/30 transition"
+            className="rounded-full bg-primary-foreground/20 px-4 py-1.5 text-xs font-extrabold uppercase text-primary-foreground backdrop-blur transition hover:bg-primary-foreground/30"
           >
             Pular
           </button>
@@ -160,7 +159,7 @@ const FronteirasIntroScreen = () => {
             }
           }}
           aria-label={muted ? "Ativar som" : "Desativar som"}
-          className="absolute top-14 right-4 z-20 rounded-full bg-white/20 backdrop-blur p-2.5 text-white hover:bg-white/30 transition"
+          className="absolute top-14 right-4 z-20 rounded-full bg-primary-foreground/20 p-2.5 text-primary-foreground backdrop-blur transition hover:bg-primary-foreground/30"
         >
           {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
         </button>
@@ -175,8 +174,7 @@ const FronteirasIntroScreen = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.55, ease: "easeOut" }}
-                className="rounded-2xl px-5 py-5 text-white shadow-lg"
-                style={{ background: "hsl(var(--kwendi-blue) / 0.82)", backdropFilter: "blur(6px)" }}
+                className="mx-auto max-w-xl rounded-2xl bg-secondary/90 px-5 py-5 text-secondary-foreground shadow-lg backdrop-blur"
               >
                 {current.bold && (
                   <p className="text-2xl leading-tight mb-1 font-semibold">
@@ -195,7 +193,7 @@ const FronteirasIntroScreen = () => {
                 className="pointer-events-auto flex flex-col items-center"
               >
                 <button
-                  className="btn-duo btn-duo-blue max-w-xs flex items-center justify-center gap-2"
+                  className="btn-duo btn-duo-blue mx-auto max-w-xs flex items-center justify-center gap-2"
                   onClick={handleGo}
                   disabled={loading}
                 >

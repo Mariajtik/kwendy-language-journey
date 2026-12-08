@@ -13,7 +13,7 @@ const HistoriaDetalheScreen = () => {
 
   if (!h) {
     return (
-      <div className="app-shell p-8">
+      <div className="app-shell app-shell--reading p-8">
         <p>História não encontrada.</p>
         <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
       </div>
@@ -22,7 +22,7 @@ const HistoriaDetalheScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--reading relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

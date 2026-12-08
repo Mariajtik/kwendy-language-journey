@@ -310,9 +310,9 @@ const FronteirasJogoScreen = () => {
 
   /* ---------- Render ---------- */
   return (
-    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-hidden bg-background">
+    <div className="app-shell app-shell--lesson relative min-h-[100dvh] overflow-hidden bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-4">
+      <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pt-4">
         <button
           aria-label="Voltar"
           onClick={() => navigate("/para-alem-fronteiras")}
@@ -344,7 +344,7 @@ const FronteirasJogoScreen = () => {
 
       {/* Barra de progresso */}
       {!terminou && (
-        <div className="px-6 mt-4">
+        <div className="mx-auto mt-4 w-full max-w-4xl px-6">
           <div className="flex items-center justify-between text-xs font-bold text-muted-foreground mb-1">
             <span>
               {indice + 1}/{TOTAL_POR_PARTIDA}
@@ -377,7 +377,7 @@ const FronteirasJogoScreen = () => {
       )}
 
       {/* Conteúdo */}
-      <div className="px-5 pb-10 pt-4">
+      <div className="mx-auto w-full max-w-4xl px-5 pb-10 pt-4">
         <AnimatePresence mode="wait">
           {!terminou ? (
             <motion.div

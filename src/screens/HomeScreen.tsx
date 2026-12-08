@@ -287,7 +287,7 @@ const HomeScreen = () => {
   /** Renderiza o zig-zag de uma unidade. Se `visualizacao`, todas as
    *  lições aparecem bloqueadas (apenas para pré-visualizar). */
   const renderZigZag = (unidade: Unidade, visualizacao = false) => (
-    <div className="relative mt-4 mx-auto" style={{ width: 220 }}>
+    <div className="relative mt-4 mx-auto w-56 sm:w-72 lg:w-80">
       <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden>
         <line
           x1="50%"
@@ -357,7 +357,7 @@ const HomeScreen = () => {
                   else if (semVidas) setSemVidasOpen(true);
                   else setStartOpen(true);
                 }}
-                className="relative w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-extrabold transition-transform active:translate-y-0.5"
+              className="relative flex h-20 w-20 items-center justify-center rounded-full text-2xl font-extrabold text-white transition-transform active:translate-y-0.5 sm:h-24 sm:w-24"
                 style={
                   isActive || isDone
                     ? {
@@ -461,7 +461,7 @@ const HomeScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative"
+      className="app-shell app-shell--wide relative"
       style={{
         minHeight: "100dvh",
         backgroundImage: fundoBranco ? "none" : `url(${grass.url})`,
@@ -484,7 +484,7 @@ const HomeScreen = () => {
       {/* ---- HEADER ---- */}
       <div className="relative z-10 px-4 pt-4">
         <div
-          className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-sm backdrop-blur"
+          className="mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-sm backdrop-blur"
           style={{ background: "rgba(255,255,255,0.7)" }}
         >
           {/* Avatar */}
@@ -567,7 +567,7 @@ const HomeScreen = () => {
       {/* ---- SCROLLABLE CONTENT ---- */}
       <div
         ref={scrollRef}
-        className="relative z-10 overflow-y-auto px-4 pt-4 pb-32"
+        className="relative z-10 mx-auto w-full max-w-5xl overflow-y-auto px-4 pt-4 pb-32"
         style={{ height: "calc(100dvh - 80px)" }}
       >
         {/* Sequência única: todos os módulos/unidades, em ordem.

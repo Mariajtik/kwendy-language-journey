@@ -105,7 +105,7 @@ const VerifyEmailScreen = () => {
 
   return (
     <motion.div
-      className="app-shell flex flex-col px-6 py-6"
+      className="app-shell app-shell--form flex flex-col px-6 py-6"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0, x: 40 }}
       animate={{ opacity: 1, x: 0 }}

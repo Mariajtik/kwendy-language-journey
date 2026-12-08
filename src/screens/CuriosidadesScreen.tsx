@@ -48,13 +48,13 @@ const CuriosidadesScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--wide relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="px-5 pt-8 pb-32">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-32">
         <h1 className="text-3xl font-extrabold text-foreground leading-tight">
           Curiosidades de Angola
         </h1>

@@ -16,7 +16,7 @@ const PrivacyScreen = () => {
         description="Política de Privacidade do Kwendi: que dados recolhemos, como os usamos e os teus direitos."
         path="/privacy"
       />
-      <main className="app-shell bg-background min-h-[100dvh] px-5 py-8 max-w-2xl mx-auto">
+      <main className="app-shell app-shell--reading bg-background min-h-[100dvh] px-5 py-8">
         <nav className="mb-6 text-sm">
           <Link to="/" className="text-primary font-semibold hover:underline">
             ← Kwendi

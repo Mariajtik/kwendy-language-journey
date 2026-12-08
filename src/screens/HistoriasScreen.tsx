@@ -21,19 +21,19 @@ const HistoriasScreen = () => {
   const { temDesbloqueio } = useInventario();
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--wide relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="px-6 pt-8 pb-32">
+      <div className="mx-auto w-full max-w-6xl px-6 pt-8 pb-32">
         <h1 className="text-2xl font-extrabold text-foreground mb-1">Histórias</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Contos e lendas tradicionais para praticar Umbundu.
         </p>
 
-        <div className="flex flex-col gap-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {HISTORIAS.map((h, i) => {
             const itemId = PRECO_POR_HISTORIA[h.id];
             const itemLoja = itemId ? ITENS_LOJA.find((x) => x.id === itemId) : undefined;

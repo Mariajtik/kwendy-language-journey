@@ -425,8 +425,8 @@ const LessonScreen = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="app-shell flex flex-col items-center justify-center px-6 text-center"
-        style={{ minHeight: "100dvh", background: "#fff" }}
+        className="app-shell app-shell--lesson flex flex-col items-center justify-center px-6 text-center"
+        style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
       >
         <motion.div
           initial={{ scale: 0 }}
@@ -499,8 +499,8 @@ const LessonScreen = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="app-shell flex flex-col px-5 py-4"
-        style={{ minHeight: "100dvh", background: "#fff" }}
+        className="app-shell app-shell--lesson flex flex-col px-5 py-4"
+        style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
       >
         <div className="flex items-center gap-3 mb-4">
           <button
@@ -635,8 +635,8 @@ const LessonScreen = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="app-shell flex flex-col px-5 py-4"
-      style={{ minHeight: "100dvh", background: "#fff" }}
+      className="app-shell app-shell--lesson flex flex-col px-5 py-4"
+      style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
     >
       {/* Header: close + progress + hearts */}
       <div className="flex items-center gap-3">

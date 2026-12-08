@@ -25,7 +25,7 @@ const HistoriaFimScreen = () => {
 
   if (!h || h.quiz.length === 0) {
     return (
-      <div className="app-shell p-8">
+      <div className="app-shell app-shell--reading p-8">
         <p>História indisponível.</p>
         <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
       </div>
@@ -67,7 +67,7 @@ const HistoriaFimScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell app-shell--reading relative bg-background"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}

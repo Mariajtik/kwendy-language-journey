@@ -15,7 +15,7 @@ const TermsScreen = () => {
         description="Termos de Uso da aplicação Kwendi para aprender Umbundu."
         path="/terms"
       />
-      <main className="app-shell bg-background min-h-[100dvh] px-5 py-8 max-w-2xl mx-auto">
+      <main className="app-shell app-shell--reading bg-background min-h-[100dvh] px-5 py-8">
         <nav className="mb-6 text-sm">
           <Link to="/" className="text-primary font-semibold hover:underline">
             ← Kwendi

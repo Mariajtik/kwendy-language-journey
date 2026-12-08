@@ -273,6 +273,7 @@ const ApresentationScreen = () => {
             )}
           </AnimatePresence>
         </div>
+      </div>
     </div>
     </>
   );

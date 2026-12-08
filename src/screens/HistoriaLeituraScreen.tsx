@@ -16,7 +16,7 @@ const HistoriaLeituraScreen = () => {
 
   if (!h || h.capitulos.length === 0) {
     return (
-      <div className="app-shell p-8">
+      <div className="app-shell app-shell--reading p-8">
         <p>História indisponível.</p>
         <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
       </div>
@@ -35,7 +35,7 @@ const HistoriaLeituraScreen = () => {
 
   return (
     <motion.div
-      className="app-shell relative bg-background flex flex-col"
+      className="app-shell app-shell--reading relative bg-background flex flex-col"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -69,7 +69,7 @@ const HistoriaLeituraScreen = () => {
         )}
       </div>
 
-      <div className="px-6 pt-6 pb-32 flex-1">
+      <div className="mx-auto w-full max-w-3xl px-6 pt-6 pb-32 flex-1">
         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: `hsl(${h.cor})` }}>
           Capítulo {idx + 1} de {total}
         </p>
@@ -116,7 +116,7 @@ const HistoriaLeituraScreen = () => {
       </div>
 
       {/* Bottom navigation */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto p-4 bg-background/95 backdrop-blur border-t border-border flex gap-3">
+      <div className="story-reader-footer fixed bottom-0 left-0 right-0 mx-auto flex gap-3 border-t border-border bg-background/95 p-4 backdrop-blur">
         <button
           onClick={prev}
           disabled={idx === 0}

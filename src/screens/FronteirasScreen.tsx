@@ -45,7 +45,7 @@ const FronteirasScreen = () => {
   };
 
   return (
-    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-y-auto bg-background pb-10">
+    <div className="app-shell app-shell--reading relative min-h-[100dvh] overflow-y-auto bg-background pb-10">
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4">
         <button
