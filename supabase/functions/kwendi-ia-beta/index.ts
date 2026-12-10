@@ -41,14 +41,19 @@ Deno.serve(async (req) => {
     const clientMsgs = Array.isArray(body?.messages) ? body.messages : [];
     const messages: ChatMsg[] = [
       { role: "system", content: SYSTEM_PROMPT },
-      ...clientMsgs.filter(
-        (m: unknown) =>
-          typeof m === "object" &&
-          m !== null &&
-          "role" in m &&
-          "content" in m &&
-          typeof (m as ChatMsg).content === "string",
-      ),
+      ...clientMsgs
+        .filter(
+          (m: unknown): m is { role: "user" | "assistant"; content: string } =>
+            typeof m === "object" &&
+            m !== null &&
+            "role" in m &&
+            "content" in m &&
+            ((m as { role?: unknown }).role === "user" ||
+              (m as { role?: unknown }).role === "assistant") &&
+            typeof (m as { content?: unknown }).content === "string",
+        )
+        .slice(-30)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) })),
     ];
 
     const stream = await callGeminiStream(messages);

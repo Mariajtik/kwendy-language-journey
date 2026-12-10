@@ -10,20 +10,45 @@ import type { ItemLoja } from "@/data/loja";
 
 export type ResultadoCompra =
   | { ok: true }
-  | { ok: false; motivo: "saldo-insuficiente" | "ja-possui" };
+  | { ok: false; motivo: "saldo-insuficiente" | "ja-possui" | "erro" };
+
+export function balanceAfterServerApprovedPurchase(
+  balance: number,
+  price: number,
+  serverApproved: boolean,
+): number | null {
+  if (!serverApproved || !Number.isFinite(balance) || !Number.isInteger(price) || price <= 0 || balance < price) {
+    return null;
+  }
+  return balance - price;
+}
 
 export function useLoja() {
   const { saldo, update: updateSaldo } = useSaldo();
   const { inventario } = useInventario();
 
   const comprar = useCallback(
-    (item: ItemLoja): ResultadoCompra => {
+    async (item: ItemLoja): Promise<ResultadoCompra> => {
       // Cultura: já desbloqueado?
       if (item.categoria === "cultura" && inventario.desbloqueios.includes(item.id)) {
         return { ok: false, motivo: "ja-possui" };
       }
       if (saldo.diamantes < item.preco) {
         return { ok: false, motivo: "saldo-insuficiente" };
+      }
+
+      if (item.id === "manter-chama") {
+        const { error } = await supabase.rpc("adicionar_chama_congelada", { _qtd: 1 });
+        if (error) return { ok: false, motivo: "erro" };
+        updateSaldo((prev) => ({
+          ...prev,
+          diamantes:
+            balanceAfterServerApprovedPurchase(prev.diamantes, item.preco, true) ?? prev.diamantes,
+        }));
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("kwendi:ofensiva-changed"));
+        }
+        return { ok: true };
       }
 
       // Debita
@@ -56,16 +81,6 @@ export function useLoja() {
         // "vida-extra" alimenta o pool global de vidas extras (cross-tela)
         if (item.id === "vida-extra") {
           updateSaldo((prev) => ({ ...prev, vidasExtra: prev.vidasExtra + 1 }));
-          return { ok: true };
-        }
-        // "manter-chama" incrementa chamas_congeladas no servidor.
-        if (item.id === "manter-chama") {
-          supabase.rpc("adicionar_chama_congelada", { _qtd: 1 }).then(({ error }) => {
-            if (error) console.warn("adicionar_chama_congelada:", error.message);
-            if (typeof window !== "undefined") {
-              window.dispatchEvent(new CustomEvent("kwendi:ofensiva-changed"));
-            }
-          });
           return { ok: true };
         }
         const expiraEm = item.duracaoMin

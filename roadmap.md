@@ -1,4 +1,7 @@
-# Roteiro de revisão visual do Kwendi
-- [x] Harmonizar larguras e molduras responsivas compartilhadas sem esticar conteúdo de leitura e formulários.
-- [x] Dar mais personalidade às telas de entrada, aprendizagem e cultura com recursos visuais próprios do Kwendi.
-- [x] Validar apresentação, navegação e páginas principais em telemóvel, tablet e computador; corrigir erros encontrados.
+# Security findings selected by the user
+- [x] Guard the selected edge functions, AI prompt inputs, push destinations, and OTP trust writes.
+- [x] Restrict profile, friendship, community, and reward-RPC permissions; require lesson evidence for streak updates.
+- [x] Remove local visitor records and email addresses from auth-function logs.
+- [x] Mark only the 26 verified fixes as resolved.
+- [ ] Resolve lesson access and client-writable progress, inventory, and passport rewards after user confirmation.
+- [x] Verify authorization responses, database permissions, build, and focused regression tests.

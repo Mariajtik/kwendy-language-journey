@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearAllLocal, hydrateAll } from "@/lib/backend/mirror";
 // Regista todos os espelhos localStorage ⇄ Supabase (side-effect import).
 import "@/lib/backend/registry";
+// Remove legacy local visitor records as soon as the app starts.
+import "@/lib/adminRegistry";
 
 type AuthContextValue = {
   session: Session | null;
@@ -45,15 +47,24 @@ async function syncBackendUser(user: User | null) {
   const meta = (user.user_metadata ?? {}) as Record<string, any>;
   const avatarUrl: string | null =
     meta.avatar_url ?? meta.picture ?? meta.foto ?? null;
-  await supabase.from("profiles").upsert(
-    {
-      id: user.id,
-      email: user.email ?? null,
-      nome,
-      ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
-    },
-    { onConflict: "id" },
-  );
+  await supabase
+    .from("profiles")
+    .update({ nome, ...(avatarUrl ? { avatar_url: avatarUrl } : {}) })
+    .eq("id", user.id);
+}
+
+async function finalizeConfirmedStealth(user: User): Promise<boolean> {
+  if (user.is_anonymous || !user.email_confirmed_at) return false;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("tipo")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profile?.tipo !== "stealth") return false;
+  const { data, error } = await supabase.functions.invoke("stealth-convert", {
+    body: { action: "finalize" },
+  });
+  return !error && data?.ok === true;
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -83,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // fire-and-forget
         setTimeout(() => {
           void syncBackendUser(s.user);
-          void loadProfileMeta(s.user.id);
+            void finalizeConfirmedStealth(s.user).then(() => loadProfileMeta(s.user.id));
           void hydrateAll(s.user.id);
         }, 0);
       } else {
@@ -97,9 +108,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
       if (data.session?.user) {
-        void syncBackendUser(data.session.user);
-        void loadProfileMeta(data.session.user.id);
-        void hydrateAll(data.session.user.id);
+        const sessionUser = data.session.user;
+        void syncBackendUser(sessionUser);
+        void finalizeConfirmedStealth(sessionUser).then(() => loadProfileMeta(sessionUser.id));
+        void hydrateAll(sessionUser.id);
       }
       setLoading(false);
     });

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796878119434,
+      "tag": "0000_secure_selected_account_and_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796878382271,
+      "tag": "0001_limit_public_profile_cards",
+      "breakpoints": true
+    }
+  ]
+}

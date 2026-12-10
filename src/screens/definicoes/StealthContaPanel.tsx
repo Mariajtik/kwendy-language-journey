@@ -107,6 +107,11 @@ const StealthContaPanel = () => {
         toast.error("Não foi possível criar a conta. Tenta de novo.");
         return;
       }
+      if ((data as any)?.confirmation_required) {
+        toast.success("Enviámos um link de confirmação. Confirma o e-mail para guardar a conta.");
+        setPassword("");
+        return;
+      }
       await supabase.auth.refreshSession();
       toast.success("Conta criada — o teu progresso foi guardado.");
       setPassword("");

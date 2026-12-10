@@ -361,7 +361,7 @@ const LessonScreen = () => {
     if (id) concluirSeccao(id);
     // Regista o evento para as estatísticas (heatmap, XP semanal, precisão).
     const duracao = Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000));
-    void insertLessonEvent({
+    const lessonEvent = insertLessonEvent({
       duracaoSeg: duracao,
       xpGanho: xp,
       acertos: correctCount,
@@ -370,6 +370,7 @@ const LessonScreen = () => {
     });
     // Sequência: aplica no servidor e mostra overlay.
     (async () => {
+      await lessonEvent;
       const res = await registrarLicaoConcluida();
       if (!res) return;
       const anterior = res.ofensivaAnterior;

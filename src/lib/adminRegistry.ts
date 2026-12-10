@@ -21,42 +21,29 @@ export type RegistryEntry = {
 };
 
 const KEY = "kwendi_local_users";
-const MAX = 500;
-
-function read(): RegistryEntry[] {
+if (typeof window !== "undefined") {
   try {
-    const raw = localStorage.getItem(KEY);
-    const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
-  } catch {
-    return [];
-  }
-}
-
-function write(arr: RegistryEntry[]) {
-  try {
-    const trimmed = arr.slice(-MAX);
-    localStorage.setItem(KEY, JSON.stringify(trimmed));
+    localStorage.removeItem(KEY);
   } catch {
     /* silencioso */
   }
 }
 
-export function registerLocalUser(entry: Omit<RegistryEntry, "id" | "criadoEm"> & { id?: string; criadoEm?: string }) {
+export function registerLocalUser(_entry: Omit<RegistryEntry, "id" | "criadoEm"> & { id?: string; criadoEm?: string }) {
   try {
-    if (sessionStorage.getItem("kwendi_admin_testing") === "1") return;
+    localStorage.removeItem(KEY);
   } catch {
     /* noop */
   }
-  const list = read();
-  const id = entry.id ?? `${entry.tipo}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const criadoEm = entry.criadoEm ?? new Date().toISOString();
-  list.push({ ...entry, id, criadoEm } as RegistryEntry);
-  write(list);
 }
 
 export function getLocalUsers(): RegistryEntry[] {
-  return read();
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* noop */
+  }
+  return [];
 }
 
 export function setStealthActive(ativadoEm: string, expiraEm: string) {

@@ -36,8 +36,12 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}))
     const purpose = body.purpose as Purpose
     const code = String(body.code ?? '').trim()
+    const deviceId = String(body.deviceId ?? '').trim()
     if (!VALID_PURPOSES.includes(purpose)) return json({ error: 'invalid_purpose' }, 400)
     if (!/^\d{6}$/.test(code)) return json({ error: 'invalid_code_format' }, 400)
+    if (purpose === 'login' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId)) {
+      return json({ error: 'invalid_device' }, 400)
+    }
 
     const admin = createClient(supabaseUrl, serviceKey)
 
@@ -66,6 +70,19 @@ Deno.serve(async (req) => {
     if (expected !== row.code_hash) {
       await admin.from('auth_otp').update({ tentativas: (row.tentativas ?? 0) + 1 }).eq('id', row.id)
       return json({ error: 'invalid_code', attempts_left: Math.max(0, 5 - ((row.tentativas ?? 0) + 1)) }, 400)
+    }
+
+    if (purpose === 'login') {
+      const { error: deviceError } = await admin.from('user_devices').upsert(
+        {
+          user_id: user.id,
+          device_id: deviceId,
+          device_name: (req.headers.get('user-agent') ?? '').slice(0, 120) || null,
+          ultimo_uso: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,device_id' },
+      )
+      if (deviceError) return json({ error: 'device_record_failed' }, 500)
     }
 
     await admin.from('auth_otp').update({ consumed_at: new Date().toISOString() }).eq('id', row.id)

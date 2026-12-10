@@ -45,10 +45,24 @@ Deno.serve(async (req) => {
     const ativo = body?.ativo !== false;
     if (!endpoint || !p256dh || !auth) return json({ error: "invalid_body" }, 400);
 
-    const { error } = await admin.from("push_subscriptions").upsert(
-      { user_id: user.id, endpoint, p256dh, auth, tz, hora_local, ativo },
-      { onConflict: "endpoint" },
-    );
+    const { data: existing, error: lookupError } = await admin
+      .from("push_subscriptions")
+      .select("id, user_id")
+      .eq("endpoint", endpoint)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing && existing.user_id !== user.id) {
+      return json({ error: "endpoint_in_use" }, 409);
+    }
+
+    const subscription = { user_id: user.id, endpoint, p256dh, auth, tz, hora_local, ativo };
+    const { error } = existing
+      ? await admin
+          .from("push_subscriptions")
+          .update(subscription)
+          .eq("id", existing.id)
+          .eq("user_id", user.id)
+      : await admin.from("push_subscriptions").insert(subscription);
     if (error) throw error;
     return json({ ok: true });
   } catch (e) {

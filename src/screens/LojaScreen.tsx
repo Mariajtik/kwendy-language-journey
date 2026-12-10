@@ -16,6 +16,7 @@ import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemLoja } from "@/data/loja";
 import { useLoja } from "@/hooks/useLoja";
 import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
+import { toast } from "sonner";
 
 const LojaScreen = () => {
   const nav = useNavigate();
@@ -33,18 +34,22 @@ const LojaScreen = () => {
 
   const itens = useMemo(() => ITENS_LOJA.filter((i) => i.categoria === tab), [tab]);
 
-  const handleComprar = () => {
+  const handleComprar = async () => {
     if (!confirmar) return;
     const item = confirmar;
-    const r = comprar(item);
-    setConfirmar(null);
-    if (r.ok) {
-      setSucesso(item);
-    } else {
-      const motivo = (r as { motivo: string }).motivo;
-      if (motivo === "saldo-insuficiente") {
+    try {
+      const r = await comprar(item);
+      if (r.ok) {
+        setConfirmar(null);
+        setSucesso(item);
+      } else if ("motivo" in r && r.motivo === "saldo-insuficiente") {
+        setConfirmar(null);
         setFaltam(item.preco - saldo.diamantes);
+      } else if ("motivo" in r && r.motivo === "erro") {
+        toast.error("Não foi possível concluir a compra. Tenta novamente.");
       }
+    } catch {
+      toast.error("Não foi possível concluir a compra. Tenta novamente.");
     }
   };
 

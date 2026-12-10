@@ -12,7 +12,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Loader2, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { trustDevice } from "@/lib/deviceTrust";
+import { getOrCreateDeviceId } from "@/lib/deviceTrust";
 import { useAuth } from "@/contexts/AuthContext";
 
 type Purpose = "login" | "password_change" | "email_change" | "account_delete";
@@ -155,7 +155,11 @@ const AuthOtpScreen = () => {
       }
       // login e account_delete → edge function otp-verify
       const { data, error } = await supabase.functions.invoke("otp-verify", {
-        body: { purpose, code: token },
+        body: {
+          purpose,
+          code: token,
+          ...(purpose === "login" ? { deviceId: getOrCreateDeviceId() } : {}),
+        },
       });
       if (error) throw new Error(error.message || "Não foi possível verificar o código.");
       if (data?.error) throw new Error(translateError(data.error));
@@ -171,7 +175,6 @@ const AuthOtpScreen = () => {
       }
 
       // login
-      await trustDevice(user.id);
       toast.success("Dispositivo confirmado.");
       nav(state.next ?? "/home", { replace: true });
     } catch (e: any) {

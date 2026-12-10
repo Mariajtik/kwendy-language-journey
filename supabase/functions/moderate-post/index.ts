@@ -42,6 +42,23 @@ async function classify(text: string): Promise<{ ok: boolean; reason?: string }>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (!token) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: callerData, error: callerError } = await admin.auth.getUser(token);
+    const caller = callerData?.user;
+    if (callerError || !caller) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { postId, kind } = (await req.json()) as { postId: string; kind: Kind };
     if (!postId || (kind !== "post" && kind !== "comment")) {
       return new Response(JSON.stringify({ error: "bad_request" }), {
@@ -53,12 +70,18 @@ Deno.serve(async (req) => {
     const table = kind === "post" ? "community_posts" : "community_comments";
     const { data: row, error } = await admin
       .from(table)
-      .select("id, text, status")
+      .select("id, user_id, text, status")
       .eq("id", postId)
       .maybeSingle();
     if (error || !row) {
       return new Response(JSON.stringify({ error: "not_found" }), {
         status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (row.user_id !== caller.id) {
+      return new Response(JSON.stringify({ error: "forbidden" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

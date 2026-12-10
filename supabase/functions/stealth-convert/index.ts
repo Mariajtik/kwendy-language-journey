@@ -25,9 +25,6 @@ Deno.serve(async (req) => {
     const { data: userData, error: userErr } = await admin.auth.getUser(token);
     if (userErr || !userData?.user) return json(401, { error: "unauthorized" });
     const authUser = userData.user;
-    if (!authUser.is_anonymous) {
-      return json(400, { error: "not_anonymous" });
-    }
 
     let body: { email?: string; password?: string };
     try {
@@ -35,6 +32,29 @@ Deno.serve(async (req) => {
     } catch {
       return json(400, { error: "invalid_json" });
     }
+
+    if ((body as { action?: string }).action === "finalize") {
+      if (authUser.is_anonymous || !authUser.email_confirmed_at || !authUser.email) {
+        return json(403, { error: "email_not_verified" });
+      }
+      const { data: profile, error: profileError } = await admin
+        .from("profiles")
+        .select("tipo")
+        .eq("id", authUser.id)
+        .maybeSingle();
+      if (profileError || !profile) return json(404, { error: "profile_not_found" });
+      if (profile.tipo !== "stealth") return json(200, { ok: true });
+      const { error: finalizeError } = await admin
+        .from("profiles")
+        .update({ tipo: "signup", stealth_expira_em: null, email: authUser.email })
+        .eq("id", authUser.id)
+        .eq("tipo", "stealth");
+      if (finalizeError) return json(500, { error: "finalize_failed" });
+      return json(200, { ok: true });
+    }
+
+    if (!authUser.is_anonymous) return json(400, { error: "not_anonymous" });
+
     const email = (body.email ?? "").trim().toLowerCase();
     const password = body.password ?? "";
 
@@ -42,11 +62,13 @@ Deno.serve(async (req) => {
     if (!emailOk) return json(400, { error: "invalid_email" });
     if (password.length < 8) return json(400, { error: "weak_password" });
 
-    // Promote anonymous → permanent user (keeps the same UUID and all FK data)
-    const { error: updErr } = await admin.auth.admin.updateUserById(authUser.id, {
+    // Let Auth verify control of the email before the profile is converted.
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { error: updErr } = await userClient.auth.updateUser({
       email,
       password,
-      email_confirm: true,
     });
     if (updErr) {
       const msg = updErr.message || "";
@@ -56,16 +78,10 @@ Deno.serve(async (req) => {
       if (/password/i.test(msg)) {
         return json(400, { error: "weak_password", message: msg });
       }
-      return json(500, { error: "update_failed", message: msg });
+      return json(500, { error: "update_failed" });
     }
 
-    // Reflect the change in the app's profile row.
-    await admin
-      .from("profiles")
-      .update({ tipo: "signup", stealth_expira_em: null, email })
-      .eq("id", authUser.id);
-
-    return json(200, { ok: true });
+    return json(200, { ok: true, confirmation_required: true });
   } catch (e) {
     return json(500, { error: String(e) });
   }

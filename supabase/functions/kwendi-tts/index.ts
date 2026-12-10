@@ -68,13 +68,21 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // Auth — permite anónimo (modo furtivo tem session), mas exige um userId qualquer
     const auth = req.headers.get("Authorization") ?? "";
     const token = auth.replace(/^Bearer\s+/i, "");
-    let userId: string | null = null;
-    if (token) {
-      const { data } = await admin.auth.getUser(token);
-      userId = data?.user?.id ?? null;
+    if (!token) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: userData, error: userError } = await admin.auth.getUser(token);
+    const userId = userData?.user?.id;
+    if (userError || !userId) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const body = await req.json().catch(() => ({}));
