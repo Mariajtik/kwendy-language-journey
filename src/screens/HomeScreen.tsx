@@ -30,6 +30,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRICULO, type Modulo, type Unidade } from "@/data/curriculo";
 import UnidadeCardFechado from "@/components/UnidadeCardFechado";
+import CardPalette from "@/components/kwendi/CardPalette";
 import { Button } from "@/components/kwendi/Button";
 import { Card } from "@/components/kwendi/Card";
 import { ProgressBar } from "@/components/kwendi/ProgressBar";
@@ -63,6 +64,53 @@ const Chest = ({ className = "" }: { className?: string }) => (
 const Campfire = ({ ativo }: { ativo: boolean }) => (
   <KwendiIcon name={ativo ? "chamaAcesa" : "chamaApagada"} className="h-6 w-6" />
 );
+
+type FeatureTone =
+  | "shield"
+  | "book"
+  | "dictionary"
+  | "drum"
+  | "gem"
+  | "premium";
+
+type Feature = {
+  tone: FeatureTone;
+  title: string;
+  desc: string;
+};
+
+const FEATURES: Feature[] = [
+  {
+    tone: "shield",
+    title: "Conta & Modo Furtivo",
+    desc: "Cria conta e guarda o teu progresso, ou testa 7 dias sem compromisso.",
+  },
+  {
+    tone: "book",
+    title: "Aprende Umbundu",
+    desc: "Abecedário, lições, missões diárias e ofensivas para manter o ritmo.",
+  },
+  {
+    tone: "dictionary",
+    title: "Dicionário Vivo",
+    desc: "Pesquisa por voz ou texto, vê tradução, sinónimos e ouve a pronúncia.",
+  },
+  {
+    tone: "drum",
+    title: "Cultura Angolana",
+    desc: "Curiosidades, gastronomia, música e festas das províncias Umbundu.",
+  },
+  {
+    tone: "gem",
+    title: "Gemas & Loja",
+    desc: "Ganha gemas a completar missões e decora a tua casa no estilo mwangolé.",
+  },
+  {
+    tone: "premium",
+    title: "Premium",
+    desc: "Sem anúncios, lições exclusivas, IA de conversação e modo offline.",
+  },
+];
 
 type ActiveSec = { id: string; titulo: string; numero: number; isBau: boolean };
 
@@ -384,9 +432,41 @@ const HomeScreen = () => {
         </Card>
         </motion.div>
 
+        {/* Feature cards: each one gets its own 3D block. */}
+        <section aria-labelledby="kwendi-features-title">
+          <h2 id="kwendi-features-title" className="k-overline text-k-ink-subtle">
+            O que tens aqui
+          </h2>
+          <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
+            {FEATURES.map((feature, index) => (
+              <motion.li
+                key={feature.title}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.22,
+                  delay: reduceMotion ? 0 : index * 0.04,
+                }}
+              >
+                <Card
+                  as="article"
+                  tone="flat"
+                  className="flex h-full items-center gap-3 px-3.5 py-3 transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:shadow-k-raised active:translate-y-1 active:shadow-none motion-reduce:transform-none"
+                >
+                  <CardPalette tone={feature.tone} className="h-14 w-14 rounded-k-md" />
+                  <div className="min-w-0">
+                    <h3 className="k-body font-extrabold text-k-ink">{feature.title}</h3>
+                    <p className="k-body-sm mt-0.5 text-k-ink-muted">{feature.desc}</p>
+                  </div>
+                </Card>
+              </motion.li>
+            ))}
+          </ul>
+        </section>
+
         {/* Full curriculum: open path for the current unit, cards for the rest. */}
         {CURRICULO.map((mod, mi) => (
-          <section key={mod.id} className={mi === 0 ? "mt-6" : "mt-10"}>
+          <section key={mod.id} className="mt-10">
             <div className="mb-3 flex items-center gap-2">
               <h2 className="k-overline flex-shrink-0 text-k-ink-subtle">Módulo {mod.numero}</h2>
               <span aria-hidden className="h-px flex-1 bg-k-line" />
@@ -399,7 +479,7 @@ const HomeScreen = () => {
               if (u.id === atual.unidade.id) {
                 /* The continue card above already names this unit. */
                 return (
-                  <div key={u.id} className="mb-6">
+                  <div key={u.id} className="mt-6 mb-6">
                     {renderZigZag(u)}
                   </div>
                 );
