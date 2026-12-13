@@ -3,7 +3,7 @@
  * com scroll. Sem dependências externas de UI.
  */
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { LegalDoc } from "@/data/legal";
 
 type Props = { open: boolean; onClose: () => void; doc: LegalDoc | null };
@@ -45,6 +45,17 @@ const LegalModal = ({ open, onClose, doc }: Props) => {
             </div>
             <div className="overflow-y-auto px-5 py-4 space-y-4">
               <p className="text-sm text-foreground leading-relaxed">{doc.intro}</p>
+              <div className="rounded-k-md border border-k-line bg-k-yellow-50 p-3">
+                <p className="k-overline text-k-brown-700">Em resumo</p>
+                <ul className="mt-2 space-y-1.5">
+                  {doc.resumo.map((linha) => (
+                    <li key={linha} className="flex gap-2 k-body-sm text-k-ink">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-k-green-700" strokeWidth={3} aria-hidden />
+                      <span>{linha}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               {doc.seccoes.map((s) => (
                 <section key={s.titulo}>
                   <h3 className="font-extrabold text-foreground mb-1.5">{s.titulo}</h3>
@@ -56,6 +67,15 @@ const LegalModal = ({ open, onClose, doc }: Props) => {
                       {p}
                     </p>
                   ))}
+                  {s.itens && (
+                    <ul className="mb-2 list-disc space-y-1 pl-5">
+                      {s.itens.map((item) => (
+                        <li key={item} className="text-sm text-muted-foreground leading-relaxed">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               ))}
               <div className="h-4" />
