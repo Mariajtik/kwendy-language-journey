@@ -143,7 +143,8 @@ const LegalPage = ({ doc, outro }: Props) => {
                 key={s.titulo}
                 id={slug(i)}
                 aria-labelledby={`${slug(i)}-titulo`}
-                className="scroll-mt-24 rounded-k-md border border-k-line bg-k-surface p-5"
+                className="rounded-k-md border border-k-line bg-k-surface p-5"
+                style={{ scrollMarginTop: "56px" }}
               >
                 <h2 id={`${slug(i)}-titulo`} className="k-h3 text-k-ink">
                   {s.titulo}
