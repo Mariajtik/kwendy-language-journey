@@ -24,7 +24,7 @@ const LegalPage = ({ doc, outro }: Props) => {
     <main className="k-paper-grain min-h-[100dvh]">
       {/* ---------- Barra superior ---------- */}
       <div className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
-        <div className="app-shell app-shell--reading flex items-center justify-between gap-2 px-4 py-2">
+        <div className="mx-auto flex w-full max-w-[var(--kwendi-shell-reading)] items-center justify-between gap-2 px-4 py-2">
           <Link
             to="/"
             className="inline-flex min-h-12 items-center gap-2 rounded-k-md px-2 k-body-sm text-k-ink hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
@@ -144,7 +144,7 @@ const LegalPage = ({ doc, outro }: Props) => {
                 id={slug(i)}
                 aria-labelledby={`${slug(i)}-titulo`}
                 className="rounded-k-md border border-k-line bg-k-surface p-5"
-                style={{ scrollMarginTop: "56px" }}
+                style={{ scrollMarginTop: "72px" }}
               >
                 <h2 id={`${slug(i)}-titulo`} className="k-h3 text-k-ink">
                   {s.titulo}

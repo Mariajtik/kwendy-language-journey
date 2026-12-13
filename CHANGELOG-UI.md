@@ -249,3 +249,9 @@ Not changed on Home
 - The wave arm now turns with CSS (`.k-arm`, `transform-origin: 409px 455px`,
   `transform-box: view-box`) because framer-motion kept resetting the origin to 50% 50%.
 - Not changed: the slide logic, the timings, the text, the reduced-motion behaviour.
+
+## Legal: /privacy (restore + improve)
+
+- `src/components/legal/LegalPage.tsx`: fixed the sticky top bar height. The bar's inner container used `app-shell`, which carries `min-height: 100dvh`, so the bar was 417 px tall on small viewports. Replaced with a plain centered container (`mx-auto w-full max-w-[var(--kwendi-shell-reading)]`). Bar is now ~65 px.
+- `src/components/legal/LegalPage.tsx`: raised `scrollMarginTop` from 56 px to 72 px to match the real bar height plus a small gap. Verified in the browser: clicking an index link leaves the target section's top at 72 px, clear of the 65 px bar.
+- `src/data/legal.ts`: restored the original (v1.0) privacy policy content as the base and improved the clauses. Seven sections: data collected, how we use it, storage and security, your rights, cookies and local storage, minors, contact and complaints. Bumped version to 2.1.

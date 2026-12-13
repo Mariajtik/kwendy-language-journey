@@ -151,10 +151,10 @@ export const TERMOS: LegalDoc = {
 export const PRIVACIDADE: LegalDoc = {
   titulo: "Política de Privacidade",
   descricao: "Que dados a Kwendi recolhe, para quê, e como podes controlá-los.",
-  versao: "2.0",
+  versao: "2.1",
   atualizado: "Dezembro de 2026",
   intro:
-    "Esta política explica que dados a Kwendi recolhe, porque precisamos deles e que escolhas tens. Escrevemos em linguagem simples. Se algo não estiver claro, contacta-nos.",
+    "Levamos a tua privacidade a sério. Esta política explica que dados recolhemos, porque precisamos deles e que escolhas tens. Escrevemos em linguagem simples. Se algo não estiver claro, contacta-nos.",
   resumo: [
     "Recolhemos o mínimo para a app funcionar: conta, progresso e o que publicas na Comunidade.",
     "Não vendemos os teus dados e não usamos rastreadores de publicidade.",
@@ -163,91 +163,42 @@ export const PRIVACIDADE: LegalDoc = {
   ],
   seccoes: [
     {
-      titulo: "1. Quem trata os teus dados",
-      paragrafos: [
-        "A equipa da Kwendi é responsável pelo tratamento dos dados pessoais descritos nesta política.",
-        "Para exercer direitos ou tirar dúvidas, usa Enviar feedback em Definições > Sobre.",
-      ],
-    },
-    {
-      titulo: "2. Dados que recolhemos",
+      titulo: "1. Dados que recolhemos",
       paragrafos: [
         "Recolhemos apenas o que precisamos para a app funcionar e melhorar. Não pedimos dados sensíveis.",
       ],
       itens: [
         "Conta: email, nome e, se escolheres, foto de perfil. Se entrares com Google, recebemos o email, o nome e a foto pública.",
         "Progresso: XP, nível, diamantes, chamas, sequência diária, lições e exercícios concluídos.",
-        "Comunidade: publicações, comentários, reações e denúncias que criares.",
-        "Preferências: idioma da interface, som, notificações e acessibilidade.",
-        "Suporte: mensagens que nos enviares pelo feedback.",
-        "Técnicos: versão da app, tipo de dispositivo, idioma e um identificador anónimo para o Modo Furtivo.",
-        "Estatísticas de uso: contagens agregadas de lições e erros, para corrigir o conteúdo.",
+        "Comunidade: publicações, comentários e reações que criares.",
+        "Técnicos: identificador anónimo de dispositivo para o Modo Furtivo, versão da app, idioma.",
       ],
     },
     {
-      titulo: "3. Para que usamos os dados",
+      titulo: "2. Como usamos os dados",
       paragrafos: [
-        "Usamos os dados para cumprir o serviço que pediste e para manter a app segura. Não usamos os teus dados para publicidade.",
-      ],
-      itens: [
-        "Criar e proteger a tua conta e guardar o progresso entre dispositivos.",
-        "Mostrar as tuas estatísticas, missões, conquistas e ranking.",
-        "Mostrar a Comunidade e moderar conteúdo.",
-        "Enviar avisos importantes sobre a conta ou a app.",
-        "Corrigir erros, medir desempenho e melhorar as lições.",
-        "Cumprir obrigações legais e responder a pedidos válidos de autoridades.",
+        "Usamos os dados para operar a app, personalizar a tua experiência, guardar o progresso entre dispositivos e melhorar as lições.",
+        "Nunca vendemos os teus dados a terceiros.",
       ],
     },
     {
-      titulo: "4. O que não fazemos",
+      titulo: "3. Armazenamento e segurança",
       paragrafos: [
-        "Não vendemos dados pessoais. Não partilhamos dados com redes de publicidade. Não usamos os teus dados para treinar modelos públicos sem te informar.",
-      ],
-    },
-    {
-      titulo: "5. Com quem partilhamos",
-      paragrafos: [
-        "Partilhamos dados apenas com prestadores que nos ajudam a operar a app, e só o necessário.",
-      ],
-      itens: [
-        "Alojamento, base de dados e autenticação: o fornecedor guarda a conta e o progresso em servidores seguros.",
-        "Início de sessão com Google: se escolheres esta opção, o Google confirma a tua identidade.",
-        "Serviços de envio de email: para verificar a conta e recuperar a palavra-passe.",
-        "Autoridades: apenas quando a lei obrigar e o pedido for válido.",
-      ],
-    },
-    {
-      titulo: "6. Durante quanto tempo guardamos",
-      paragrafos: [
-        "Guardamos os dados da conta enquanto a conta existir. Quando apagas a conta, o perfil, o progresso e as publicações são removidos dos sistemas ativos.",
-        "Cópias de segurança podem manter os dados por um período curto até serem substituídas.",
-        "Podemos guardar registos técnicos e de segurança por mais tempo, sem ligação à tua identidade, para investigar abusos e cumprir a lei.",
-      ],
-    },
-    {
-      titulo: "7. Segurança",
-      paragrafos: [
-        "Aplicamos medidas técnicas e organizativas para proteger os dados: ligação cifrada, regras de acesso por linha na base de dados e acesso restrito da equipa.",
+        "Os dados são armazenados em infraestrutura Lovable Cloud com políticas de acesso por linha (RLS) — cada utilizador só acede aos seus próprios dados.",
         "As palavras-passe são geridas pelo serviço de autenticação e não são visíveis para a equipa.",
         "Nenhum sistema é totalmente seguro. Se soubermos de um incidente que te afete, avisamos na app e, quando a lei exigir, às autoridades.",
       ],
     },
     {
-      titulo: "8. Os teus direitos",
+      titulo: "4. Os teus direitos",
       paragrafos: [
-        "A lei angolana de proteção de dados (Lei n.º 22/11) e, quando aplicável, o RGPD dão-te direitos sobre os teus dados.",
-      ],
-      itens: [
-        "Aceder aos dados que temos sobre ti.",
-        "Corrigir dados incompletos ou errados no perfil.",
-        "Apagar a conta e os dados associados em Definições > Conta.",
-        "Exportar as tuas estatísticas em CSV na página de Estatísticas.",
-        "Opor-te a um tratamento ou pedir a limitação, quando a lei o permitir.",
-        "Retirar o consentimento que deste, sem afetar o uso anterior.",
+        "Podes editar o teu perfil, apagar publicações e apagar a conta em Definições > Conta.",
+        "Ao apagar a conta, o progresso, as publicações e os dados pessoais são removidos.",
+        "Podes exportar as tuas estatísticas em CSV na página de Estatísticas.",
       ],
     },
     {
-      titulo: "9. Cookies e armazenamento local",
+      titulo: "5. Cookies e armazenamento local",
       paragrafos: [
         "A Kwendi usa armazenamento local para manter a sessão, lembrar preferências e guardar o progresso do Modo Furtivo.",
         "Não usamos cookies de publicidade nem rastreadores de terceiros para criar perfis de comportamento.",
@@ -255,27 +206,14 @@ export const PRIVACIDADE: LegalDoc = {
       ],
     },
     {
-      titulo: "10. Menores",
+      titulo: "6. Menores",
       paragrafos: [
         "A Kwendi é feita para maiores de 13 anos. Não recolhemos dados de crianças com menos de 13 anos de forma consciente.",
         "Se soubermos que uma conta pertence a uma criança com menos de 13 anos, removemos a conta e os dados. Pais e tutores podem contactar-nos para pedir a remoção.",
       ],
     },
     {
-      titulo: "11. Transferências internacionais",
-      paragrafos: [
-        "Os fornecedores de alojamento podem processar dados fora de Angola. Quando isso acontece, exigimos proteções contratuais adequadas e limitamos os dados ao necessário.",
-      ],
-    },
-    {
-      titulo: "12. Alterações a esta política",
-      paragrafos: [
-        "Podemos atualizar esta política quando a app mudar. A data no topo mostra a versão em vigor.",
-        "Se a mudança for importante, avisamos na app antes de ela valer.",
-      ],
-    },
-    {
-      titulo: "13. Contacto e reclamações",
+      titulo: "7. Contacto e reclamações",
       paragrafos: [
         "Para exercer os teus direitos ou falar sobre privacidade, usa Enviar feedback em Definições > Sobre.",
         "Se não ficares satisfeito com a resposta, podes reclamar à autoridade angolana de proteção de dados.",
