@@ -1,0 +1,251 @@
+# CHANGELOG-UI
+
+Screen by screen. Each group builds and runs before the next one starts.
+Order follows AUDIT.md §5.
+
+## Phase 1 — Design system (done)
+
+**Tokens** (`src/index.css`, `tailwind.config.ts`)
+- Brand palette kept: the approved hexes stay as the `500` step.
+- Added `-50/600/700/800` steps and a `-text` step per hue.
+- Added semantic surface/ink/line tokens (`k-paper`, `k-surface`, `k-sunken`,
+  `k-ink*`, `k-line*`).
+- Type scale utilities: `k-display`, `k-h1`, `k-h2`, `k-h3`, `k-body`,
+  `k-body-sm`, `k-caption`, `k-overline`, `k-num`.
+- Radius: `k-sm` 8 / `k-md` 16 / `k-lg` 24 / `k-pill`.
+- Elevation: `k-rest`, `k-raised`, `k-overlay`, plus one 3D button edge.
+- Motion: `--k-dur-fast/base/slow`, `--k-ease-standard/decelerate`.
+
+**Contrast (AUDIT F01–F03)**
+- `.btn-duo-primary`: fill `#FF4D4D` → `--k-red-600`; white label now 4.8:1.
+- `.btn-duo-green`: white label (1.9:1) → dark green ink `--k-green-800` (7.9:1).
+- `.btn-duo-gold`: white label (1.7:1) → `--k-yellow-800` (9.4:1).
+- `.btn-duo-blue`: white label → `--k-blue-700` (6.9:1).
+- `.btn-duo-secondary` was referenced by Home but never defined; it now exists.
+- Added `:focus-visible`, `:disabled` (incl. 48 px min height) and reduce-motion
+  rules for `.btn-duo` and `.input-duo`.
+
+**Primitives** (`src/components/kwendi/`)
+- `Button` — variants primary / secondary / gold / green / ghost, sizes md/lg,
+  `loading`, `block`, all states + focus ring.
+- `Card` — flat / raised / warm.
+- `ProgressBar` — one style, text label required for screen readers,
+  reduce-motion aware.
+- `StatPill` — header metric with icon, value and combined accessible label.
+- `Skeleton` — loading placeholder.
+
+## Home (`src/screens/HomeScreen.tsx`) — done
+
+What changed
+- Background: grass photo + white overlay → `k-paper` warm off-white.
+- Header: floating translucent bar → sticky bar, 48 dp avatar, three stat pills
+  (streak, gems, hearts) each with one accessible label, plus the
+  "Para Além de Fronteiras" entry as a 48 dp icon button (broken PNG replaced
+  by a stroke icon).
+- Added a continue card: module/unit eyebrow, unit title, "n de m lições",
+  progress bar and one primary action that starts the next lesson through the
+  same dialog as before.
+- Lesson path: 80 px nodes on the token palette — red active with a "Começar"
+  chip, green completed with a check, sunken locked with a lock. Dashed
+  connector in `k-line`. `aria-current="step"` on the active node and the state
+  spelled out in each label.
+- Removed the decorative per-module animation layer over the unit banner
+  (motion that decorated and covered the title).
+- Closed units: module colour reduced from a full fill to a 4 px accent, title
+  and metadata on the type scale, 48 dp button.
+- Dialogs (locked lesson, no lives, start lesson, level placement) rebuilt on
+  `Button` / `Card` tokens; no `#5E5C5C`, `rounded-3xl` or emoji left.
+- Removed the auto-scroll to the current unit: the continue card now answers
+  "where do I continue" without moving the page under the user.
+
+Bottom navigation (`src/components/BottomNav.tsx`)
+- 6 icon-only items → 5 labelled tabs (Início, Missões, Histórias, Mais,
+  Perfil) on a 48 dp grid; secondary destinations (Curiosidades, Dicionário,
+  Caderno, Alfabeto) moved into the "Mais" popover.
+- Active tab: bold label, full-opacity icon, red indicator, `aria-current`.
+- Labels are Portuguese literals until copy is extracted into i18n.
+
+Not changed on Home
+- All progress, streak, gem, heart, premium, level-placement and navigation
+  logic, plus the destination of every button.
+- `MinhaOfensivaSheet`, `KwendiIaFloating`, the level-placement copy.
+
+## Not changed yet, and why
+
+- **Lesson screen** — the duplicate legacy renderer (`LessonScreen.tsx:600-819`)
+  and the feedback layout shift are P0. They need their own group so the
+  exercise states can be merged into `PassoComponents` in one reviewable diff.
+- **Other screens** — they still use `.btn-duo` / raw hex. The button contrast
+  fix already improves them; their own migration is in the queue.
+- **i18n** — 30 screens hard-code Portuguese. Extraction is a language task,
+  not a visual one; it comes after the screens.
+- **Font weights** — Nunito still ships 5 weights. Trimming to 700/800 changes
+  every screen's weight, so it belongs with the type migration, not here.
+
+## Media assets — real files (done)
+
+**Problem**
+- Every `*.asset.json` pointed to `/__l5e/assets-v1/...`, the Lovable CDN path.
+  Outside Lovable that path returns the app HTML, so all photos, videos and
+  sounds were broken (F19 in AUDIT.md).
+
+**Change**
+- Downloaded the 64 originals into `public/media/<asset_id>/<file>` (16 MB) and
+  rewrote only the `url` field in each `*.asset.json` to the local path.
+- No component changed: they still read `.url`.
+
+**Verified**
+- Apresentation `mountain.mp4` plays; 7 character photos, 13 Curiosidades
+  photos and the chest/badge art all load.
+
+## Bottom navigation — Curiosidades (done)
+
+- Back to six labelled tabs: Início · Missões · Curiosidades · Histórias ·
+  Mais · Perfil. 48 dp targets, `aria-current`, active state = surface + bold
+  label + red bar.
+- "Mais" popover now holds Dicionário, Caderno and Alfabeto.
+- Label type scales down at narrow widths so no two labels touch at 320 px.
+- `BottomNavKey` gained `curious`; `CuriosidadesScreen` passes it.
+
+## Apresentation (done)
+
+- Progress: each slide segment now fills over the real 6.5 s duration instead
+  of showing a fixed 60%.
+- Added "n de 5" counter, keyboard support (← → Esc), tap zones kept.
+- Caption sits on a fixed dark panel, so contrast is the same over any frame.
+  Yellow accent bar marks the reading edge.
+- Controls are 48 dp, have focus rings and `aria-pressed` on the sound toggle.
+- Video and auto-advance pause when the tab is hidden; with
+  `prefers-reduced-motion` there is no autoplay and no auto-advance.
+- CTA "Vamos?" stays on the tokenised `.btn-duo-green`.
+
+## Features (done)
+
+- Rebuilt on the design system. Paper surface, sticky header with a 48 dp back
+  button, `k-h1` title and `k-body-sm` supporting line.
+- Old version: red header, emoji stickers, tilted cards with per-card fills,
+  shadcn `Button` mixed with `.btn-duo`, full-width button inside the footer.
+- New: one list of six features. Each card is `Card` flat, with a 4 px palette
+  accent edge, a neutral `k-sunken` icon tile and `k-body` / `k-body-sm` text.
+  Two columns from 520 px, one below.
+- Characters: horizontal snap row of 56 px photos, real names, 48 dp targets.
+  Hint "Ampliar" on the right. Photos are no longer lazy so none stays blank.
+- One primary action: pinned "Continuar" bar with 48/56 dp button, privacy and
+  terms links in `k-caption`.
+- Character viewer: `k-scrim` overlay, `k-surface` dialog with `k-overlay`
+  shadow, 48 dp close, focus trap and Esc kept from the old version.
+- Added the missing `scrollbar-none` utility (it was used but never defined).
+
+## Home — review pass
+
+- Removed the duplicated "0 %" beside "0 de 10 lições" (the bar and the count
+  already carry it).
+- Module heading: the module name sat in a fixed 45 % column and clipped; the
+  rule now flexes and the name truncates only when it must.
+
+## Review pass — Home + Features (done)
+
+**Home**
+- Header: the three metrics now sit in one bordered strip with dividers, and the
+  "Para Além de Fronteiras" entry is a bordered 48 dp button, so it no longer
+  reads as a loose glyph.
+- Removed the duplicated unit name: the module rule now says "Módulo 1 ... 5
+  unidades". "Saída a tua comunidade" appears once, in the continue card.
+- Lesson path: stronger zigzag (offsets 0/±56/±32/48), narrower gap so more of
+  the path is visible, and padding under the module rule so the "Começar" chip
+  no longer crosses it.
+- Streak icon is no longer faded to 45 %; it keeps its drawn colour.
+
+**Features**
+- Removed the six coloured card edges (rainbow) and the grey tiles. Every icon
+  tile is now `k-red-50` with a `k-red-700` icon: one accent for the screen.
+- Title shortened to "Aprende Umbundu" so it is two lines at 320 px, and it
+  uses `text-balance`.
+- Two columns from 480 px instead of 520 px; tighter card padding.
+
+## Motion pass (Home + Features), then auth screens
+
+### Motion review, second look
+- The lesson ring pulsed too fast next to the floating "Começar" label. The ring is
+  now slower (3.2 s, scale 1.10, opacity .45) and the label moves 2 px, not 3.
+  `src/index.css` (`k-ring-pulse`, `k-float`).
+- The Home header strip and the continue card move once on open, the nodes pop in
+  with a 50 ms step, and the progress bar slides. `src/screens/HomeScreen.tsx`.
+- Features: the cards rise, the icon tiles grow in, the "Continuar" bar slides up
+  last, and the character buttons lift on hover. `src/screens/FeaturesScreen.tsx`.
+- Every new animation turns off with `prefers-reduced-motion`.
+
+### Paper texture (Home background)
+- The flat surface was cold next to the images. One new layer, `.k-paper-grain`:
+  a warm glow at the top plus a fine 22 px dot grid. No new colour and no motion.
+- Used on Home, Features, Welcome, Login and Sign-up, so the flow shares one canvas.
+
+### Welcome
+- Rebuilt with tokens and `Button`: brand row, `k-display` greeting, the landscape
+  in a 24 px card, the quote on a gold rule, and three actions (primary, secondary,
+  quiet "Modo Furtivo" with a short caption). The entrance stagger follows the
+  reduced-motion setting. Routes and the session redirect did not change.
+
+### Login
+- New 48 dp back button, square logo, `k-h1` title, `k-overline` separator, labelled
+  e-mail field, a 48 dp "Esqueceu a senha?" link, `Button` with loading state and a
+  "Ainda não tens conta?" footer. The success state uses a green tick tile.
+- Login logic, OTP redirect and device trust check did not change.
+
+### Sign-up
+- Header: 48 dp back button plus the shared `ProgressBar` with a "Passo n de 8" label.
+- One control for every answer list: `.k-choice` (52 px row, red tint, tick when
+  selected). Provinces, motivation, source, level, Umbundu level and daily goal now
+  use it. Selected state is never colour alone.
+- Photo picker, inputs and the Continue button use tokens; the success screen uses
+  the green tick tile.
+- Step order, saved state, validation and the Supabase call did not change.
+
+### Country picker (fix: list opened upward)
+- The small drop-down for the 220 countries sat near the bottom of the step, so it
+  had to open upward and it covered the field.
+- New `src/components/kwendi/PickerSheet.tsx`: a sheet that always opens from the
+  bottom, with a search field, 48 px rows, a tick on the current choice, Escape and
+  the close button. Focus stays inside the sheet.
+- Used for the country (search on) and for the "Outro" source list (search off).
+  The old `Select` import left the file. Value and step logic did not change.
+
+### Apresentação: Kwendi moves
+- `src/screens/ApresentationScreen.tsx:212` — Kwendi now enters from below (0.7 s, 0.25 s delay) and then breathes: `y` 0 → -9 px → 0 over 5.2 s, forever.
+- `src/index.css:419` — `.apresentation-mascot` is now a wrapper (position, size). `.apresentation-mascot img` holds the picture size.
+- Both motions stop with `prefers-reduced-motion` (framer `useReducedMotion`).
+- Kwendi still shows only at 1280 px and wider. Phones keep the free area for the video and the text.
+
+### Apresentação: Kwendi is now a rigged character
+- New `src/components/kwendi/KwendiAvatar.tsx`: Kwendi built from SVG parts, drawn over the
+  same 896 x 1200 grid and with the same colours as `kwendi-cutout.png`
+  (skin #DD8C6F, hair #75523F, red #FA4A4A, ink #232323, gold #F2B01E).
+- Blink: lids close in 70 ms, two to six seconds apart; one blink in four is a double.
+  Checked: the lid reached `scaleY 0.92` during a sample run.
+- Eyes: the two irises and their highlights follow the pointer inside a +/-7 px box,
+  with a spring. The head leans up to 2.4 degrees the same way.
+- Mouth: while a slide is on screen the smile hides and an open mouth moves on a 3.1 s
+  loop. On the last screen (the button) the mouth stays closed in a smile.
+- Wave: 1.1 s after she appears, the right arm lifts from the shoulder, the forearm
+  turns up and the hand moves three times. The arm lowers at 3.9 s.
+- Space: she is now on every screen size. Phones: bottom right, feet on the text card,
+  `min(40svh, 17rem)`. Tablets: `min(52svh, 24rem)`. 1280 px and wider: `min(66svh, 38rem)`.
+- `prefers-reduced-motion`: one still pose, open eyes, no wave, no mouth movement.
+- `src/index.css:419` — `.apresentation-mascot` holds the size and place for the three ranges.
+
+### Apresentação: Kwendi traced from the character card, not from the cut-out
+- The reference is now `public/media/0519e0e8-b9c9-4c6a-b8d0-12ff1bb5b81f/kwendi.jpg`
+  (the pink card). It is a different drawing from `kwendi-cutout.png`: bigger head,
+  longer arms, shorter legs. The two do not line up.
+- `src/components/kwendi/KwendiAvatar.tsx` is a new trace of that card. Every point was
+  measured on the card, so the rest pose sits on the same pixels: hair top y 151,
+  face 216–455 wide, eyes r 30 at (285.5, 302) and (377.5, 302), top 252–418,
+  skirt 240–433, boots 281–393.
+- The viewBox follows the card: `56 91 560 900`. `.apresentation-mascot` uses
+  `aspect-ratio: 560 / 900` so the box and the drawing agree (`src/index.css:419`).
+- Colours come from the card: skin #DC8C6E, hair #6E503C, red #FA4646, ink #1E1E1E,
+  gold #F8B622, iris #925234, lid #363531.
+- Checked: the rest pose differs from the card on 2.1% of pixels (edges only).
+- The wave arm now turns with CSS (`.k-arm`, `transform-origin: 409px 455px`,
+  `transform-box: view-box`) because framer-motion kept resetting the origin to 50% 50%.
+- Not changed: the slide logic, the timings, the text, the reduced-motion behaviour.

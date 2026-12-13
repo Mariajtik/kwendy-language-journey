@@ -1,52 +1,38 @@
 /**
  * ApresentationScreen.tsx
  * ------------------------
- * Tela de apresentação que aparece apenas na primeira abertura do app.
+ * Primeira abertura do app: a Kwendi apresenta a missão.
  *
- * - Vídeo `mountain.mp4` como background em fullscreen (mobile) e dentro
- *   do app-shell (desktop) preservando a sensação Duolingo-like.
- * - Botão "PULAR" no canto superior direito.
- * - Slides de texto (a Kwendi falando) numa caixa inferior verde suave
- *   com fade-in/fade-out via framer-motion.
- * - Controles por toque:
- *     • toque no lado direito → próximo slide
- *     • toque no lado esquerdo → slide anterior
- * - No último slide o texto faz fade-out e surge o botão "Vamos?"
- *   (verde da paleta). Ao clicar, muda para "Vamos!" enquanto processa
- *   e navega para /features.
+ * - Vídeo `mountain.mp4` como fundo (self-hosted, em public/media).
+ * - Cinco slides com barra de progresso animada.
+ * - Toque: lado direito avança, lado esquerdo volta. Teclado: ← → Esc.
+ * - Último slide mostra o CTA "Vamos?" e segue para /features.
+ * - Com `prefers-reduced-motion` não há auto-avanço nem vídeo a correr.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { setFlag } from "@/lib/backend/prefsFlags";
-import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Volume2, VolumeX, ArrowRight } from "lucide-react";
 import mountainAsset from "@/assets/mountain.mp4.asset.json";
-import kwendiCutout from "@/assets/characters/kwendi-cutout.png";
+import { KwendiAvatar } from "@/components/kwendi/KwendiAvatar";
 
-/* ----- Conteúdo dos slides (resumido e fluido) ----- */
 type Slide = { bold?: string; text: string };
 const SLIDES: Slide[] = [
+  { bold: "Olá, eu sou a Kwendi", text: "Vem comigo nesta viagem pela nossa língua." },
   {
-    bold: "Olá, eu sou a Kwendi",
-    text: "Vem comigo nesta viagem pela nossa língua.",
+    text: "Este fundo relaxante é para refletirmos. As línguas são como a natureza, concordas comigo?",
   },
   {
-    text:
-      "Este fundo relaxante é para refletirmos. As línguas são como a natureza, concordas comigo?",
+    text: "Cada região tem fauna e flora únicas. É lindo, é majestoso — mas quando não cuidamos, entram em extinção.",
   },
   {
-    text:
-      "Cada região tem fauna e flora únicas. É lindo, é majestoso — mas quando não cuidamos, entram em extinção.",
+    text: "O mesmo acontece com as línguas: são a expressão mais perfeita da identidade cultural de um povo. «Línguas africanas são a base essencial para a descolonização da mente do africano.»",
   },
   {
-    text:
-      "O mesmo acontece com as línguas: são a expressão mais perfeita da identidade cultural de um povo. «Línguas africanas são a base essencial para a descolonização da mente do africano.»",
-  },
-  {
-    text:
-      "Que ninguém poupe esforço! Angola precisa de ser igual a si mesma. Tenha orgulho da herança do seu povo.",
+    text: "Que ninguém poupe esforço! Angola precisa de ser igual a si mesma. Tenha orgulho da herança do seu povo.",
   },
 ];
 
@@ -55,57 +41,76 @@ const SLIDE_DURATION = 6500;
 
 const ApresentationScreen = () => {
   const navigate = useNavigate();
+  const reduceMotion = useReducedMotion() ?? false;
 
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  /* Auto-avanço */
-  useEffect(() => {
-    if (paused || finished) return;
-    const t = setTimeout(() => {
-      if (index < SLIDES.length - 1) setIndex(index + 1);
-      else setFinished(true);
-    }, SLIDE_DURATION);
-    return () => clearTimeout(t);
-  }, [index, paused, finished]);
+  const last = SLIDES.length - 1;
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+  const goNext = useCallback(() => {
+    setIndex((i) => {
+      if (i < last) return i + 1;
+      setFinished(true);
+      return i;
+    });
+  }, [last]);
 
-    const playPromise = video.play();
-    if (playPromise) {
-      playPromise.catch(() => {
-        // Em alguns browsers mobile o autoplay só começa após interação.
-      });
-    }
+  const goPrev = useCallback(() => {
+    setFinished(false);
+    setIndex((i) => (i > 0 ? i - 1 : 0));
   }, []);
 
-  /** Lida com toque na área do vídeo */
-  const handleTap = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const side: "L" | "R" =
-      e.clientX - rect.left < rect.width / 2 ? "L" : "R";
-
-    setPaused(false);
-    videoRef.current?.play().catch(() => undefined);
-
-    if (side === "R") {
-      if (index < SLIDES.length - 1) setIndex(index + 1);
-      else setFinished(true);
-    } else {
-      if (finished) setFinished(false);
-      if (index > 0) setIndex(index - 1);
-    }
-  };
-
-  const handleSkip = () => {
+  const handleSkip = useCallback(() => {
     setFlag("kwendi_seen_apresentation");
     navigate("/features", { replace: true });
+  }, [navigate]);
+
+  /* Auto-avanço — parado com reduced motion ou com o separador escondido. */
+  useEffect(() => {
+    if (reduceMotion || hidden || finished) return;
+    const t = setTimeout(goNext, SLIDE_DURATION);
+    return () => clearTimeout(t);
+  }, [index, finished, hidden, reduceMotion, goNext]);
+
+  /* Pausa o vídeo quando o separador fica escondido. */
+  useEffect(() => {
+    const onVisibility = () => {
+      const isHidden = document.hidden;
+      setHidden(isHidden);
+      if (isHidden) videoRef.current?.pause();
+      else videoRef.current?.play().catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    videoRef.current?.play().catch(() => undefined);
+  }, [reduceMotion]);
+
+  /* Teclado: setas avançam/voltam, Esc pula. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") goNext();
+      else if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "Escape") handleSkip();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goNext, goPrev, handleSkip]);
+
+  const handleTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const side: "L" | "R" = e.clientX - rect.left < rect.width / 2 ? "L" : "R";
+    videoRef.current?.play().catch(() => undefined);
+    if (side === "R") goNext();
+    else goPrev();
   };
 
   const handleGo = () => {
@@ -113,168 +118,166 @@ const ApresentationScreen = () => {
     setTimeout(() => {
       setFlag("kwendi_seen_apresentation");
       navigate("/features", { replace: true });
-    }, 900);
+    }, 600);
   };
 
   const current = SLIDES[index];
+  const progressWidth = (i: number) =>
+    i < index || finished ? "100%" : i === index ? undefined : "0%";
 
   return (
     <>
-    <RouteSeo
-      title="Apresentação — Conheça a Kwendi"
-      description="Conheça a Kwendi, a guia que vai apresentar Angola, a língua Umbundu e a cultura local numa jornada interativa gamificada."
-      path="/apresentation"
-    />
-    <div
-      className="apresentation-scene"
-      onPointerDown={() => videoRef.current?.play().catch(() => undefined)}
-      onClick={handleTap}
-    >
-      <video
-        ref={videoRef}
-        src={mountainAsset.url}
-        autoPlay
-        preload="auto"
-        loop
-        muted={muted}
-        playsInline
-        className="apresentation-video"
+      <RouteSeo
+        title="Apresentação — Conheça a Kwendi"
+        description="Conheça a Kwendi, a guia que vai apresentar Angola, a língua Umbundu e a cultura local numa jornada interativa gamificada."
+        path="/apresentation"
       />
-      <div className="apresentation-shade" aria-hidden="true" />
-      <div className="apresentation-frame">
-        <h1 className="sr-only">Apresentação do Kwendi: uma jornada pela língua Umbundu e cultura angolana</h1>
+      <div
+        className="apresentation-scene"
+        onPointerDown={() => videoRef.current?.play().catch(() => undefined)}
+        onClick={handleTap}
+      >
+        <video
+          ref={videoRef}
+          src={mountainAsset.url}
+          autoPlay={!reduceMotion}
+          preload="auto"
+          loop
+          muted={muted}
+          playsInline
+          aria-hidden
+          className="apresentation-video"
+        />
+        <div className="apresentation-shade" aria-hidden="true" />
 
-        {/* ---- Top bar ---- */}
-        <div className="apresentation-topbar">
-          {/* Indicadores de progresso (stories) */}
-          <div className="apresentation-progress">
-            {SLIDES.map((_, i) => (
-              <div
-                key={i}
-                className="apresentation-progress-track"
-              >
-                <div
-                  className="apresentation-progress-fill"
-                  style={{
-                    width:
-                      i < index ? "100%" : i === index && !finished ? "60%" : i === index && finished ? "100%" : "0%",
-                  }}
-                />
-              </div>
-            ))}
+        <div className="apresentation-frame">
+          <h1 className="sr-only">
+            Apresentação do Kwendi: uma jornada pela língua Umbundu e cultura angolana
+          </h1>
+
+          {/* ---- Barra superior: progresso, contador, pular ---- */}
+          <div className="apresentation-topbar">
+            <div className="apresentation-progress" aria-hidden>
+              {SLIDES.map((_, i) => (
+                <div key={i} className="apresentation-progress-track">
+                  <div
+                    key={`${i}-${index}`}
+                    className="apresentation-progress-fill"
+                    style={{
+                      width: progressWidth(i),
+                      animation:
+                        i === index && !finished && !reduceMotion && !hidden
+                          ? `k-slide-fill ${SLIDE_DURATION}ms linear forwards`
+                          : undefined,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                handleSkip();
+              }}
+              className="apresentation-control flex min-h-12 items-center rounded-k-pill px-4 k-overline"
+            >
+              Pular
+            </button>
           </div>
-          {/* Botão PULAR */}
+
+          <p className="apresentation-counter" aria-live="polite">
+            {finished ? SLIDES.length : index + 1} de {SLIDES.length}
+          </p>
+
           <button
             type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              handleSkip();
+            onClick={(e) => {
+              e.stopPropagation();
+              const v = videoRef.current;
+              const next = !muted;
+              setMuted(next);
+              if (v) {
+                v.muted = next;
+                if (!next) v.play().catch(() => undefined);
+              }
             }}
-            className="apresentation-control rounded-full px-4 py-1.5 text-xs font-extrabold uppercase"
+            aria-label={muted ? "Ativar som do vídeo" : "Desativar som do vídeo"}
+            aria-pressed={!muted}
+            className="apresentation-control apresentation-sound"
           >
-            Pular
+            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
           </button>
-        </div>
 
-        {/* Botão de som */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            const v = videoRef.current;
-            const next = !muted;
-            setMuted(next);
-            if (v) {
-              v.muted = next;
-              if (!next) v.play().catch(() => undefined);
-            }
-          }}
-          aria-label={muted ? "Ativar som" : "Desativar som"}
-          className="apresentation-control apresentation-sound"
-        >
-          {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-        </button>
+          {/* ---- Mascote ---- */}
+          <motion.div
+            className="apresentation-mascot"
+            initial={reduceMotion ? false : { opacity: 0, y: 34 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut", delay: reduceMotion ? 0 : 0.2 }}
+          >
+            <KwendiAvatar speaking={!finished} waveOnMount />
+          </motion.div>
 
-        {/* Indicador de pausa */}
-        <AnimatePresence>
-          {paused && !finished && (
-            <motion.div
-              key="pause"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="apresentation-pause"
-            >
-              <div className="apresentation-pause-glyph">
-                <div className="h-6 w-1.5 rounded-sm bg-primary-foreground" />
-                <div className="h-6 w-1.5 rounded-sm bg-primary-foreground" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* ---- Caixa inferior: texto ou CTA final ---- */}
-        <img
-          className="apresentation-mascot"
-          src={kwendiCutout}
-          alt=""
-          aria-hidden="true"
-        />
-        <div className="apresentation-copy-wrap">
-          <AnimatePresence mode="wait">
-            {!finished ? (
-              <motion.div
-                key={`slide-${index}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="apresentation-caption"
-              >
-                {current.bold && (
-                  <h2 className="text-2xl leading-tight mb-1 font-semibold">
-                    Olá, eu sou a <span className="font-black">Kwendi</span>
-                  </h2>
+          {/* ---- Zona inferior: texto do slide ou CTA final ---- */}
+          <div className="apresentation-copy-wrap">
+            <div className="apresentation-panel">
+              <AnimatePresence mode="wait">
+                {!finished ? (
+                  <motion.div
+                    key={`slide-${index}`}
+                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.4, ease: "easeOut" }}
+                    aria-live="polite"
+                  >
+                    {current.bold && <p className="k-overline text-k-yellow-500">{current.bold}</p>}
+                    <p className="k-body mt-1 text-white">{current.text}</p>
+                    {index === 0 && (
+                      <p className="k-caption mt-3 flex items-center gap-1.5 text-white/80">
+                        Toca no lado direito para continuar
+                        <ArrowRight className="h-4 w-4" aria-hidden />
+                      </p>
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="cta"
+                    initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.4 }}
+                    className="pointer-events-auto"
+                  >
+                    <p className="k-h3 text-white">Pronto para começar?</p>
+                    <button
+                      type="button"
+                      className="btn-duo btn-duo-green mt-3"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleGo();
+                      }}
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-k-green-800 border-t-transparent"
+                            aria-hidden
+                          />
+                          Vamos!
+                        </span>
+                      ) : (
+                        "Vamos?"
+                      )}
+                    </button>
+                  </motion.div>
                 )}
-                <p className="text-base font-semibold leading-relaxed">
-                  {current.text}
-                </p>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="cta"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
-                className="pointer-events-auto flex flex-col items-start"
-              >
-                <button
-                  type="button"
-                  className="btn-duo btn-duo-green max-w-xs flex items-center justify-center gap-2"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    handleGo();
-                  }}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <span
-                        className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent"
-                        aria-hidden
-                      />
-                      Vamos!
-                    </>
-                  ) : (
-                    "Vamos?"
-                  )}
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 };

@@ -307,8 +307,47 @@
 
 .apresentation-progress-fill {
   height: 100%;
+  width: 100%;
+  transform-origin: left center;
   background-color: hsl(var(--primary-foreground));
   transition: width 0.3s ease;
+}
+
+@keyframes k-slide-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Ripple around the lesson you can start, and a slow float for its label. */
+@keyframes k-ring-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0; transform: scale(1.1); }
+}
+
+.k-ring-pulse {
+  animation: k-ring-pulse 3.2s var(--k-ease-standard) infinite;
+}
+
+@keyframes k-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.k-float {
+  animation: k-float 3.4s ease-in-out infinite;
+}
+
+.apresentation-counter {
+  position: absolute;
+  z-index: 20;
+  top: calc(env(safe-area-inset-top) + 4.25rem);
+  left: 1rem;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: hsl(var(--primary-foreground) / 0.9);
+  text-shadow: 0 2px 6px hsl(var(--foreground) / 0.75);
 }
 
 .apresentation-control {
@@ -325,11 +364,11 @@
 .apresentation-sound {
   position: absolute;
   z-index: 20;
-  top: calc(env(safe-area-inset-top) + 3.75rem);
+  top: calc(env(safe-area-inset-top) + 4rem);
   right: 1rem;
   display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
   place-items: center;
   border-radius: 9999px;
 }
@@ -363,17 +402,33 @@
   pointer-events: none;
 }
 
-.apresentation-caption {
+/* Painel de leitura: fundo escuro fixo, para o texto passar AAA sobre qualquer vídeo. */
+.apresentation-panel {
   width: 100%;
   max-width: 44rem;
-  padding-left: 1rem;
-  border-left: 0.25rem solid hsl(var(--kwendi-yellow));
-  color: hsl(var(--primary-foreground));
-  text-shadow: 0 2px 6px hsl(var(--foreground) / 0.7);
+  min-height: 9.5rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid hsl(var(--primary-foreground) / 0.16);
+  border-left: 0.25rem solid hsl(var(--k-yellow-500));
+  border-radius: var(--k-radius-lg);
+  background-color: hsl(var(--k-scrim) / 0.72);
+  backdrop-filter: blur(0.5rem);
+  box-shadow: var(--k-shadow-overlay);
 }
 
+/* Kwendi stands above the text panel on phones, and grows on wider screens. */
 .apresentation-mascot {
-  display: none;
+  position: absolute;
+  z-index: 12;
+  right: 0.5rem;
+  bottom: calc(10.5rem + env(safe-area-inset-bottom));
+  height: min(40svh, 17rem);
+  height: min(40dvh, 17rem);
+  width: auto;
+  /* the avatar's viewBox is 560 x 900, so the box matches it exactly */
+  aspect-ratio: 560 / 900;
+  pointer-events: none;
+  filter: drop-shadow(0 0.75rem 1.25rem hsl(var(--foreground) / 0.35));
 }
 
 .story-reader-footer {
@@ -449,121 +504,331 @@
   }
 
   .apresentation-copy-wrap {
-    padding: 0 48% 4rem 3rem;
+    padding: 0 46% 4rem 3rem;
   }
 
-  .apresentation-caption {
+  .apresentation-counter {
+    left: 3rem;
+  }
+
+  .apresentation-panel {
     max-width: none;
+  }
+}
+
+/* Kwendi's right arm turns up from the shoulder when she waves. */
+.k-arm {
+  transform-box: view-box;
+  transform-origin: 412px 495px;
+  transition: transform 900ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.k-arm-up {
+  transform: rotate(-104deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-arm {
+    transition: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  .apresentation-mascot {
+    right: 1.5rem;
+    bottom: calc(11rem + env(safe-area-inset-bottom));
+    height: min(52svh, 24rem);
+    height: min(52dvh, 24rem);
   }
 }
 
 @media (min-width: 80rem) {
   .apresentation-mascot {
-    position: absolute;
     right: 4rem;
     bottom: 0;
-    z-index: 10;
-    display: block;
-    width: auto;
+    height: min(66svh, 38rem);
+    height: min(66dvh, 38rem);
     max-width: 36vw;
-    height: min(64svh, 36rem);
-    object-fit: contain;
-    object-position: bottom;
-    pointer-events: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .apresentation-progress-fill,
   .apresentation-control,
-  .kwendi-feature-card {
+  .kwendi-feature-card,
+  .k-ring-pulse,
+  .k-float {
     transition: none;
+    animation: none !important;
   }
 }
 
-/* Duolingo-style button with 3D press effect */
+/* ==========================================================================
+   KWENDI DESIGN TOKENS (see DESIGN.md)
+   Palette hexes stay as the 500 step. Font sizes, spacing, radius, elevation
+   and motion have a single scale. Components must use the semantic aliases.
+   ========================================================================== */
+
+:root {
+  /* Brand scale — 500 = approved hex */
+  --k-red-50: 0 100% 97%;
+  --k-red-500: 0 100% 65%;   /* #FF4D4D */
+  --k-red-600: 0 68% 52%;    /* CTA fill: white text 4.8:1 */
+  --k-red-700: 0 65% 44%;    /* text / pressed */
+  --k-yellow-50: 45 100% 94%;
+  --k-yellow-500: 45 96% 53%; /* #F8BD12 */
+  --k-yellow-700: 38 92% 30%; /* text on yellow tint */
+  --k-yellow-800: 35 90% 22%; /* text on yellow 500 */
+  --k-green-50: 100 55% 94%;
+  --k-green-500: 101 55% 59%; /* #86D05D */
+  --k-green-700: 101 45% 38%;
+  --k-green-800: 101 48% 24%; /* text on green 500 */
+  --k-blue-50: 201 100% 95%;
+  --k-blue-500: 202 100% 74%; /* #78D0FF */
+  --k-blue-700: 202 80% 32%;  /* text on blue 500 */
+  --k-orange-500: 22 100% 70%; /* #FFA767 */
+  --k-brown-500: 19 38% 53%;   /* #B87656 */
+  --k-brown-700: 19 42% 30%;
+  --k-brown-50: 24 48% 94%;
+  --k-purple-500: 282 100% 74%; /* #DA7FFF */
+  --k-pink-500: 326 100% 74%;   /* #FF7BBF */
+
+  /* Semantic aliases */
+  --k-paper: 33 44% 96%;        /* warm off-white app surface */
+  --k-surface: 0 0% 100%;
+  --k-sunken: 30 24% 93%;
+  --k-ink: 20 16% 16%;
+  --k-ink-muted: 20 9% 38%;
+  --k-ink-subtle: 20 8% 50%;
+  --k-line: 27 22% 87%;
+  --k-line-strong: 27 14% 68%;
+  --k-scrim: 20 20% 10%;
+
+  /* Radius — three values only */
+  --k-radius-sm: 0.5rem;   /* 8 */
+  --k-radius-md: 1rem;     /* 16 */
+  --k-radius-lg: 1.5rem;   /* 24 */
+  --k-radius-pill: 999px;
+
+  /* Elevation — one 3D style, palette-tinted */
+  --k-shadow-rest: 0 3px 0 hsl(var(--k-line));
+  --k-shadow-raised: 0 4px 0 hsl(var(--k-line-strong));
+  --k-shadow-overlay: 0 10px 28px hsl(var(--k-scrim) / 0.14);
+  --k-shadow-press: 0 0 0 transparent;
+
+  /* Motion */
+  --k-dur-fast: 120ms;
+  --k-dur-base: 200ms;
+  --k-dur-slow: 320ms;
+  --k-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --k-ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@layer utilities {
+  .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .k-display { font-size: 2.125rem; line-height: 2.5rem; font-weight: 800; letter-spacing: -0.01em; }
+  .k-h1 { font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.01em; }
+  .k-h2 { font-size: 1.375rem; line-height: 1.75rem; font-weight: 800; }
+  .k-h3 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 800; }
+  .k-body { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+  .k-body-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+  .k-caption { font-size: 0.75rem; line-height: 1rem; font-weight: 700; }
+  .k-overline { font-size: 0.75rem; line-height: 1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .k-num { font-variant-numeric: tabular-nums; font-weight: 800; }
+}
+
+/* Duolingo-adjacent button with 3D press effect — token driven */
 .btn-duo {
   position: relative;
-  border-radius: 1rem;
+  border-radius: var(--k-radius-md);
   font-weight: 800;
   font-size: 1rem;
   letter-spacing: 0.02em;
   padding: 0.9rem 2rem;
+  min-height: 3rem;
   width: 100%;
   text-transform: uppercase;
-  transition: all 0.1s ease;
+  transition: transform var(--k-dur-fast) var(--k-ease-standard),
+    box-shadow var(--k-dur-fast) var(--k-ease-standard),
+    background-color var(--k-dur-fast) var(--k-ease-standard);
   border: none;
   cursor: pointer;
   font-family: 'Nunito', sans-serif;
 }
+.btn-duo:focus-visible {
+  outline: 3px solid hsl(var(--k-blue-700));
+  outline-offset: 2px;
+}
+.btn-duo:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: var(--k-shadow-rest);
+}
 
 .btn-duo-primary {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  box-shadow: 0 4px 0 hsl(var(--kwendi-red-dark));
+  background: hsl(var(--k-red-600));
+  color: #fff;
+  box-shadow: 0 4px 0 hsl(var(--k-red-700));
 }
-.btn-duo-primary:active {
+.btn-duo-primary:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 hsl(var(--kwendi-red-dark));
+  box-shadow: var(--k-shadow-press);
+}
+
+.btn-duo-secondary {
+  background: hsl(var(--k-surface));
+  color: hsl(var(--k-ink));
+  border: 2px solid hsl(var(--k-line));
+  box-shadow: 0 4px 0 hsl(var(--k-line));
+}
+.btn-duo-secondary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--k-shadow-press);
 }
 
 .btn-duo-outline {
-  background: hsl(var(--primary-foreground));
-  color: hsl(var(--primary));
-  border: 2.5px solid hsl(var(--border));
-  box-shadow: 0 4px 0 hsl(var(--border));
+  background: hsl(var(--k-surface));
+  color: hsl(var(--k-red-700));
+  border: 2.5px solid hsl(var(--k-line));
+  box-shadow: 0 4px 0 hsl(var(--k-line));
 }
-.btn-duo-outline:active {
+.btn-duo-outline:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 hsl(var(--border));
+  box-shadow: var(--k-shadow-press);
 }
 
 .btn-duo-gold {
-  background: hsl(var(--kwendi-gold));
-  color: hsl(var(--primary-foreground));
-  box-shadow: 0 4px 0 hsl(var(--kwendi-amber));
+  background: hsl(var(--k-yellow-500));
+  color: hsl(var(--k-yellow-800));
+  box-shadow: 0 4px 0 hsl(var(--k-yellow-700));
 }
-.btn-duo-gold:active {
+.btn-duo-gold:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 hsl(var(--kwendi-amber));
+  box-shadow: var(--k-shadow-press);
 }
 
-/* Verde — CTA principal "Vamos?" */
+/* Verde — CTA principal "Vamos?" (dark ink on green: 7.9:1) */
 .btn-duo-green {
-  background: hsl(var(--kwendi-green));
-  color: hsl(var(--primary-foreground));
-  box-shadow: 0 4px 0 hsl(var(--kwendi-green-dark));
+  background: hsl(var(--k-green-500));
+  color: hsl(var(--k-green-800));
+  box-shadow: 0 4px 0 hsl(var(--k-green-700));
 }
-.btn-duo-green:active {
+.btn-duo-green:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 hsl(var(--kwendi-green-dark));
+  box-shadow: var(--k-shadow-press);
 }
 
-/* Azul — CTA secundário */
+/* Azul — CTA secundário (dark ink on blue: 6.9:1) */
 .btn-duo-blue {
-  background: hsl(var(--kwendi-blue));
-  color: hsl(var(--primary-foreground));
-  box-shadow: 0 4px 0 hsl(var(--kwendi-blue-dark));
+  background: hsl(var(--k-blue-500));
+  color: hsl(var(--k-blue-700));
+  box-shadow: 0 4px 0 hsl(var(--k-blue-700));
 }
-.btn-duo-blue:active {
+.btn-duo-blue:active:not(:disabled) {
   transform: translateY(4px);
-  box-shadow: 0 0 0 hsl(var(--kwendi-blue-dark));
+  box-shadow: var(--k-shadow-press);
 }
 
 /* Input field styling */
 .input-duo {
   width: 100%;
-  padding: 1rem 1.2rem;
-  border-radius: 1rem;
-  border: 2.5px solid hsl(var(--border));
+  min-height: 3rem;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--k-radius-md);
+  border: 2px solid hsl(var(--k-line));
   font-size: 1rem;
+  line-height: 1.5rem;
   font-family: 'Nunito', sans-serif;
   font-weight: 600;
   outline: none;
-  transition: border-color 0.2s;
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
+  transition: border-color var(--k-dur-base) var(--k-ease-standard);
+  background: hsl(var(--k-surface));
+  color: hsl(var(--k-ink));
 }
-.input-duo:focus {
-  border-color: hsl(var(--primary));
+.input-duo:focus-visible {
+  border-color: hsl(var(--k-red-600));
+  outline: 3px solid hsl(var(--k-blue-700) / 0.35);
+  outline-offset: 1px;
+}
+.input-duo:disabled {
+  background: hsl(var(--k-sunken));
+  color: hsl(var(--k-ink-subtle));
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-duo,
+  .input-duo {
+    transition: none;
+  }
+  .btn-duo:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   PAPER TEXTURE — one very light layer used by the app surfaces.
+   A warm glow at the top and a fine dot grid. It must stay under the text
+   so that AA contrast holds. No motion, so reduced motion needs no change.
+   ========================================================================== */
+.k-paper-grain {
+  background-color: hsl(var(--k-paper));
+  background-image:
+    radial-gradient(120% 60% at 50% -15%, hsl(var(--k-yellow-500) / 0.18), transparent 62%),
+    radial-gradient(hsl(var(--k-line-strong) / 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* ==========================================================================
+   CHOICE — one option row in a picker (sign-up steps, lists of answers).
+   Selected state is a red tint plus a tick, never colour alone.
+   ========================================================================== */
+.k-choice {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--k-radius-md);
+  border: 2px solid hsl(var(--k-line));
+  background: hsl(var(--k-surface));
+  color: hsl(var(--k-ink));
+  text-align: left;
+  box-shadow: 0 3px 0 hsl(var(--k-line));
+  transition:
+    background-color var(--k-dur-fast) var(--k-ease-standard),
+    border-color var(--k-dur-fast) var(--k-ease-standard),
+    transform var(--k-dur-fast) var(--k-ease-standard),
+    box-shadow var(--k-dur-fast) var(--k-ease-standard);
+}
+.k-choice:hover {
+  background: hsl(var(--k-paper));
+}
+.k-choice:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.k-choice[aria-pressed="true"] {
+  border-color: hsl(var(--k-red-600));
+  background: hsl(var(--k-red-50));
+  color: hsl(var(--k-red-700));
+  box-shadow: 0 3px 0 hsl(var(--k-red-600));
+}
+.k-choice:focus-visible {
+  outline: 3px solid hsl(var(--k-blue-700));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-choice {
+    transition: none;
+  }
+  .k-choice:active {
+    transform: none;
+  }
 }

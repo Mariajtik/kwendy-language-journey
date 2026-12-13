@@ -57,11 +57,72 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        /** Kwendi semantic tokens — see DESIGN.md. Screens use these, not raw hex. */
+        k: {
+          paper: "hsl(var(--k-paper))",
+          surface: "hsl(var(--k-surface))",
+          sunken: "hsl(var(--k-sunken))",
+          ink: {
+            DEFAULT: "hsl(var(--k-ink))",
+            muted: "hsl(var(--k-ink-muted))",
+            subtle: "hsl(var(--k-ink-subtle))",
+          },
+          line: {
+            DEFAULT: "hsl(var(--k-line))",
+            strong: "hsl(var(--k-line-strong))",
+          },
+          red: {
+            50: "hsl(var(--k-red-50))",
+            500: "hsl(var(--k-red-500))",
+            600: "hsl(var(--k-red-600))",
+            700: "hsl(var(--k-red-700))",
+          },
+          yellow: {
+            50: "hsl(var(--k-yellow-50))",
+            500: "hsl(var(--k-yellow-500))",
+            700: "hsl(var(--k-yellow-700))",
+            800: "hsl(var(--k-yellow-800))",
+          },
+          green: {
+            50: "hsl(var(--k-green-50))",
+            500: "hsl(var(--k-green-500))",
+            700: "hsl(var(--k-green-700))",
+            800: "hsl(var(--k-green-800))",
+          },
+          blue: {
+            50: "hsl(var(--k-blue-50))",
+            500: "hsl(var(--k-blue-500))",
+            700: "hsl(var(--k-blue-700))",
+          },
+          orange: "hsl(var(--k-orange-500))",
+          brown: {
+            50: "hsl(var(--k-brown-50))",
+            DEFAULT: "hsl(var(--k-brown-500))",
+            700: "hsl(var(--k-brown-700))",
+          },
+          purple: "hsl(var(--k-purple-500))",
+          pink: "hsl(var(--k-pink-500))",
+          scrim: "hsl(var(--k-scrim) / <alpha-value>)",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        "k-sm": "var(--k-radius-sm)",
+        "k-md": "var(--k-radius-md)",
+        "k-lg": "var(--k-radius-lg)",
+        "k-pill": "var(--k-radius-pill)",
+      },
+      boxShadow: {
+        "k-rest": "var(--k-shadow-rest)",
+        "k-raised": "var(--k-shadow-raised)",
+        "k-overlay": "var(--k-shadow-overlay)",
+      },
+      transitionDuration: {
+        kfast: "var(--k-dur-fast)",
+        kbase: "var(--k-dur-base)",
+        kslow: "var(--k-dur-slow)",
       },
       keyframes: {
         "accordion-down": {

@@ -120,7 +120,7 @@ const CuriosidadesScreen = () => {
         )}
       </AnimatePresence>
 
-      <BottomNav active="search" />
+      <BottomNav active="curious" />
     </motion.div>
   );
 };

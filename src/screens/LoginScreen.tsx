@@ -1,23 +1,24 @@
 /**
  * LoginScreen.tsx
  * -----------------
- * Simple login screen with email + password fields.
- * On "Entrar" shows a success message.
+ * Email + password login. Built on the Kwendi design system (tokens only).
  */
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Check } from "lucide-react";
 import logo from "@/assets/logo.jpg";
 import PasswordInput from "@/components/PasswordInput";
 import SocialAuthButtons from "@/components/SocialAuthButtons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { isDeviceTrusted } from "@/lib/deviceTrust";
+import { Button } from "@/components/kwendi/Button";
 
 const LoginScreen = () => {
   const navigate = useNavigate();
+  const reduce = useReducedMotion() ?? false;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,87 +76,108 @@ const LoginScreen = () => {
   /* ---- SUCCESS STATE ---- */
   if (success) {
     return (
-      <motion.div
-        className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
+      <div
+        className="k-paper-grain app-shell app-shell--form flex flex-col items-center justify-center px-5"
         style={{ minHeight: "100dvh" }}
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
       >
-        <div
-          className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-          style={{ background: "hsl(var(--kwendi-green))" }}
+        <motion.div
+          initial={reduce ? false : { scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
+          className="flex w-full max-w-xs flex-col items-center text-center"
         >
-          <Check className="w-10 h-10 text-white" />
-        </div>
-        <h1 className="text-2xl font-extrabold text-foreground mb-2 text-center">
-          Autenticação concluída com sucesso.
-        </h1>
-        <button
-          className="btn-duo btn-duo-primary max-w-xs mt-8"
-          onClick={() => navigate("/home")}
-        >
-          Continuar
-        </button>
-      </motion.div>
+          <span className="grid h-20 w-20 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
+            <Check className="h-10 w-10" strokeWidth={3} aria-hidden />
+          </span>
+          <h1 className="k-h2 mt-6 text-k-ink">Autenticação concluída com sucesso.</h1>
+          <Button block size="lg" className="mt-8" onClick={() => navigate("/home")}>
+            Continuar
+          </Button>
+        </motion.div>
+      </div>
     );
   }
 
+  const podeEntrar = /\S+@\S+\.\S+/.test(email) && password.length >= 6;
+
   return (
     <motion.div
-      className="app-shell app-shell--form flex flex-col px-6 py-6"
+      className="k-paper-grain app-shell app-shell--form flex flex-col px-5 py-6"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0, x: 40 }}
+      initial={{ opacity: 0, x: reduce ? 0 : 24 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -40 }}
-      transition={{ duration: 0.35 }}
+      exit={{ opacity: 0, x: reduce ? 0 : -24 }}
+      transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
     >
       {/* Header */}
-      <button onClick={() => navigate(-1)} className="mb-6 self-start" aria-label="Voltar">
-        <ArrowLeft className="w-6 h-6 text-muted-foreground" />
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        aria-label="Voltar"
+        className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-ink transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+      >
+        <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
       </button>
 
-      <div className="flex flex-col items-center mb-8">
-        <img src={logo} alt="Kwendi" className="w-24 rounded-xl shadow mb-4" />
-        <h1 className="text-2xl font-extrabold text-foreground">Entrar na conta</h1>
+      <header className="mt-6 flex flex-col items-center text-center">
+        <img
+          src={logo}
+          alt="Kwendi"
+          className="h-16 w-16 rounded-k-md border border-k-line object-cover shadow-k-rest"
+        />
+        <h1 className="k-h1 mt-4 text-k-ink">Entrar na conta</h1>
+        <p className="k-body-sm mt-1 text-k-ink-muted">Bem-vindo de volta ao Kwendi.</p>
+      </header>
+
+      <div className="mt-7">
+        <SocialAuthButtons mode="login" />
       </div>
 
-      {/* Social auth */}
-      <SocialAuthButtons mode="login" />
-
       {/* Separator */}
-      <div className="flex items-center gap-3 my-6">
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">ou</span>
-        <div className="flex-1 h-px bg-border" />
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-k-line" />
+        <span className="k-overline text-k-ink-subtle">ou</span>
+        <div className="h-px flex-1 bg-k-line" />
       </div>
 
       {/* Form fields */}
+      <label className="k-caption mb-1.5 block text-k-ink-muted" htmlFor="login-email">
+        E-mail
+      </label>
       <input
+        id="login-email"
         className="input-duo mb-4"
         type="email"
-        placeholder="Email"
+        autoComplete="email"
+        placeholder="email@exemplo.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <PasswordInput value={password} onChange={setPassword} showStrength={false} className="mb-3" />
+
+      <PasswordInput value={password} onChange={setPassword} showStrength={false} className="mb-1" />
 
       <button
         type="button"
         onClick={() => navigate("/forgot-password")}
-        className="text-sm font-bold text-primary self-end mb-6"
+        className="k-body-sm mb-4 min-h-12 self-end rounded-k-sm px-1 text-k-red-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
       >
         Esqueceu a senha?
       </button>
 
-      {/* Login button */}
-      <button
-        className="btn-duo btn-duo-primary disabled:opacity-50 flex items-center justify-center gap-2"
-        onClick={handleLogin}
-        disabled={busy || !/\S+@\S+\.\S+/.test(email) || password.length < 6}
-      >
-        {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+      <Button block size="lg" onClick={handleLogin} disabled={!podeEntrar} loading={busy}>
         Entrar
-      </button>
+      </Button>
+
+      <p className="k-body-sm mt-6 text-center text-k-ink-muted">
+        Ainda não tens conta?{" "}
+        <button
+          type="button"
+          onClick={() => navigate("/signup")}
+          className="min-h-12 rounded-k-sm font-extrabold text-k-red-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+        >
+          Começar
+        </button>
+      </p>
     </motion.div>
   );
 };

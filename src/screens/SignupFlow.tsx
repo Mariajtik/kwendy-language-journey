@@ -24,13 +24,10 @@ import { registerLocalUser } from "@/lib/adminRegistry";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { buildOAuthRedirectTo, rememberOAuthNext } from "@/lib/authRedirect";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/kwendi/Button";
+import { PickerSheet, type PickerOption } from "@/components/kwendi/PickerSheet";
+import { ProgressBar } from "@/components/kwendi/ProgressBar";
+import { cn } from "@/lib/utils";
 
 /** Angolan provinces shown as quick-pick chips */
 const PROVINCES = [
@@ -141,6 +138,36 @@ const COUNTRIES: { name: string; flag: string }[] = [
   { name: "Vietname", flag: "🇻🇳" }, { name: "Zâmbia", flag: "🇿🇲" },
   { name: "Zimbabué", flag: "🇿🇼" },
 ];
+
+/** Country picker rows (built once, outside the render). */
+const PAISES_PICKER: PickerOption[] = COUNTRIES.map((c) => ({
+  value: c.name,
+  label: c.name,
+  flag: c.flag,
+}));
+
+const FONTES_OUTRAS: PickerOption[] = [
+  { value: "Amigos", label: "Amigos" },
+  { value: "Escola", label: "Escola" },
+  { value: "Nenhuma das opções acima", label: "Nenhuma das opções acima" },
+];
+
+/** One option row. Selected state shows a red tint and a tick. */
+const Option = ({ label, selected, onClick, className }: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  className?: string;
+}) => (
+  <button type="button" aria-pressed={selected} onClick={onClick} className={cn("k-choice", className)}>
+    <span className="k-body">{label}</span>
+    <Check
+      className={cn("h-5 w-5 flex-shrink-0", selected ? "opacity-100" : "opacity-0")}
+      strokeWidth={3}
+      aria-hidden
+    />
+  </button>
+);
 
 /** Slide-in animation variants for each step */
 const slideVariants = {
@@ -417,50 +444,51 @@ const SignupFlow = () => {
   /* ---- SUCCESS SCREEN ---- */
   if (done) {
     return (
-      <motion.div
-        className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
+      <div
+        className="k-paper-grain app-shell app-shell--form flex flex-col items-center justify-center px-5"
         style={{ minHeight: "100dvh" }}
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", duration: 0.5 }}
       >
-        <div
-          className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-          style={{ background: "hsl(var(--primary))" }}
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+          className="flex w-full max-w-xs flex-col items-center text-center"
         >
-          <Check className="w-10 h-10" style={{ color: "hsl(var(--primary-foreground))" }} />
-        </div>
-        <h1 className="text-2xl font-extrabold text-foreground mb-2 text-center">
-          Conta criada com sucesso!
-        </h1>
-        <p className="text-muted-foreground text-center mb-8">
-          Bem-vindo/a ao Kwendi {username}!
-        </p>
-        <button className="btn-duo btn-duo-primary max-w-xs" onClick={() => navigate("/home")}>
-          Começar a aprender
-        </button>
-      </motion.div>
+          <span className="grid h-20 w-20 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
+            <Check className="h-10 w-10" strokeWidth={3} aria-hidden />
+          </span>
+          <h1 className="k-h2 mt-6 text-k-ink">Conta criada com sucesso!</h1>
+          <p className="k-body mt-1 text-k-ink-muted">Bem-vindo/a ao Kwendi {username}!</p>
+          <Button block size="lg" className="mt-8" onClick={() => navigate("/home")}>
+            Começar a aprender
+          </Button>
+        </motion.div>
+      </div>
     );
   }
 
   return (
     <div
-      className="app-shell app-shell--form flex flex-col px-6 py-6"
+      className="k-paper-grain app-shell app-shell--form flex flex-col px-5 py-6"
       style={{ minHeight: "100dvh" }}
     >
-      {/* ---- HEADER: Back button + progress bar ---- */}
-      <div className="flex items-center gap-3 mb-8">
-        <button onClick={back} className="p-1" aria-label="Voltar">
-          <ArrowLeft className="w-6 h-6 text-muted-foreground" />
+      {/* ---- HEADER: Back button + step progress ---- */}
+      <div className="mb-7 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={back}
+          aria-label="Voltar"
+          className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-ink transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+        >
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
         </button>
-        {/* Progress bar */}
-        <div className="flex-1 h-3 rounded-full" style={{ background: "hsl(var(--muted))" }}>
-          <motion.div
-            className="h-full rounded-full"
-            style={{ background: "hsl(var(--primary))" }}
-            initial={{ width: 0 }}
-            animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-            transition={{ duration: 0.3 }}
+        <div className="flex-1">
+          <p className="k-overline mb-1.5 text-k-ink-muted">
+            Passo {step + 1} de {totalSteps}
+          </p>
+          <ProgressBar
+            value={((step + 1) / totalSteps) * 100}
+            label={`Passo ${step + 1} de ${totalSteps}`}
           />
         </div>
       </div>
@@ -479,10 +507,10 @@ const SignupFlow = () => {
           {/* Step 0: Username */}
           {step === 0 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Como podemos te chamar?
               </h2>
-              <p className="text-muted-foreground mb-6">
+              <p className="k-body mb-6 text-k-ink-muted">
                 Escolha um nome de usuário e uma foto de perfil.
               </p>
 
@@ -491,16 +519,15 @@ const SignupFlow = () => {
                 <img
                   src={photo}
                   alt="Foto de perfil"
-                  className="w-24 h-24 rounded-full object-cover shadow-lg mb-3"
-                  style={{ border: "3px solid hsl(var(--primary))" }}
+                  className="mb-2 h-24 w-24 rounded-k-pill border-4 border-k-red-500 object-cover shadow-k-rest"
                 />
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 text-sm font-bold text-primary"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-k-sm px-2 text-k-red-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                 >
-                  <Upload className="w-4 h-4" />
-                  Carregar foto
+                  <Upload className="h-4 w-4" strokeWidth={3} aria-hidden />
+                  <span className="k-body-sm">Carregar foto</span>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -512,9 +539,7 @@ const SignupFlow = () => {
               </div>
 
               {/* Default avatar choices */}
-              <p className="text-xs text-muted-foreground mb-2 text-center">
-                Ou escolha uma das opções:
-              </p>
+              <p className="k-caption mb-2 text-center text-k-ink-muted">Ou escolhe uma das opções:</p>
               <div className="flex justify-center gap-4 mb-6">
                 {[
                   { src: logoImg, label: "Logo Kwendi" },
@@ -532,22 +557,21 @@ const SignupFlow = () => {
                       <img
                         src={opt.src}
                         alt={opt.label}
-                        className="w-14 h-14 rounded-full object-cover"
-                        style={{
-                          border: selected
-                            ? "3px solid hsl(var(--primary))"
-                            : "3px solid hsl(var(--muted))",
-                        }}
+                        className={cn(
+                          "h-14 w-14 rounded-k-pill border-4 object-cover transition-colors duration-kfast",
+                          selected ? "border-k-red-500" : "border-k-line",
+                        )}
                       />
-                      <span className="text-[10px] text-muted-foreground">{opt.label}</span>
+                      <span className="k-caption text-k-ink-muted">{opt.label}</span>
                     </button>
                   );
                 })}
               </div>
 
               <input
-                className="input-duo mb-6"
+                className="input-duo"
                 placeholder="Nome de usuário"
+                autoComplete="nickname"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -557,26 +581,25 @@ const SignupFlow = () => {
           {/* Step 1: Email + senha (com login social) */}
           {step === 1 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Crie sua conta
               </h2>
-              <p className="text-muted-foreground mb-6">
+              <p className="k-body mb-6 text-k-ink-muted">
                 Use um provedor ou cadastre-se com email.
               </p>
 
               <SocialAuthButtons mode="signup" onProvider={handleSocialAuth} />
 
-              <div className="flex items-center gap-3 my-5">
-                <div className="flex-1 h-px bg-border" />
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  ou
-                </span>
-                <div className="flex-1 h-px bg-border" />
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-k-line" />
+                <span className="k-overline text-k-ink-subtle">ou</span>
+                <div className="h-px flex-1 bg-k-line" />
               </div>
 
               <input
-                className="input-duo mb-4"
+                className="input-duo mb-3"
                 type="email"
+                autoComplete="email"
                 placeholder="email@exemplo.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -587,8 +610,8 @@ const SignupFlow = () => {
                 placeholder="Senha (mín. 6 caracteres)"
                 className="mb-2"
               />
-              <p className="text-xs text-muted-foreground mb-6">
-                Sua senha deve ter no mínimo 6 caracteres.
+              <p className="k-caption mb-6 text-k-ink-muted">
+                A tua senha deve ter no mínimo 6 caracteres.
               </p>
             </>
           )}
@@ -596,56 +619,44 @@ const SignupFlow = () => {
           {/* Step 2: Origin (province or country) */}
           {step === 2 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 De onde és?
               </h2>
-              <p className="text-muted-foreground mb-6">
+              <p className="k-body mb-6 text-k-ink-muted">
                 Escolhe a tua província. Se não fores de Angola, escolhe "Outro".
               </p>
-              <div className="grid grid-cols-2 gap-2 mb-4">
-                {PROVINCES.map((opt) => {
-                  const selected = origin === opt;
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        setOrigin(opt);
-                        setOriginCountry("");
-                      }}
-                      className={`btn-duo text-sm py-3 ${selected ? "btn-duo-primary" : "btn-duo-outline"}`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
+              <div className="mb-4 grid grid-cols-2 gap-2">
+                {PROVINCES.map((opt) => (
+                  <Option
+                    key={opt}
+                    label={opt}
+                    selected={origin === opt}
+                    onClick={() => {
+                      setOrigin(opt);
+                      setOriginCountry("");
+                    }}
+                  />
+                ))}
+                <Option
+                  className="col-span-2"
+                  label="Outro (fora de Angola)"
+                  selected={origin === "Outro"}
                   onClick={() => setOrigin("Outro")}
-                  className={`btn-duo text-sm py-3 col-span-2 ${origin === "Outro" ? "btn-duo-primary" : "btn-duo-outline"}`}
-                >
-                  Outro (fora de Angola)
-                </button>
+                />
               </div>
 
               {origin === "Outro" && (
                 <div className="mb-2">
-                  <Select
+                  <PickerSheet
+                    title="Escolhe o teu país"
+                    placeholder="Seleciona o teu país"
                     value={originCountry}
-                    onValueChange={(v) => setOriginCountry(v)}
-                  >
-                    <SelectTrigger className="w-full h-12 rounded-2xl border-2 text-base">
-                      <SelectValue placeholder="Seleciona o teu país" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-72">
-                      {COUNTRIES.map((c) => (
-                        <SelectItem key={c.name} value={c.name}>
-                          <span className="mr-2">{c.flag}</span>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={setOriginCountry}
+                    options={PAISES_PICKER}
+                    searchable
+                    searchPlaceholder="Procurar país"
+                    emptyText="Nenhum país com esse nome."
+                  />
                 </div>
               )}
             </>
@@ -654,24 +665,23 @@ const SignupFlow = () => {
           {/* Step 3: Motivation (optional) */}
           {step === 3 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 O que te motiva a aprender?
               </h2>
-              <p className="text-muted-foreground mb-6">Escolhe a opção que mais combina contigo.</p>
-              <div className="flex flex-col gap-3">
+              <p className="k-body mb-6 text-k-ink-muted">Escolhe a opção que mais combina contigo.</p>
+              <div className="flex flex-col gap-2.5">
                 {[
                   "Conectar com as minhas raízes",
                   "Curiosidade cultural",
                   "Comunicar com a família",
                   "Viagem a Angola",
                 ].map((opt) => (
-                  <button
+                  <Option
                     key={opt}
-                    className={`btn-duo ${motivation === opt ? "btn-duo-primary" : "btn-duo-outline"}`}
+                    label={opt}
+                    selected={motivation === opt}
                     onClick={() => setMotivation(opt)}
-                  >
-                    {opt}
-                  </button>
+                  />
                 ))}
               </div>
             </>
@@ -680,11 +690,11 @@ const SignupFlow = () => {
           {/* Step 4: Source — Como soube da Kwendi? */}
           {step === 4 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Como você soube da Kwendi?
               </h2>
-              <p className="text-muted-foreground mb-6">Ajuda-nos a chegar a mais pessoas.</p>
-              <div className="flex flex-col gap-3">
+              <p className="k-body mb-6 text-k-ink-muted">Ajuda-nos a chegar a mais pessoas.</p>
+              <div className="flex flex-col gap-2.5">
                 {[
                   "App Play Store",
                   "Facebook ou Instagram",
@@ -693,32 +703,26 @@ const SignupFlow = () => {
                   "TikTok",
                   "Outro",
                 ].map((opt) => (
-                  <button
+                  <Option
                     key={opt}
-                    className={`btn-duo ${source === opt ? "btn-duo-primary" : "btn-duo-outline"}`}
+                    label={opt}
+                    selected={source === opt}
                     onClick={() => {
                       setSource(opt);
                       if (opt !== "Outro") setSourceOther("");
                     }}
-                  >
-                    {opt}
-                  </button>
+                  />
                 ))}
               </div>
               {source === "Outro" && (
                 <div className="mt-4">
-                  <Select value={sourceOther} onValueChange={setSourceOther}>
-                    <SelectTrigger className="w-full h-12 rounded-2xl border-2 text-base">
-                      <SelectValue placeholder="Selecione uma opção" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Amigos">Amigos</SelectItem>
-                      <SelectItem value="Escola">Escola</SelectItem>
-                      <SelectItem value="Nenhuma das opções acima">
-                        Nenhuma das opções acima
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <PickerSheet
+                    title="Onde ouviste falar da Kwendi?"
+                    placeholder="Seleciona uma opção"
+                    value={sourceOther}
+                    onChange={setSourceOther}
+                    options={FONTES_OUTRAS}
+                  />
                 </div>
               )}
             </>
@@ -727,19 +731,18 @@ const SignupFlow = () => {
           {/* Step 5: Level */}
           {step === 5 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Qual é o seu nível?
               </h2>
-              <p className="text-muted-foreground mb-6">Selecione o que melhor te descreve.</p>
-              <div className="flex flex-col gap-3">
+              <p className="k-body mb-6 text-k-ink-muted">Selecione o que melhor te descreve.</p>
+              <div className="flex flex-col gap-2.5">
                 {["Iniciante", "Intermediário", "Avançado"].map((opt) => (
-                  <button
+                  <Option
                     key={opt}
-                    className={`btn-duo ${level === opt ? "btn-duo-primary" : "btn-duo-outline"}`}
+                    label={opt}
+                    selected={level === opt}
                     onClick={() => setLevel(opt)}
-                  >
-                    {opt}
-                  </button>
+                  />
                 ))}
               </div>
             </>
@@ -748,11 +751,11 @@ const SignupFlow = () => {
           {/* Step 6: Umbundu knowledge */}
           {step === 6 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Quanto você entende de Umbundu?
               </h2>
-              <p className="text-muted-foreground mb-6">Para adaptarmos as lições a ti.</p>
-              <div className="flex flex-col gap-3">
+              <p className="k-body mb-6 text-k-ink-muted">Para adaptarmos as lições a ti.</p>
+              <div className="flex flex-col gap-2.5">
                 {[
                   "Não sei nada de Umbundu",
                   "Conheço algumas palavras comuns",
@@ -760,13 +763,12 @@ const SignupFlow = () => {
                   "Consigo falar de assuntos variados",
                   "Consigo falar sobre a maioria dos assuntos em detalhes",
                 ].map((opt) => (
-                  <button
+                  <Option
                     key={opt}
-                    className={`btn-duo ${chokwe === opt ? "btn-duo-primary" : "btn-duo-outline"} text-sm`}
+                    label={opt}
+                    selected={chokwe === opt}
                     onClick={() => setChokwe(opt)}
-                  >
-                    {opt}
-                  </button>
+                  />
                 ))}
               </div>
             </>
@@ -775,24 +777,23 @@ const SignupFlow = () => {
           {/* Step 7: Daily goal */}
           {step === 7 && (
             <>
-              <h2 className="text-2xl font-extrabold text-foreground mb-2">
+              <h2 className="k-h1 mb-2 text-k-ink">
                 Qual vai ser a sua meta diária?
               </h2>
-              <p className="text-muted-foreground mb-6">Podes mudar quando quiseres.</p>
-              <div className="flex flex-col gap-3">
+              <p className="k-body mb-6 text-k-ink-muted">Podes mudar quando quiseres.</p>
+              <div className="flex flex-col gap-2.5">
                 {[
                   "3 minutos / dia",
                   "10 minutos / dia",
                   "15 minutos / dia",
                   "30 minutos / dia",
                 ].map((opt) => (
-                  <button
+                  <Option
                     key={opt}
-                    className={`btn-duo ${dailyGoal === opt ? "btn-duo-primary" : "btn-duo-outline"}`}
+                    label={opt}
+                    selected={dailyGoal === opt}
                     onClick={() => setDailyGoal(opt)}
-                  >
-                    {opt}
-                  </button>
+                  />
                 ))}
               </div>
             </>
@@ -801,14 +802,10 @@ const SignupFlow = () => {
       </AnimatePresence>
 
       {/* ---- CONTINUE BUTTON ---- */}
-      <div className="pt-4 pb-2">
-        <button
-          className="btn-duo btn-duo-primary disabled:opacity-50"
-          onClick={next}
-          disabled={!canAdvance}
-        >
+      <div className="pt-5 pb-2">
+        <Button block size="lg" onClick={next} disabled={!canAdvance}>
           {step === totalSteps - 1 ? "Vou cumprir a meta" : "Continuar"}
-        </button>
+        </Button>
       </div>
     </div>
   );
