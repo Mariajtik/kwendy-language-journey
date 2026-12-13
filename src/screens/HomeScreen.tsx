@@ -437,7 +437,7 @@ const HomeScreen = () => {
           <h2 id="kwendi-features-title" className="k-overline text-k-ink-subtle">
             O que tens aqui
           </h2>
-          <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[34rem]:grid-cols-2">
             {FEATURES.map((feature, index) => (
               <motion.li
                 key={feature.title}

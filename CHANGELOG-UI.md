@@ -249,9 +249,15 @@ Not changed on Home
 - The wave arm now turns with CSS (`.k-arm`, `transform-origin: 409px 455px`,
   `transform-box: view-box`) because framer-motion kept resetting the origin to 50% 50%.
 - Not changed: the slide logic, the timings, the text, the reduced-motion behaviour.
-
+- `src/data/legal.ts`: restored the original (v1.0) terms text as the base and
 ## Legal: /privacy (restore + improve)
 
 - `src/components/legal/LegalPage.tsx`: fixed the sticky top bar height. The bar's inner container used `app-shell`, which carries `min-height: 100dvh`, so the bar was 417 px tall on small viewports. Replaced with a plain centered container (`mx-auto w-full max-w-[var(--kwendi-shell-reading)]`). Bar is now ~65 px.
 - `src/components/legal/LegalPage.tsx`: raised `scrollMarginTop` from 56 px to 72 px to match the real bar height plus a small gap. Verified in the browser: clicking an index link leaves the target section's top at 72 px, clear of the 65 px bar.
 - `src/data/legal.ts`: restored the original (v1.0) privacy policy content as the base and improved the clauses. Seven sections: data collected, how we use it, storage and security, your rights, cookies and local storage, minors, contact and complaints. Bumped version to 2.1.
+
+## Legal: /terms (restore + improve)
+
+- `src/data/legal.ts`: restored the original (v1.0) terms text as the base and improved the clauses. Twelve sections: who we are, your account, how to use the app, Community, moderation, intellectual property, purchases/diamonds/Premium, availability and service changes, limitation of liability, ending access, changes to these terms, and applicable law/contact. Bumped version to 2.1.
+- `src/screens/HomeScreen.tsx`: the two-column feature grid now starts at `min-[34rem]` (was `min-[480px]`), so two cards fit a narrow phone without cramping, and the breakpoint is clear of the 34-rem shell.
+- The shared `LegalPage` layout was reused unchanged, so both pages keep the 65 px sticky bar, 72 px section scroll margin and the same summary/index styling.

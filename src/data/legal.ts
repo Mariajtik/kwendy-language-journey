@@ -30,7 +30,7 @@ export type LegalDoc = {
 export const TERMOS: LegalDoc = {
   titulo: "Termos de Uso",
   descricao: "As regras de utilização da Kwendi, escritas de forma simples.",
-  versao: "2.0",
+  versao: "2.1",
   atualizado: "Dezembro de 2026",
   intro:
     "Estes termos explicam o que podes esperar da Kwendi e o que esperamos de ti. Ao criar uma conta ou ao usar a app, aceitas estas regras. Se não concordares, não uses o serviço.",
