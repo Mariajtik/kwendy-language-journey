@@ -300,6 +300,7 @@ Not changed on Home
 ## Fonts — self-hosted (done)
 
 - Nunito is now served from `src/assets/fonts/` (variable 400–900, latin and latin-ext subsets). The Google Fonts `@import` is gone, so the app makes no request to Google at runtime. `font-display: swap` is kept.
+- The SIL Open Font License 1.1 for Nunito is in `src/assets/fonts/OFL.txt`, next to the font files. A copy in `public/fonts/OFL.txt` ships with the built app at `/fonts/OFL.txt`.
 
 ## Lesson complete (done)
 
