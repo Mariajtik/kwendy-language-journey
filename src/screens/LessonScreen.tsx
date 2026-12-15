@@ -3,13 +3,15 @@
  * Tela de execução de lição estilo Duolingo (front-end apenas).
  * Barra de progresso, perguntas de múltipla escolha em Umbundu,
  * feedback verde/vermelho, tela de conclusão com XP.
+ *
+ * Todos os exercícios passam pelo mesmo renderer (PassoComponents).
+ * O questionário antigo (fallback sem script) foi convertido em passos.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, X as XIcon, Lightbulb } from "lucide-react";
-import { MicOff, VolumeX } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { X, Check, MicOff, VolumeX } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo, useSaldo, perderVida } from "@/hooks/useSaldo";
@@ -23,6 +25,9 @@ import { toast } from "@/hooks/use-toast";
 import { insertLessonEvent } from "@/lib/stats/events";
 import { getLicao as getLicaoM1 } from "@/data/licoes/m1";
 import { LICOES_BAU } from "@/data/licoes/baus";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
+import { ProgressBar } from "@/components/kwendi/ProgressBar";
 import {
   AprenderPasso,
   DialogoPasso,
@@ -39,12 +44,13 @@ import {
   EscutaMontarPasso,
   PreencherLetrasPasso,
 } from "@/components/licao/PassoComponents";
+import type { DicaEscolha } from "@/components/licao/PassoComponents";
 import type { Passo } from "@/data/licoes/tipos";
 import { sfx } from "@/lib/sfx";
 
 /**
  * Após cada passo "aprender" elegível, injeta um mini-exercício
- * "preencher_letras" para reforçar a grafia da palavra recém-aprendida.
+ * "preencher_letras" para reforçar a grafia da palavra recém-aprendizada.
  * Regras: 3–24 chars, ≤3 palavras, esconde 1 vogal interior (fallback: letra interior).
  */
 function expandirComEscrita(passos: Passo[]): Passo[] {
@@ -167,37 +173,41 @@ function gravarDicaUsada(n: number) {
   localStorage.setItem(DICAS_KEY, JSON.stringify({ dia: hoje, usadas: n }));
 }
 
-type Question = {
-  prompt: string;
-  pt: string;
-  options: string[];
-  correct: number;
-};
-
-const QUESTIONS: Question[] = [
+/**
+ * Exercícios antigos, usados só quando o id não corresponde a nenhuma lição
+ * com script. Passam pelo mesmo renderer dos scripts (PassoComponents).
+ */
+const PASSOS_FALLBACK: Passo[] = [
   {
-    prompt: 'Como se diz "Olá" em Umbundu?',
+    tipo: "traduzir_pt_umbundu",
     pt: "Olá",
-    options: ["Wakolele", "Tualumba", "Cikoko", "Mola"],
-    correct: 0,
+    opcoes: ["Wakolele", "Tualumba", "Cikoko", "Mola"],
+    correta: 0,
   },
   {
-    prompt: 'O que significa "Tualumba ciwa"?',
-    pt: "",
-    options: ["Boa noite", "Bom dia", "Obrigado", "Como estás?"],
-    correct: 1,
+    tipo: "traduzir_umbundu_pt",
+    umbundu: "Tualumba ciwa",
+    opcoes: ["Boa noite", "Bom dia", "Obrigado", "Como estás?"],
+    correta: 1,
   },
   {
-    prompt: 'Selecione a tradução de "Obrigado"',
+    tipo: "traduzir_pt_umbundu",
     pt: "Obrigado",
-    options: ["Cikoko", "Mola", "Akuenje", "Wakolele"],
-    correct: 0,
+    opcoes: ["Cikoko", "Mola", "Akuenje", "Wakolele"],
+    correta: 0,
   },
 ];
+
+const CHIP =
+  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 text-xs font-extrabold text-k-ink-muted transition-colors hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
+
+const CHIP_ATIVO =
+  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-red-600 bg-k-red-50 px-3 text-xs font-extrabold text-k-red-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const LessonScreen = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const reduceMotion = useReducedMotion() ?? false;
   const { registrarAcao } = useMissoes();
   const { concluirSeccao } = useProgresso();
   const { registrarLicaoConcluida, perderVidaBackend } = useOfensiva();
@@ -209,16 +219,12 @@ const LessonScreen = () => {
     [id],
   );
   const passosExpandidos = useMemo<Passo[]>(
-    () => (licao ? expandirComEscrita(licao.passos) : []),
+    () => (licao ? expandirComEscrita(licao.passos) : PASSOS_FALLBACK),
     [licao],
   );
-  const usaScript = !!licao;
-  const totalScript = passosExpandidos.length;
-  const total = usaScript ? totalScript : QUESTIONS.length;
+  const total = passosExpandidos.length;
 
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
   const [dicaAtiva, setDicaAtiva] = useState(false);
@@ -258,7 +264,7 @@ const LessonScreen = () => {
   const dobradorMin = tempoRestante("dobrador-xp");
   const dobradorOn = dobradorMin !== null && dobradorMin > 0;
 
-  const passoOriginal = usaScript ? passosExpandidos[index] : null;
+  const passoOriginal = passosExpandidos[index];
   const passo = passoOriginal
     ? transformarPasso(passoOriginal, semFala, semEscuta)
     : null;
@@ -284,9 +290,7 @@ const LessonScreen = () => {
         "Exercícios de escuta viram escrita só nesta lição. Sair volta ao normal.",
     });
   };
-  const q = usaScript ? null : QUESTIONS[index];
-  const isCorrect = selected === q?.correct;
-  const progress = ((index + (checked ? 1 : 0)) / total) * 100;
+  const progress = total > 0 ? (index / total) * 100 : 0;
 
   const dicasRestantesGratis = premium
     ? Number.POSITIVE_INFINITY
@@ -294,7 +298,7 @@ const LessonScreen = () => {
   const podePagarDica = saldo.diamantes >= DICA_CUSTO_DIAMANTES;
 
   const usarDica = () => {
-    if (dicaAtiva || checked) return;
+    if (dicaAtiva) return;
     if (premium) {
       setDicaAtiva(true);
       toast({
@@ -330,21 +334,22 @@ const LessonScreen = () => {
     });
   };
 
-  const handleCheck = () => {
-    if (selected === null) return;
-    setChecked(true);
-    setDicaAtiva(false);
-    if (selected === q.correct) {
-      setCorrectCount((c) => c + 1);
-      registrarAcao("resposta_correta_seguida", 1);
-      registrarAcao("palavra_traduzida", 1);
-    } else {
-      // Vidas globais: consome 1 (do pool extra primeiro, depois normal).
-      perderVida();
-      perderVidaBackend();
-      wrongCountRef.current += 1;
-    }
-  };
+  // Dica só existe nos passos antigos (fallback); o script não tem dica.
+  const dicaEscolha: DicaEscolha | undefined = licao
+    ? undefined
+    : {
+        ativa: dicaAtiva,
+        onUsar: usarDica,
+        texto: dicaAtiva
+          ? "Dica activa"
+          : dicasRestantesGratis > 0
+            ? `Ver dica · ${dicasRestantesGratis} grátis`
+            : `Ver dica · ${DICA_CUSTO_DIAMANTES} diamantes`,
+        titulo:
+          dicasRestantesGratis > 0
+            ? `${dicasRestantesGratis} dicas grátis hoje`
+            : `Custa ${DICA_CUSTO_DIAMANTES} diamantes`,
+      };
 
   // Ao concluir lição: registra ações e credita XP + diamantes
   useEffect(() => {
@@ -389,6 +394,7 @@ const LessonScreen = () => {
 
   /* Avança para o próximo passo do script (usa Script). */
   const avancarScript = (certo: boolean, contaComoAcerto: boolean) => {
+    setDicaAtiva(false);
     if (contaComoAcerto) {
       if (certo) {
         sfx.correto();
@@ -402,83 +408,56 @@ const LessonScreen = () => {
         wrongCountRef.current += 1;
       }
     }
-    if (index + 1 >= totalScript) {
-      setDone(true);
-      return;
-    }
-    setIndex((i) => i + 1);
-  };
-
-  const handleContinue = () => {
     if (index + 1 >= total) {
       setDone(true);
       return;
     }
     setIndex((i) => i + 1);
-    setSelected(null);
-    setChecked(false);
   };
 
   if (done) {
     const dobrador = dobradorXpAtivo();
     const xp = correctCount * 4 * (dobrador ? 2 : 1);
+    const precisao = total > 0 ? Math.round((correctCount / total) * 100) : 0;
     return (
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="app-shell app-shell--lesson flex flex-col items-center justify-center px-6 text-center"
-        style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
+        transition={{ duration: reduceMotion ? 0 : 0.2 }}
+        className="app-shell app-shell--lesson k-paper-grain flex flex-col items-center justify-center px-6 py-8 text-center"
+        style={{ minHeight: "100dvh" }}
       >
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", duration: 0.6 }}
-          className="w-24 h-24 rounded-full flex items-center justify-center mb-6"
-          style={{ background: "hsl(var(--primary))" }}
-        >
-          <Check className="w-14 h-14 text-white" strokeWidth={4} />
-        </motion.div>
-        <h1 className="text-2xl font-extrabold mb-2" style={{ color: "#5E5C5C" }}>
-          Lição completa!
-        </h1>
-        <p className="text-base text-muted-foreground mb-8">
-          Acertaste {correctCount} de {total} perguntas.
-        </p>
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center">
+          <motion.div
+            initial={reduceMotion ? false : { scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", duration: 0.6 }}
+            className="mb-6 grid h-24 w-24 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]"
+          >
+            <Check className="h-14 w-14" strokeWidth={4} aria-hidden />
+          </motion.div>
+          <h1 className="k-h1 mb-2 text-k-ink">Lição completa!</h1>
+          <p className="k-body mb-8 text-k-ink-muted">
+            Acertaste {correctCount} de {total} perguntas.
+          </p>
 
-        <div className="grid grid-cols-2 gap-3 w-full max-w-xs mb-8">
-          <div
-            className="rounded-2xl border-2 p-4 text-center"
-            style={{ borderColor: "#FBBD12" }}
-          >
-            <p className="text-xs font-extrabold tracking-wider" style={{ color: "#FBBD12" }}>
-              XP GANHO{dobrador ? " ×2" : ""}
-            </p>
-            <p className="text-2xl font-extrabold mt-1" style={{ color: "#5E5C5C" }}>
-              {xp}
-            </p>
+          <div className="mb-8 grid w-full grid-cols-2 gap-3">
+            <Card className="p-4 text-center">
+              <p className="k-overline text-k-yellow-700">
+                XP ganho{dobrador ? " · ×2" : ""}
+              </p>
+              <p className="k-h2 k-num mt-1 text-k-ink">{xp}</p>
+            </Card>
+            <Card className="p-4 text-center">
+              <p className="k-overline text-k-red-700">Precisão</p>
+              <p className="k-h2 k-num mt-1 text-k-ink">{precisao}%</p>
+            </Card>
           </div>
-          <div
-            className="rounded-2xl border-2 p-4 text-center"
-            style={{ borderColor: "hsl(var(--primary))" }}
-          >
-            <p
-              className="text-xs font-extrabold tracking-wider"
-              style={{ color: "hsl(var(--primary))" }}
-            >
-              PRECISÃO
-            </p>
-            <p className="text-2xl font-extrabold mt-1" style={{ color: "#5E5C5C" }}>
-              {Math.round((correctCount / total) * 100)}%
-            </p>
-          </div>
+
+          <Button block size="lg" onClick={() => navigate("/home")}>
+            Continuar
+          </Button>
         </div>
-
-        <button
-          onClick={() => navigate("/home")}
-          className="btn-duo btn-duo-primary w-full max-w-xs"
-        >
-          Continuar
-        </button>
         <StreakOverlay
           aberto={streakOverlay.aberto}
           modo={streakOverlay.modo}
@@ -490,93 +469,89 @@ const LessonScreen = () => {
     );
   }
 
-  // ------------------ Render (modo script) ------------------
-  if (usaScript && passo) {
-    const contaComoAcerto =
-      passo.tipo !== "aprender" &&
-      passo.tipo !== "dialogo" &&
-      passo.tipo !== "preencher_letras";
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="app-shell app-shell--lesson flex flex-col px-5 py-4"
-        style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
-      >
-        <div className="flex items-center gap-3 mb-4">
-          <button
-            onClick={() => navigate("/home")}
-            aria-label="Sair da lição"
-            className="text-gray-400 hover:text-gray-600"
+  if (!passo) return null;
+
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.2 }}
+      className="app-shell app-shell--lesson k-paper-grain flex flex-col px-5 py-4"
+      style={{ minHeight: "100dvh" }}
+    >
+      <div className="mb-4 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => navigate("/home")}
+          aria-label="Sair da lição"
+          className="-ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-subtle transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+        >
+          <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+        </button>
+        <ProgressBar
+          value={progress}
+          tone="green"
+          label={`Passo ${Math.min(index + 1, total)} de ${total}`}
+          className="flex-1"
+        />
+        <div className="flex min-h-12 shrink-0 items-center gap-1.5 px-1">
+          <KwendiIcon name="coracao" className="h-5 w-5" />
+          <span
+            className="k-num text-k-red-700"
+            aria-label={premium ? "Vidas ilimitadas" : `${hearts} vidas`}
           >
-            <X className="w-6 h-6" strokeWidth={3} />
-          </button>
-          <div className="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
-            <motion.div
-              className="h-full rounded-full"
-              style={{ background: "#86D05D" }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.4 }}
-            />
-          </div>
-          <div className="flex items-center gap-1">
-            <KwendiIcon name="coracao" className="w-5 h-5" />
-            <span className="font-extrabold text-sm" style={{ color: "hsl(var(--primary))" }}>
-              {premium ? "∞" : hearts}
-            </span>
-          </div>
+            {premium ? "∞" : hearts}
+          </span>
         </div>
+      </div>
 
-        {/* Chips de acessibilidade da sessão (fala/escuta) */}
-        {(passoEhFala || passoEhEscuta || semFala || semEscuta) && (
-          <div className="flex flex-wrap gap-2 mb-3 -mt-1">
-            {passoEhFala && !semFala && (
-              <button
-                type="button"
-                onClick={ativarSemFala}
-                className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-full border-2 border-border bg-card text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <MicOff className="w-3.5 h-3.5" />
-                Não posso falar agora
-              </button>
-            )}
-            {passoEhEscuta && !semEscuta && (
-              <button
-                type="button"
-                onClick={ativarSemEscuta}
-                className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-full border-2 border-border bg-card text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <VolumeX className="w-3.5 h-3.5" />
-                Não posso ouvir agora
-              </button>
-            )}
-            {semFala && (
-              <button
-                type="button"
-                onClick={() => setSemFala(false)}
-                className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-full text-white"
-                style={{ background: "hsl(var(--primary))" }}
-                title="Voltar aos exercícios de fala"
-              >
-                <MicOff className="w-3.5 h-3.5" />
-                Modo escrita: fala · desligar
-              </button>
-            )}
-            {semEscuta && (
-              <button
-                type="button"
-                onClick={() => setSemEscuta(false)}
-                className="flex items-center gap-1.5 text-[11px] font-extrabold px-3 py-1.5 rounded-full text-white"
-                style={{ background: "hsl(var(--primary))" }}
-                title="Voltar aos exercícios de escuta"
-              >
-                <VolumeX className="w-3.5 h-3.5" />
-                Modo escrita: escuta · desligar
-              </button>
-            )}
-          </div>
-        )}
+      {/* Chips de acessibilidade da sessão (fala/escuta) + reforço de XP */}
+      {(passoEhFala || passoEhEscuta || semFala || semEscuta || dobradorOn) && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {dobradorOn && (
+            <span className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-3 text-xs font-extrabold text-k-yellow-700">
+              <KwendiIcon name="raioxp" className="h-4 w-4" />
+              XP×2 · {dobradorMin} min
+            </span>
+          )}
+          {passoEhFala && !semFala && (
+            <button type="button" onClick={ativarSemFala} className={CHIP}>
+              <MicOff className="h-4 w-4" aria-hidden />
+              Não posso falar agora
+            </button>
+          )}
+          {passoEhEscuta && !semEscuta && (
+            <button type="button" onClick={ativarSemEscuta} className={CHIP}>
+              <VolumeX className="h-4 w-4" aria-hidden />
+              Não posso ouvir agora
+            </button>
+          )}
+          {semFala && (
+            <button
+              type="button"
+              onClick={() => setSemFala(false)}
+              className={CHIP_ATIVO}
+              title="Voltar aos exercícios de fala"
+            >
+              <MicOff className="h-4 w-4" aria-hidden />
+              Modo escrita: fala · desligar
+            </button>
+          )}
+          {semEscuta && (
+            <button
+              type="button"
+              onClick={() => setSemEscuta(false)}
+              className={CHIP_ATIVO}
+              title="Voltar aos exercícios de escuta"
+            >
+              <VolumeX className="h-4 w-4" aria-hidden />
+              Modo escrita: escuta · desligar
+            </button>
+          )}
+        </div>
+      )}
 
+      <div key={index} className="flex flex-1 flex-col">
         {passo.tipo === "aprender" && (
           <AprenderPasso passo={passo} onContinuar={() => avancarScript(true, false)} />
         )}
@@ -584,235 +559,54 @@ const LessonScreen = () => {
           <DialogoPasso passo={passo} onContinuar={() => avancarScript(true, false)} />
         )}
         {passo.tipo === "escuta_escolha" && (
-          <EscutaPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <EscutaPasso
+            passo={passo}
+            dica={dicaEscolha}
+            onResolved={(c) => avancarScript(c, true)}
+          />
         )}
         {passo.tipo === "traduzir_pt_umbundu" && (
-          <TraduzirPUPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <TraduzirPUPasso
+            passo={passo}
+            dica={dicaEscolha}
+            onResolved={(c) => avancarScript(c, true)}
+          />
         )}
         {passo.tipo === "traduzir_umbundu_pt" && (
-          <TraduzirUPPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <TraduzirUPPasso
+            passo={passo}
+            dica={dicaEscolha}
+            onResolved={(c) => avancarScript(c, true)}
+          />
         )}
         {passo.tipo === "montar_frase" && (
-          <MontarFrasePasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <MontarFrasePasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "escrever" && (
-          <EscreverPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <EscreverPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "falar" && (
-          <FalarPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <FalarPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "conversa_escolha" && (
-          <ConversaEscolhaPasso key={`conv-${index}`} passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <ConversaEscolhaPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "emparelhar" && (
-          <EmparelharPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <EmparelharPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "preencher_lacuna" && (
-          <PreencherLacunaPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <PreencherLacunaPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "escuta_escrever" && (
-          <EscutaEscreverPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <EscutaEscreverPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "escuta_montar" && (
-          <EscutaMontarPasso passo={passo} onResolved={(c) => avancarScript(c, contaComoAcerto)} />
+          <EscutaMontarPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
         {passo.tipo === "preencher_letras" && (
-          <PreencherLetrasPasso
-            passo={passo}
-            onResolved={(c) => avancarScript(c, contaComoAcerto)}
-          />
+          <PreencherLetrasPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
-      </motion.div>
-    );
-  }
-
-  // ------------------ Render (modo antigo, fallback) ------------------
-  if (!q) {
-    // Segurança: nenhum script e nenhuma pergunta legada.
-    return null;
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="app-shell app-shell--lesson flex flex-col px-5 py-4"
-      style={{ minHeight: "100dvh", background: "hsl(var(--background))" }}
-    >
-      {/* Header: close + progress + hearts */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate("/home")}
-          aria-label="Sair da lição"
-          className="text-gray-400 hover:text-gray-600"
-        >
-          <X className="w-6 h-6" strokeWidth={3} />
-        </button>
-        <div className="flex-1 h-3 bg-gray-200 rounded-full overflow-hidden">
-          <motion.div
-            className="h-full rounded-full"
-            style={{ background: "#86D05D" }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.4 }}
-          />
-        </div>
-        <div className="flex items-center gap-1">
-          <KwendiIcon name="coracao" className="w-5 h-5" />
-          <span className="font-extrabold text-sm" style={{ color: "hsl(var(--primary))" }}>
-            {premium ? "∞" : hearts}
-          </span>
-        </div>
       </div>
-
-      {/* Question */}
-      <div className="flex-1 flex flex-col mt-8">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <p
-            className="text-xs font-extrabold tracking-widest"
-            style={{ color: "#5E5C5C" }}
-          >
-            PERGUNTA {index + 1}/{total}
-          </p>
-          <div className="flex items-center gap-1.5">
-            {dobradorOn && (
-              <span
-                className="flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full text-white"
-                style={{ background: "hsl(45 95% 50%)" }}
-              >
-                <KwendiIcon name="raioxp" className="w-3 h-3" />
-                XP×2 · {dobradorMin}min
-              </span>
-            )}
-            {!checked && (
-              <button
-                type="button"
-                onClick={usarDica}
-                disabled={dicaAtiva}
-                className="flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full disabled:opacity-60"
-                style={{
-                  background: "hsl(50 95% 60% / 0.18)",
-                  color: "hsl(40 90% 35%)",
-                  border: "1px solid hsl(50 95% 60%)",
-                }}
-                title={
-                  dicasRestantesGratis > 0
-                    ? `${dicasRestantesGratis} dicas grátis hoje`
-                    : `Custa ${DICA_CUSTO_DIAMANTES} diamantes`
-                }
-              >
-                <Lightbulb className="w-3 h-3 fill-current" />
-                {dicaAtiva
-                  ? "Dica activa"
-                  : dicasRestantesGratis > 0
-                  ? `Ver dica · ${dicasRestantesGratis} grátis`
-                  : `Ver dica · ${DICA_CUSTO_DIAMANTES}💎`}
-              </button>
-            )}
-          </div>
-        </div>
-        <h2 className="text-2xl font-extrabold mb-6" style={{ color: "#5E5C5C" }}>
-          {q.prompt}
-        </h2>
-
-        <div className="flex flex-col gap-3">
-          {q.options.map((opt, i) => {
-            const isSel = selected === i;
-            const showCorrect = checked && i === q.correct;
-            const showWrong = checked && isSel && i !== q.correct;
-            const hint = dicaAtiva && !checked && i === q.correct;
-            return (
-              <button
-                key={i}
-                disabled={checked}
-                onClick={() => setSelected(i)}
-                className="rounded-2xl border-2 px-4 py-4 text-left font-bold text-base transition-colors"
-                style={{
-                  borderColor: showCorrect
-                    ? "#86D05D"
-                    : showWrong
-                    ? "hsl(var(--primary))"
-                    : hint
-                    ? "#FBBD12"
-                    : isSel
-                    ? "hsl(var(--primary))"
-                    : "#e5e5e5",
-                  background: showCorrect
-                    ? "#eaf7e0"
-                    : showWrong
-                    ? "#fdecec"
-                    : hint
-                    ? "#fff8e0"
-                    : isSel
-                    ? "#fff5f5"
-                    : "#fff",
-                  color: "#5E5C5C",
-                  boxShadow: `0 3px 0 ${
-                    showCorrect
-                      ? "#5fae3a"
-                      : showWrong
-                      ? "hsl(var(--kwendi-red-dark))"
-                      : hint
-                      ? "#d99d00"
-                      : isSel
-                      ? "hsl(var(--kwendi-red-dark))"
-                      : "#d4d4d4"
-                  }`,
-                }}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Feedback + footer button */}
-      <AnimatePresence>
-        {checked && (
-          <motion.div
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            className="rounded-t-2xl px-4 py-3 -mx-5 mb-3"
-            style={{
-              background: isCorrect ? "#eaf7e0" : "#fdecec",
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <div
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{
-                  background: isCorrect ? "#86D05D" : "hsl(var(--primary))",
-                }}
-              >
-                {isCorrect ? (
-                  <Check className="w-5 h-5 text-white" strokeWidth={4} />
-                ) : (
-                  <XIcon className="w-5 h-5 text-white" strokeWidth={4} />
-                )}
-              </div>
-              <p
-                className="font-extrabold"
-                style={{
-                  color: isCorrect ? "#5fae3a" : "hsl(var(--kwendi-red-dark))",
-                }}
-              >
-                {isCorrect
-                  ? "Boa! Resposta certa."
-                  : `Resposta correta: ${q.options[q.correct]}`}
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <button
-        disabled={selected === null}
-        onClick={checked ? handleContinue : handleCheck}
-        className="btn-duo btn-duo-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {checked ? "Continuar" : "Verificar"}
-      </button>
     </motion.div>
   );
 };

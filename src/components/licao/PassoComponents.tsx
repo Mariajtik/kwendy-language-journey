@@ -2,13 +2,18 @@
  * PassoComponents — renderiza cada tipo de passo de uma lição.
  * Cada componente recebe o passo já tipado e um callback onResolved(certo?)
  * que a LessonScreen usa para avançar / debitar vidas / contar XP.
+ *
+ * Regras de UI: tokens Kwendi (DESIGN.md), alvos de toque ≥ 48 dp, feedback
+ * num espaço reservado (o CTA não mexe) e movimento respeita reduce-motion.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, Mic, Square, Check, X as XIcon, Loader2, RotateCcw } from "lucide-react";
-import type { Passo, Fala } from "@/data/licoes/tipos";
-import type { Personagem } from "@/data/licoes/tipos";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Volume2, Mic, Square, Check, X as XIcon, Loader2, RotateCcw, Lightbulb } from "lucide-react";
+import type { Passo, Fala, Personagem } from "@/data/licoes/tipos";
 import { normalizar } from "@/data/licoes/tipos";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
 import { PERSONAGENS } from "./personagens";
 import PalavraTocavel from "./PalavraTocavel";
 import { bumpStat, STATS } from "@/lib/stats";
@@ -27,6 +32,199 @@ function tokens(s: string): { texto: string; palavra: string }[] {
   }));
 }
 
+/* -------------------- Partilhados -------------------- */
+
+/** Dica opcional dos exercícios de escolha (usada pelos passos antigos). */
+export type DicaEscolha = {
+  ativa: boolean;
+  onUsar: () => void;
+  texto: string;
+  titulo: string;
+};
+
+type EstadoOpcao = "idle" | "selected" | "correct" | "wrong" | "hint" | "done";
+
+const OPCAO_BASE =
+  "flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-k-md border-2 px-4 py-3 text-left text-base font-bold transition-[background-color,border-color,box-shadow,transform] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:cursor-default motion-reduce:transition-none";
+
+const OPCAO_ESTADO: Record<EstadoOpcao, string> = {
+  idle: "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper",
+  selected:
+    "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]",
+  correct:
+    "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))]",
+  wrong:
+    "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]",
+  hint: "border-k-yellow-500 bg-k-yellow-50 text-k-yellow-800 shadow-[0_3px_0_hsl(var(--k-yellow-700))]",
+  done: "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_2px_0_hsl(var(--k-green-700))]",
+};
+
+function estadoOpcao({
+  checked,
+  isSel,
+  isCorreta,
+  dica,
+}: {
+  checked: boolean;
+  isSel: boolean;
+  isCorreta: boolean;
+  dica?: boolean;
+}): EstadoOpcao {
+  if (checked && isCorreta) return "correct";
+  if (checked && isSel) return "wrong";
+  if (!checked && dica) return "hint";
+  if (isSel) return "selected";
+  return "idle";
+}
+
+const IconeEstado = ({ estado }: { estado: EstadoOpcao }) => {
+  if (estado === "correct" || estado === "done") {
+    return <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
+  }
+  if (estado === "wrong") {
+    return <XIcon className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
+  }
+  if (estado === "hint") {
+    return <Lightbulb className="h-5 w-5 shrink-0" aria-hidden />;
+  }
+  if (estado === "selected") {
+    return <span className="h-2.5 w-2.5 shrink-0 rounded-k-pill bg-current" aria-hidden />;
+  }
+  return null;
+};
+
+const BotaoOpcao = ({
+  estado,
+  onClick,
+  disabled,
+  pressed,
+  className,
+  children,
+}: {
+  estado: EstadoOpcao;
+  onClick: () => void;
+  disabled?: boolean;
+  pressed?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) => (
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onClick}
+    aria-pressed={pressed}
+    className={cn(OPCAO_BASE, OPCAO_ESTADO[estado], className)}
+  >
+    <span className="min-w-0 flex-1">{children}</span>
+    <IconeEstado estado={estado} />
+  </button>
+);
+
+/** Espaço fixo para feedback: o CTA não se mexe quando a resposta aparece. */
+function FeedbackSlot({
+  tom,
+  children,
+}: {
+  tom?: "certo" | "errado";
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      aria-live="polite"
+      className={cn(
+        "mt-4 flex min-h-16 items-center gap-2.5 rounded-k-md",
+        tom && "px-4",
+        tom === "certo" && "bg-k-green-50 text-k-green-800",
+        tom === "errado" && "bg-k-red-50 text-k-red-700",
+      )}
+    >
+      {tom && (
+        <>
+          <span
+            className={cn(
+              "grid h-8 w-8 shrink-0 place-items-center rounded-k-pill",
+              tom === "certo" ? "bg-k-green-500 text-k-green-800" : "bg-k-red-600 text-white",
+            )}
+            aria-hidden
+          >
+            {tom === "certo" ? (
+              <Check className="h-5 w-5" strokeWidth={3} />
+            ) : (
+              <XIcon className="h-5 w-5" strokeWidth={3} />
+            )}
+          </span>
+          <p className="min-w-0 flex-1 text-sm font-extrabold">{children}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+const AudioCircle = ({
+  onClick,
+  label = "Ouvir áudio",
+  className,
+}: {
+  onClick: () => void;
+  label?: string;
+  className?: string;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={label}
+    className={cn(
+      "grid h-20 w-20 shrink-0 place-items-center rounded-k-pill bg-k-blue-500 text-k-blue-700 shadow-[0_5px_0_hsl(var(--k-blue-700))]",
+      "transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:brightness-95 active:translate-y-1 active:shadow-none",
+      "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+      "motion-reduce:transition-none motion-reduce:active:translate-y-0",
+      className,
+    )}
+  >
+    <Volume2 className="h-10 w-10" aria-hidden />
+  </button>
+);
+
+const OuvirLink = ({
+  onClick,
+  children = "Ouvir",
+  className,
+}: {
+  onClick: () => void;
+  children?: React.ReactNode;
+  className?: string;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      "inline-flex min-h-12 items-center gap-1.5 rounded-k-sm px-1 text-sm font-extrabold text-k-blue-700 hover:underline",
+      "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+      className,
+    )}
+  >
+    <Volume2 className="h-4 w-4 shrink-0" aria-hidden />
+    {children}
+  </button>
+);
+
+const OuvirPill = ({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-k-md border-2 border-k-line bg-k-blue-50 px-4 text-sm font-extrabold text-k-blue-700 hover:border-k-blue-500 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+  >
+    <Volume2 className="h-4 w-4" aria-hidden />
+    {children}
+  </button>
+);
+
 /* -------------------- Aprender palavra -------------------- */
 
 export const AprenderPasso = ({
@@ -36,41 +234,23 @@ export const AprenderPasso = ({
   passo: Extract<Passo, { tipo: "aprender" }>;
   onContinuar: () => void;
 }) => (
-  <div className="flex flex-col items-center text-center flex-1">
-    <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-      PALAVRA NOVA
-    </p>
-    <div
-      className="w-full rounded-3xl p-6 bg-card border-2 border-border mb-4"
-      style={{ boxShadow: "0 4px 0 hsl(var(--border))" }}
-    >
-      <p className="text-3xl font-extrabold text-foreground leading-tight">
-        {passo.umbundu}
-      </p>
-      <p className="text-base text-muted-foreground mt-2">{passo.pt}</p>
+  <div className="flex flex-1 flex-col items-center text-center">
+    <p className="k-overline mb-3 text-k-ink-subtle">Palavra nova</p>
+    <Card tone="raised" className="mb-4 w-full p-6">
+      <p className="k-h1 text-k-ink leading-tight">{passo.umbundu}</p>
+      <p className="k-body mt-2 text-k-ink-muted">{passo.pt}</p>
       {passo.exemplo && (
-        <p className="text-sm italic text-muted-foreground mt-3 border-t border-border pt-3">
+        <p className="k-body-sm mt-3 border-t border-k-line pt-3 italic text-k-ink-muted">
           {passo.exemplo}
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => falar(passo.umbundu)}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-extrabold text-white"
-        style={{
-          background: "hsl(202 80% 50%)",
-          boxShadow: "0 3px 0 hsl(202 80% 35%)",
-        }}
-      >
-        <Volume2 className="w-4 h-4" /> Ouvir
-      </button>
-    </div>
-    <button
-      onClick={onContinuar}
-      className="btn-duo btn-duo-primary w-full mt-auto"
-    >
+      <div className="mt-4 flex justify-center">
+        <OuvirPill onClick={() => falar(passo.umbundu)}>Ouvir</OuvirPill>
+      </div>
+    </Card>
+    <Button block onClick={onContinuar} className="mt-auto">
       Entendi
-    </button>
+    </Button>
   </div>
 );
 
@@ -78,32 +258,29 @@ export const AprenderPasso = ({
 
 const FalaBalao = ({ fala, invertido }: { fala: Fala; invertido: boolean }) => {
   const info = PERSONAGENS[fala.personagem];
+  const reduce = useReducedMotion() ?? false;
   return (
     <motion.div
-      initial={{ opacity: 0, x: invertido ? 20 : -20 }}
+      initial={reduce ? false : { opacity: 0, x: invertido ? 20 : -20 }}
       animate={{ opacity: 1, x: 0 }}
-      className={`flex gap-2 ${invertido ? "flex-row-reverse" : ""}`}
+      transition={{ duration: reduce ? 0 : 0.2 }}
+      className={cn("flex gap-2", invertido && "flex-row-reverse")}
     >
       {info.avatar ? (
         <img
           src={info.avatar}
           alt={info.nome}
-          className="w-10 h-10 rounded-full object-cover border-2 border-border flex-shrink-0"
+          className="h-10 w-10 flex-shrink-0 rounded-k-pill border-2 border-k-line object-cover"
         />
       ) : (
-        <div className="w-10 h-10 rounded-full bg-muted grid place-items-center text-xs font-extrabold flex-shrink-0">
+        <div className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-k-pill bg-k-sunken text-xs font-extrabold text-k-ink-muted">
           {info.nome.slice(0, 2)}
         </div>
       )}
-      <div className={`flex-1 ${invertido ? "text-right" : ""}`}>
-        <p className="text-[10px] font-extrabold tracking-wider text-muted-foreground">
-          {info.nome.toUpperCase()}
-        </p>
-        <div
-          className="inline-block rounded-2xl bg-card border-2 border-border px-3 py-2 mt-1 text-left"
-          style={{ boxShadow: "0 2px 0 hsl(var(--border))" }}
-        >
-          <p className="text-base font-extrabold text-foreground leading-snug">
+      <div className={cn("min-w-0 flex-1", invertido && "text-right")}>
+        <p className="k-overline text-k-ink-subtle">{info.nome}</p>
+        <div className="mt-1 inline-block rounded-k-lg border border-k-line bg-k-surface px-3 py-2 text-left shadow-k-rest">
+          <p className="text-base font-extrabold leading-snug text-k-ink">
             {tokens(fala.umbundu).map((t, i) =>
               t.palavra.trim() ? (
                 <PalavraTocavel key={i} umbundu={t.palavra} texto={t.texto} />
@@ -112,15 +289,8 @@ const FalaBalao = ({ fala, invertido }: { fala: Fala; invertido: boolean }) => {
               ),
             )}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">{fala.pt}</p>
-          <button
-            type="button"
-            onClick={() => falar(fala.umbundu)}
-            className="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold"
-            style={{ color: "hsl(202 80% 45%)" }}
-          >
-            <Volume2 className="w-3 h-3" /> Ouvir
-          </button>
+          <p className="mt-1 text-xs text-k-ink-muted">{fala.pt}</p>
+          <OuvirLink onClick={() => falar(fala.umbundu)} />
         </div>
       </div>
     </motion.div>
@@ -136,18 +306,16 @@ export const DialogoPasso = ({
 }) => {
   const primeiro = passo.falas[0]?.personagem;
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        DIÁLOGO
-      </p>
-      <div className="space-y-3 mb-4">
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Diálogo</p>
+      <div className="mb-4 space-y-3">
         {passo.falas.map((f, i) => (
           <FalaBalao key={i} fala={f} invertido={f.personagem !== primeiro} />
         ))}
       </div>
-      <button onClick={onContinuar} className="btn-duo btn-duo-primary w-full mt-auto">
+      <Button block onClick={onContinuar} className="mt-auto">
         Continuar
-      </button>
+      </Button>
     </div>
   );
 };
@@ -161,6 +329,7 @@ function EscolhaBase({
   correta,
   onResolved,
   audio,
+  dica,
 }: {
   header: string;
   prompt: React.ReactNode;
@@ -168,6 +337,7 @@ function EscolhaBase({
   correta: number;
   onResolved: (certo: boolean) => void;
   audio?: string;
+  dica?: DicaEscolha;
 }) {
   const [sel, setSel] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -180,74 +350,56 @@ function EscolhaBase({
   const continuar = () => onResolved(sel === correta);
 
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        {header}
-      </p>
+    <div className="flex flex-1 flex-col">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="k-overline text-k-ink-subtle">{header}</p>
+        {dica && !checked && (
+          <button
+            type="button"
+            onClick={dica.onUsar}
+            disabled={dica.ativa}
+            title={dica.titulo}
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-3 text-xs font-extrabold text-k-yellow-700 disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+          >
+            <Lightbulb className="h-4 w-4" aria-hidden />
+            {dica.texto}
+          </button>
+        )}
+      </div>
       <div className="mb-5">{prompt}</div>
-      {audio && (
-        <button
-          type="button"
-          onClick={() => falar(audio)}
-          className="self-center w-20 h-20 rounded-full grid place-items-center text-white mb-5"
-          style={{
-            background: "hsl(202 80% 50%)",
-            boxShadow: "0 5px 0 hsl(202 80% 35%)",
-          }}
-        >
-          <Volume2 className="w-10 h-10" />
-        </button>
-      )}
-      <div className="flex flex-col gap-2 mb-4">
+      {audio && <AudioCircle onClick={() => falar(audio)} className="mb-5 self-center" />}
+      <div className="flex flex-col gap-2">
         {opcoes.map((o, i) => {
-          const isSel = sel === i;
-          const showCerto = checked && i === correta;
-          const showErrado = checked && isSel && i !== correta;
+          const st = estadoOpcao({
+            checked,
+            isSel: sel === i,
+            isCorreta: i === correta,
+            dica: dica?.ativa && i === correta,
+          });
           return (
-            <button
+            <BotaoOpcao
               key={i}
+              estado={st}
               disabled={checked}
               onClick={() => setSel(i)}
-              className="rounded-2xl border-2 px-4 py-3 text-left font-bold transition-colors"
-              style={{
-                borderColor: showCerto
-                  ? "#86D05D"
-                  : showErrado
-                  ? "hsl(var(--primary))"
-                  : isSel
-                  ? "hsl(var(--primary))"
-                  : "#e5e5e5",
-                background: showCerto
-                  ? "#eaf7e0"
-                  : showErrado
-                  ? "#fdecec"
-                  : isSel
-                  ? "#fff5f5"
-                  : "#fff",
-                color: "#5E5C5C",
-                boxShadow: `0 3px 0 ${
-                  showCerto
-                    ? "#5fae3a"
-                    : showErrado
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : isSel
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : "#d4d4d4"
-                }`,
-              }}
+              pressed={!checked ? sel === i : undefined}
             >
               {o}
-            </button>
+            </BotaoOpcao>
           );
         })}
       </div>
-      <button
+      <FeedbackSlot tom={checked ? (sel === correta ? "certo" : "errado") : undefined}>
+        {sel === correta ? "Boa! Resposta certa." : `Resposta correta: ${opcoes[correta]}`}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={sel === null}
         onClick={checked ? continuar : verificar}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -257,50 +409,60 @@ function EscolhaBase({
 export const EscutaPasso = ({
   passo,
   onResolved,
+  dica,
 }: {
   passo: Extract<Passo, { tipo: "escuta_escolha" }>;
   onResolved: (certo: boolean) => void;
+  dica?: DicaEscolha;
 }) => (
   <EscolhaBase
-    header="OUVE E ESCOLHE A TRADUÇÃO"
-    prompt={<p className="text-base text-muted-foreground text-center">Toca no áudio e escolhe o significado.</p>}
+    header="Ouve e escolhe a tradução"
+    prompt={
+      <p className="text-center text-base text-k-ink-muted">
+        Toca no áudio e escolhe o significado.
+      </p>
+    }
     opcoes={passo.opcoes}
     correta={passo.correta}
     onResolved={onResolved}
     audio={passo.audio}
+    dica={dica}
   />
 );
 
 export const TraduzirPUPasso = ({
   passo,
   onResolved,
+  dica,
 }: {
   passo: Extract<Passo, { tipo: "traduzir_pt_umbundu" }>;
   onResolved: (certo: boolean) => void;
+  dica?: DicaEscolha;
 }) => (
   <EscolhaBase
-    header="TRADUZ PARA UMBUNDU"
-    prompt={
-      <h2 className="text-2xl font-extrabold text-foreground">“{passo.pt}”</h2>
-    }
+    header="Traduz para Umbundu"
+    prompt={<h2 className="k-h2 text-k-ink">“{passo.pt}”</h2>}
     opcoes={passo.opcoes}
     correta={passo.correta}
     onResolved={onResolved}
+    dica={dica}
   />
 );
 
 export const TraduzirUPPasso = ({
   passo,
   onResolved,
+  dica,
 }: {
   passo: Extract<Passo, { tipo: "traduzir_umbundu_pt" }>;
   onResolved: (certo: boolean) => void;
+  dica?: DicaEscolha;
 }) => (
   <EscolhaBase
-    header="O QUE SIGNIFICA?"
+    header="O que significa?"
     prompt={
       <div className="text-center">
-        <p className="text-2xl font-extrabold text-foreground">
+        <p className="k-h2 text-k-ink">
           {tokens(passo.umbundu).map((t, i) =>
             t.palavra.trim() ? (
               <PalavraTocavel key={i} umbundu={t.palavra} texto={t.texto} />
@@ -309,43 +471,48 @@ export const TraduzirUPPasso = ({
             ),
           )}
         </p>
-        <button
-          type="button"
-          onClick={() => falar(passo.umbundu)}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold"
-          style={{ color: "hsl(202 80% 45%)" }}
-        >
-          <Volume2 className="w-3.5 h-3.5" /> Ouvir
-        </button>
+        <OuvirLink onClick={() => falar(passo.umbundu)} className="mt-1" />
       </div>
     }
     opcoes={passo.opcoes}
     correta={passo.correta}
     onResolved={onResolved}
+    dica={dica}
   />
 );
 
 /* -------------------- Montar frase (word bank) -------------------- */
 
-export const MontarFrasePasso = ({
-  passo,
+function MontarBancoPasso({
+  header,
+  prompt,
+  audio,
+  alvo,
+  distratores,
+  respostaErrada,
   onResolved,
 }: {
-  passo: Extract<Passo, { tipo: "montar_frase" }>;
+  header: string;
+  prompt?: React.ReactNode;
+  audio?: string;
+  alvo: string;
+  distratores?: string[];
+  respostaErrada: string;
   onResolved: (certo: boolean) => void;
-}) => {
-  const alvoPalavras = passo.alvo.split(" ");
+}) {
   const banco = useMemo(() => {
-    const arr = [...alvoPalavras, ...(passo.distratores ?? [])];
+    const arr = [...alvo.split(" "), ...(distratores ?? [])];
     return arr
       .map((p, i) => ({ id: i, palavra: p }))
       .sort(() => Math.random() - 0.5);
-  }, [passo.alvo, passo.distratores]);
+  }, [alvo, distratores]);
 
   const [escolhidos, setEscolhidos] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
-  const construido = escolhidos.map((id) => banco.find((b) => b.id === id)!.palavra).join(" ");
-  const certo = normalizar(construido) === normalizar(passo.alvo);
+  const construido = escolhidos
+    .map((id) => banco.find((b) => b.id === id)!.palavra)
+    .join(" ");
+  const certo = normalizar(construido) === normalizar(alvo);
 
   const toggle = (id: number) => {
     if (checked) return;
@@ -355,68 +522,87 @@ export const MontarFrasePasso = ({
   };
 
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        MONTA A FRASE
-      </p>
-      <p className="text-base font-bold text-foreground mb-4">{passo.pergunta}</p>
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">{header}</p>
+      {prompt}
+      {audio && <AudioCircle onClick={() => falar(audio)} className="mb-4 self-center" />}
       <div
-        className="min-h-[64px] rounded-2xl border-2 border-dashed border-border p-3 mb-3 flex flex-wrap gap-2"
-        style={{
-          background: checked ? (certo ? "#eaf7e0" : "#fdecec") : "hsl(var(--muted))",
-        }}
+        className={cn(
+          "mb-3 flex min-h-[4rem] flex-wrap gap-2 rounded-k-md border-2 border-dashed p-3",
+          checked
+            ? certo
+              ? "border-k-green-500 bg-k-green-50"
+              : "border-k-red-600 bg-k-red-50"
+            : "border-k-line bg-k-sunken",
+        )}
       >
         {escolhidos.length === 0 && (
-          <p className="text-sm text-muted-foreground">Toca nas palavras para montar…</p>
+          <p className="text-sm text-k-ink-subtle">Toca nas palavras para montar…</p>
         )}
         {escolhidos.map((id) => (
           <button
             key={id}
+            type="button"
+            disabled={checked}
             onClick={() => toggle(id)}
-            className="rounded-xl bg-card border-2 border-border px-3 py-1.5 font-extrabold text-sm"
-            style={{ boxShadow: "0 2px 0 hsl(var(--border))" }}
+            className="inline-flex min-h-12 items-center rounded-k-sm border-2 border-k-line bg-k-surface px-3 text-sm font-extrabold text-k-ink shadow-k-rest focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:shadow-none"
           >
             {banco.find((b) => b.id === id)!.palavra}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mb-2 flex flex-wrap gap-2">
         {banco.map((b) => {
           const usado = escolhidos.includes(b.id);
           return (
             <button
               key={b.id}
+              type="button"
               disabled={usado || checked}
               onClick={() => toggle(b.id)}
-              className="rounded-xl px-3 py-1.5 font-extrabold text-sm"
-              style={{
-                background: usado ? "hsl(var(--muted))" : "hsl(var(--card))",
-                border: "2px solid hsl(var(--border))",
-                boxShadow: usado ? "none" : "0 2px 0 hsl(var(--border))",
-                color: usado ? "hsl(var(--muted-foreground))" : "hsl(var(--foreground))",
-                opacity: usado ? 0.4 : 1,
-              }}
+              className={cn(
+                "inline-flex min-h-12 items-center rounded-k-sm border-2 px-3 text-sm font-extrabold transition-[background-color,box-shadow,transform] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none",
+                usado
+                  ? "border-k-line bg-k-sunken text-k-ink-subtle shadow-none"
+                  : "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+              )}
             >
               {b.palavra}
             </button>
           );
         })}
       </div>
-      {checked && !certo && (
-        <p className="text-sm font-bold text-primary mb-3">
-          Resposta certa: {passo.alvo}
-        </p>
-      )}
-      <button
+      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
+        {certo ? "Boa! Resposta certa." : respostaErrada}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={escolhidos.length === 0}
         onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
-};
+}
+
+export const MontarFrasePasso = ({
+  passo,
+  onResolved,
+}: {
+  passo: Extract<Passo, { tipo: "montar_frase" }>;
+  onResolved: (certo: boolean) => void;
+}) => (
+  <MontarBancoPasso
+    header="Monta a frase"
+    prompt={<p className="mb-4 text-base font-bold text-k-ink">{passo.pergunta}</p>}
+    alvo={passo.alvo}
+    distratores={passo.distratores}
+    respostaErrada={`Resposta certa: ${passo.alvo}`}
+    onResolved={onResolved}
+  />
+);
 
 /* -------------------- Escrever livre -------------------- */
 
@@ -432,35 +618,29 @@ export const EscreverPasso = ({
   const certo = normalizar(valor) === normalizar(passo.resposta);
 
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        ESCREVE EM UMBUNDU
-      </p>
-      <p className="text-base font-bold text-foreground mb-4">{passo.pergunta}</p>
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Escreve em Umbundu</p>
+      <p className="mb-4 text-base font-bold text-k-ink">{passo.pergunta}</p>
       <input
         type="text"
         value={valor}
         disabled={checked}
         onChange={(e) => setValor(e.target.value)}
         placeholder="Escreve aqui…"
-        className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 font-bold text-lg outline-none focus:border-primary"
-        style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+        aria-label="A tua resposta em Umbundu"
+        className="input-duo"
       />
-      {checked && (
-        <p
-          className="text-sm font-bold mt-3"
-          style={{ color: certo ? "#5fae3a" : "hsl(var(--primary))" }}
-        >
-          {certo ? "Certo!" : `Resposta esperada: ${passo.resposta}`}
-        </p>
-      )}
-      <button
+      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
+        {certo ? "Certo!" : `Resposta esperada: ${passo.resposta}`}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={valor.trim().length === 0}
         onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
 };
@@ -475,6 +655,7 @@ export const FalarPasso = ({
   onResolved: (certo: boolean) => void;
 }) => {
   const { estado, resultado, iniciar, parar, limpar } = useAvaliacaoPronuncia();
+  const reduce = useReducedMotion() ?? false;
   const gravando = estado === "a-ouvir";
   const aAvaliar = estado === "a-avaliar";
   const match = resultado?.score ?? null;
@@ -488,111 +669,100 @@ export const FalarPasso = ({
   };
 
   return (
-    <div className="flex flex-col items-center text-center flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        REPETE EM VOZ ALTA
-      </p>
-      <div
-        className="w-full rounded-2xl p-5 bg-card border-2 border-border mb-5"
-        style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-      >
-        <p className="text-2xl font-extrabold text-foreground leading-tight">
-          {passo.frase}
-        </p>
-        <p className="text-sm text-muted-foreground mt-1">{passo.pt}</p>
-        <button
-          type="button"
-          onClick={() => falar(passo.frase)}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold"
-          style={{ color: "hsl(202 80% 45%)" }}
-        >
-          <Volume2 className="w-4 h-4" /> Ouvir modelo
-        </button>
-      </div>
+    <div className="flex flex-1 flex-col items-center text-center">
+      <p className="k-overline mb-3 text-k-ink-subtle">Repete em voz alta</p>
+      <Card tone="raised" className="mb-5 w-full p-5">
+        <p className="k-h2 text-k-ink leading-tight">{passo.frase}</p>
+        <p className="k-body-sm mt-1 text-k-ink-muted">{passo.pt}</p>
+        <OuvirLink onClick={() => falar(passo.frase)} className="mt-2">
+          Ouvir modelo
+        </OuvirLink>
+      </Card>
 
       <motion.button
         type="button"
         onClick={handleClique}
         disabled={aAvaliar}
-        whileTap={{ scale: 0.94 }}
-        animate={gravando ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-        transition={gravando ? { duration: 1.2, repeat: Infinity } : undefined}
-        className="w-24 h-24 rounded-full grid place-items-center text-white disabled:opacity-60"
-        style={{
-          background: gravando ? "hsl(var(--primary))" : "hsl(160 60% 35%)",
-          boxShadow: gravando
-            ? "0 6px 0 hsl(var(--kwendi-red-dark))"
-            : "0 6px 0 hsl(160 60% 25%)",
-        }}
+        aria-label={gravando ? "Parar gravação" : "Gravar pronúncia"}
+        whileTap={reduce ? undefined : { scale: 0.94 }}
+        animate={gravando && !reduce ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+        transition={gravando && !reduce ? { duration: 1.2, repeat: Infinity } : undefined}
+        className={cn(
+          "grid h-24 w-24 place-items-center rounded-k-pill transition-colors duration-kbase ease-[var(--k-ease-standard)] disabled:opacity-60",
+          "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+          gravando
+            ? "bg-k-red-600 text-white shadow-[0_6px_0_hsl(var(--k-red-700))]"
+            : "bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]",
+        )}
       >
         {aAvaliar ? (
-          <Loader2 className="w-9 h-9 animate-spin" />
+          <Loader2 className="h-9 w-9 animate-spin motion-reduce:animate-none" aria-hidden />
         ) : gravando ? (
-          <Square className="w-9 h-9" />
+          <Square className="h-9 w-9" aria-hidden />
         ) : (
-          <Mic className="w-10 h-10" />
+          <Mic className="h-10 w-10" aria-hidden />
         )}
       </motion.button>
 
       {match !== null && (
         <motion.div
-          initial={{ opacity: 0, y: 6 }}
+          initial={reduce ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full mt-5 rounded-2xl p-4 bg-card border-2 border-border"
-          style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+          transition={{ duration: reduce ? 0 : 0.2 }}
+          className="mt-5 w-full"
         >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-extrabold tracking-wider text-muted-foreground">
-              SEMELHANÇA
-            </span>
-            <div className="flex items-center gap-2">
-              <span
-                className="text-sm font-extrabold flex items-center gap-1"
-                style={{ color: match >= 60 ? "#5fae3a" : "hsl(var(--primary))" }}
-              >
-                {match >= 60 ? (
-                  <Check className="w-4 h-4" />
-                ) : (
-                  <XIcon className="w-4 h-4" />
-                )}
-                {match}%
-              </span>
-              <button
-                type="button"
-                onClick={limpar}
-                aria-label="Recomeçar"
-                className="w-7 h-7 rounded-lg grid place-items-center text-muted-foreground hover:text-foreground"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+          <Card tone="raised" className="p-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="k-overline text-k-ink-subtle">Semelhança</span>
+              <div className="flex items-center gap-1">
+                <span
+                  className={cn(
+                    "flex items-center gap-1 text-sm font-extrabold",
+                    match >= 60 ? "text-k-green-800" : "text-k-red-700",
+                  )}
+                >
+                  {match >= 60 ? (
+                    <Check className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <XIcon className="h-4 w-4" aria-hidden />
+                  )}
+                  {match}%
+                </span>
+                <button
+                  type="button"
+                  onClick={limpar}
+                  aria-label="Recomeçar"
+                  className="grid h-12 w-12 place-items-center rounded-k-md text-k-ink-muted hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="h-3 rounded-full bg-muted overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${match}%` }}
-              transition={{ duration: 0.6 }}
-              className="h-full rounded-full"
-              style={{
-                background: match >= 60 ? "#5fae3a" : "hsl(var(--primary))",
-              }}
-            />
-          </div>
-          {resultado?.transcricao && (
-            <p className="text-xs text-muted-foreground mt-2 italic">
-              Ouvi: “{resultado.transcricao}”
-            </p>
-          )}
+            <div className="h-3 overflow-hidden rounded-k-pill bg-k-sunken">
+              <motion.div
+                initial={false}
+                animate={{ width: `${match}%` }}
+                transition={{ duration: reduce ? 0 : 0.6 }}
+                className={cn(
+                  "h-full rounded-k-pill",
+                  match >= 60 ? "bg-k-green-500" : "bg-k-red-600",
+                )}
+              />
+            </div>
+            {resultado?.transcricao && (
+              <p className="k-caption mt-2 italic text-k-ink-muted">
+                Ouvi: “{resultado.transcricao}”
+              </p>
+            )}
+          </Card>
         </motion.div>
       )}
 
-      <button
-        onClick={() => onResolved((match ?? 0) >= 60)}
-        disabled={match === null}
-        className="btn-duo btn-duo-primary w-full mt-6 disabled:opacity-50"
-      >
-        Continuar
-      </button>
+      <div className="mt-auto w-full pt-6">
+        <Button block disabled={match === null} onClick={() => onResolved((match ?? 0) >= 60)}>
+          Continuar
+        </Button>
+      </div>
     </div>
   );
 };
@@ -607,6 +777,7 @@ const AvatarCena = ({
   lado: "esq" | "dir";
 }) => {
   const info = PERSONAGENS[personagem];
+  const reduce = useReducedMotion() ?? false;
   const espelhar = lado === "dir";
   // Delay diferente por lado — evita piscar em sincronia.
   const blinkDelay = lado === "esq" ? 0.4 : 1.9;
@@ -623,15 +794,15 @@ const AvatarCena = ({
           <img
             src={info.cutout}
             alt={info.nome}
-            className="h-full w-auto object-contain select-none"
+            className="h-full w-auto select-none object-contain"
             draggable={false}
           />
-          {info.cutoutBlink && (
+          {info.cutoutBlink && !reduce && (
             <motion.img
               src={info.cutoutBlink}
               alt=""
               aria-hidden
-              className="absolute inset-0 h-full w-auto object-contain pointer-events-none select-none"
+              className="pointer-events-none absolute inset-0 h-full w-auto select-none object-contain"
               draggable={false}
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
@@ -649,17 +820,15 @@ const AvatarCena = ({
         <img
           src={info.avatar}
           alt={info.nome}
-          className="w-24 h-24 rounded-full object-cover border-[3px] border-white shadow-lg"
+          className="h-24 w-24 rounded-k-pill border-[3px] border-k-surface object-cover shadow-k-rest"
           style={{ transform: espelhar ? "scaleX(-1)" : undefined }}
         />
       ) : (
-        <div className="w-24 h-24 rounded-full bg-muted grid place-items-center text-lg font-extrabold">
+        <div className="grid h-24 w-24 place-items-center rounded-k-pill bg-k-sunken text-lg font-extrabold text-k-ink-muted">
           {info.nome.slice(0, 2)}
         </div>
       )}
-      <span className="mt-2 text-[11px] font-extrabold tracking-wider text-muted-foreground">
-        {info.nome.toUpperCase()}
-      </span>
+      <span className="k-overline mt-2 text-k-ink-subtle">{info.nome}</span>
     </div>
   );
 };
@@ -673,6 +842,7 @@ export const ConversaEscolhaPasso = ({
 }) => {
   const [sel, setSel] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const reduce = useReducedMotion() ?? false;
 
   // Cinto-e-suspensórios: se o pai reutilizar a instância entre passos,
   // ainda assim reseta o estado quando o passo muda.
@@ -682,18 +852,13 @@ export const ConversaEscolhaPasso = ({
   }, [passo]);
 
   return (
-    <div
-      className="flex flex-col flex-1 -mx-5 -mb-4 overflow-hidden"
-      style={{ background: "#ffffff" }}
-    >
-      <p
-        className="text-[11px] font-extrabold tracking-widest text-center pt-4 text-muted-foreground"
-      >
-        CENA · RESPONDE COMO {PERSONAGENS[passo.eu].nome.toUpperCase()}
+    <div className="flex flex-1 flex-col -mx-5 -mb-4 overflow-hidden bg-k-surface">
+      <p className="k-overline pt-4 text-center text-k-ink-subtle">
+        Cena · Responde como {PERSONAGENS[passo.eu].nome}
       </p>
 
       {/* Palco: NPC à esquerda, eu à direita, balão da NPC entre elas */}
-      <div className="flex-1 px-4 pt-20 pb-2">
+      <div className="flex-1 px-4 pb-2 pt-20">
         <div className="flex items-end justify-center gap-6">
           <div className="relative">
             <AvatarCena personagem={passo.npc} lado="esq" />
@@ -703,35 +868,41 @@ export const ConversaEscolhaPasso = ({
               {sel === null && !checked && (
                 <motion.div
                   key="pensa"
-                  initial={{ opacity: 0, scale: 0.6, y: 6 }}
+                  initial={reduce ? false : { opacity: 0, scale: 0.6, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  className="absolute -top-16 -right-4 pointer-events-none z-10"
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                  transition={{ duration: reduce ? 0 : 0.2 }}
+                  className="pointer-events-none absolute -right-4 -top-16 z-10"
                 >
-                  <svg viewBox="0 0 120 80" style={{ width: 100, height: 66 }}>
+                  <svg viewBox="0 0 120 80" style={{ width: 100, height: 66 }} aria-hidden>
                     {/* bolhinhas descendo para a cabeça (canto inf-esquerdo) */}
-                    <circle cx="24" cy="72" r="3.5" fill="#fff" stroke="#1a1a1a" strokeWidth="2" />
-                    <circle cx="32" cy="64" r="5" fill="#fff" stroke="#1a1a1a" strokeWidth="2" />
+                    <circle cx="24" cy="72" r="3.5" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-ink))" strokeWidth="2" />
+                    <circle cx="32" cy="64" r="5" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-ink))" strokeWidth="2" />
                     {/* nuvem */}
                     <path
                       d="M 30 50 C 15 50, 12 34, 28 30 C 26 16, 46 12, 55 24 C 62 12, 88 16, 90 32 C 106 34, 108 52, 92 54 C 92 66, 70 68, 60 60 C 52 68, 32 64, 30 50 Z"
-                      fill="#fff"
-                      stroke="#1a1a1a"
+                      fill="hsl(var(--k-surface))"
+                      stroke="hsl(var(--k-ink))"
                       strokeWidth="2.5"
                     />
                     {[0, 1, 2].map((i) => (
                       <motion.circle
                         key={i}
                         cx={42 + i * 14}
+                        cy={38}
                         r="4"
-                        fill="hsl(5 84% 42%)"
-                        animate={{ cy: [38, 30, 38] }}
-                        transition={{
-                          duration: 1.1,
-                          repeat: Infinity,
-                          delay: i * 0.18,
-                          ease: "easeInOut",
-                        }}
+                        fill="hsl(var(--k-red-700))"
+                        animate={reduce ? undefined : { cy: [38, 30, 38] }}
+                        transition={
+                          reduce
+                            ? undefined
+                            : {
+                                duration: 1.1,
+                                repeat: Infinity,
+                                delay: i * 0.18,
+                                ease: "easeInOut",
+                              }
+                        }
                       />
                     ))}
                   </svg>
@@ -743,12 +914,12 @@ export const ConversaEscolhaPasso = ({
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-4 relative rounded-2xl bg-white border-2 border-border p-3"
-          style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+          transition={{ duration: reduce ? 0 : 0.2 }}
+          className="relative mt-4 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-k-rest"
         >
-          <p className="text-lg font-extrabold text-foreground leading-snug">
+          <p className="k-h3 leading-snug text-k-ink">
             {passo.pergunta.umbundu
               .split(/(\s+)/)
               .map((tok, i) =>
@@ -763,78 +934,48 @@ export const ConversaEscolhaPasso = ({
                 ),
               )}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">{passo.pergunta.pt}</p>
-          <button
-            type="button"
-            onClick={() => falar(passo.pergunta.umbundu)}
-            className="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold"
-            style={{ color: "hsl(202 80% 45%)" }}
-          >
-            <Volume2 className="w-3 h-3" /> Ouvir
-          </button>
-          <div
-            className="absolute -bottom-2 left-8 w-4 h-4 bg-white rotate-45 border-b-2 border-r-2 border-border"
-          />
+          <p className="mt-1 text-xs text-k-ink-muted">{passo.pergunta.pt}</p>
+          <OuvirLink onClick={() => falar(passo.pergunta.umbundu)} />
+          <div className="absolute -bottom-2 left-8 h-4 w-4 rotate-45 border-b-2 border-r-2 border-k-line bg-k-surface" />
         </motion.div>
       </div>
 
       {/* Opções */}
-      <div className="bg-white/95 backdrop-blur px-4 pt-3 pb-4 flex flex-col gap-2">
-        <p
-          className="text-[11px] font-extrabold tracking-widest text-muted-foreground"
-        >
-          A TUA RESPOSTA
-        </p>
+      <div className="flex flex-col gap-2 border-t border-k-line bg-k-surface px-4 pb-4 pt-3">
+        <p className="k-overline text-k-ink-subtle">A tua resposta</p>
         {passo.opcoes.map((op, i) => {
-          const isSel = sel === i;
-          const showCerto = checked && i === passo.correta;
-          const showErrado = checked && isSel && i !== passo.correta;
+          const st = estadoOpcao({
+            checked,
+            isSel: sel === i,
+            isCorreta: i === passo.correta,
+          });
           return (
-            <button
+            <BotaoOpcao
               key={i}
+              estado={st}
               disabled={checked}
               onClick={() => setSel(i)}
-              className="rounded-2xl border-2 px-4 py-3 text-left transition-colors"
-              style={{
-                borderColor: showCerto
-                  ? "#86D05D"
-                  : showErrado
-                  ? "hsl(var(--primary))"
-                  : isSel
-                  ? "hsl(var(--primary))"
-                  : "#e5e5e5",
-                background: showCerto
-                  ? "#eaf7e0"
-                  : showErrado
-                  ? "#fdecec"
-                  : isSel
-                  ? "#fff5f5"
-                  : "#fff",
-                boxShadow: `0 3px 0 ${
-                  showCerto
-                    ? "#5fae3a"
-                    : showErrado
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : isSel
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : "#d4d4d4"
-                }`,
-              }}
+              pressed={!checked ? sel === i : undefined}
             >
-              <p className="font-extrabold text-foreground">{op.umbundu}</p>
-              <p className="text-xs text-muted-foreground">{op.pt}</p>
-            </button>
+              <span className="block font-extrabold">{op.umbundu}</span>
+              <span className="block text-sm text-k-ink-muted">{op.pt}</span>
+            </BotaoOpcao>
           );
         })}
-        <button
+        <FeedbackSlot tom={checked ? (sel === passo.correta ? "certo" : "errado") : undefined}>
+          {sel === passo.correta
+            ? "Boa! Resposta certa."
+            : `Resposta correta: ${passo.opcoes[passo.correta].umbundu}`}
+        </FeedbackSlot>
+        <Button
+          block
           disabled={sel === null}
           onClick={() =>
             checked ? onResolved(sel === passo.correta) : setChecked(true)
           }
-          className="btn-duo btn-duo-primary w-full mt-2 disabled:opacity-50"
         >
           {checked ? "Continuar" : "Responder"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -903,64 +1044,46 @@ export const EmparelharPasso = ({
 
   type ColItem = { id: number; texto: string; lado: "u" | "p" };
   const renderCol = (col: ColItem[], sel: number | null, lado: "u" | "p") => (
-    <div className="flex-1 flex flex-col gap-2">
+    <div className="flex flex-1 flex-col gap-2">
       {col.map((it) => {
         const done = feitos.has(it.id);
         const isSel = sel === it.id && !done;
+        const st: EstadoOpcao = done
+          ? "done"
+          : isSel
+            ? flashErro
+              ? "wrong"
+              : "selected"
+            : "idle";
         return (
-          <button
+          <BotaoOpcao
             key={it.id}
+            estado={st}
             disabled={done}
             onClick={() => clicar(lado, it.id)}
-            className="rounded-2xl border-2 px-3 py-3 text-center font-extrabold text-sm transition-colors"
-            style={{
-              borderColor: done
-                ? "#86D05D"
-                : isSel && flashErro
-                ? "hsl(var(--primary))"
-                : isSel
-                ? "hsl(var(--primary))"
-                : "#e5e5e5",
-              background: done
-                ? "#eaf7e0"
-                : isSel && flashErro
-                ? "#fdecec"
-                : isSel
-                ? "#fff5f5"
-                : "#fff",
-              color: "#5E5C5C",
-              opacity: done ? 0.55 : 1,
-              boxShadow: done
-                ? "0 2px 0 #5fae3a"
-                : isSel
-                ? "0 3px 0 hsl(var(--kwendi-red-dark))"
-                : "0 3px 0 #d4d4d4",
-            }}
+            className="justify-center px-3 text-center"
           >
-            {it.texto}
-          </button>
+            <span className="block w-full text-center">{it.texto}</span>
+          </BotaoOpcao>
         );
       })}
     </div>
   );
 
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        EMPARELHA OS PARES
-      </p>
-      <p className="text-base font-bold text-foreground mb-4">
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Emparelha os pares</p>
+      <p className="mb-4 text-base font-bold text-k-ink">
         Toca em cada palavra e no seu significado.
       </p>
-      <div className="flex gap-3 flex-1">
+      <div className="flex flex-1 gap-3">
         {renderCol(colA, selA, "u")}
         {renderCol(colB, selB, "p")}
       </div>
-      {feitos.size === passo.pares.length && (
-        <p className="text-sm font-bold mt-3" style={{ color: "#5fae3a" }}>
-          Tudo certo! {errosLocais > 0 && `(${errosLocais} tentativas erradas)`}
-        </p>
-      )}
+      <FeedbackSlot tom={feitos.size === passo.pares.length ? "certo" : undefined}>
+        Tudo certo!{" "}
+        {errosLocais > 0 && `(${errosLocais} tentativas erradas)`}
+      </FeedbackSlot>
     </div>
   );
 };
@@ -978,83 +1101,60 @@ export const PreencherLacunaPasso = ({
   const [checked, setChecked] = useState(false);
   const partes = passo.frase.split("___");
 
-  const preview = (i: number) => (
-    <span className="inline-block px-2 rounded-md bg-primary/10 border-2 border-primary/40 mx-1 font-extrabold text-foreground">
-      {passo.opcoes[i]}
-    </span>
-  );
-
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        PREENCHE A LACUNA
-      </p>
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Preenche a lacuna</p>
       <div className="mb-5 text-center">
-        <p className="text-2xl font-extrabold text-foreground leading-snug">
+        <p className="k-h2 leading-snug text-k-ink">
           {partes[0]}
           {sel === null ? (
-            <span className="inline-block px-4 py-0.5 rounded-md bg-muted border-2 border-dashed border-border mx-1">
+            <span className="mx-1 inline-block rounded-k-sm border-2 border-dashed border-k-line bg-k-sunken px-4 py-0.5">
               &nbsp;&nbsp;&nbsp;
             </span>
           ) : (
-            preview(sel)
+            <span className="mx-1 inline-block rounded-k-sm border-2 border-k-red-600 bg-k-red-50 px-2 font-extrabold text-k-red-700">
+              {passo.opcoes[sel]}
+            </span>
           )}
           {partes[1]}
         </p>
-        <p className="text-sm text-muted-foreground mt-2">{passo.pt}</p>
+        <p className="k-body-sm mt-2 text-k-ink-muted">{passo.pt}</p>
       </div>
-      <div className="flex flex-col gap-2 mb-4">
+      <div className="flex flex-col gap-2">
         {passo.opcoes.map((o, i) => {
-          const isSel = sel === i;
-          const showCerto = checked && i === passo.correta;
-          const showErrado = checked && isSel && i !== passo.correta;
+          const st = estadoOpcao({
+            checked,
+            isSel: sel === i,
+            isCorreta: i === passo.correta,
+          });
           return (
-            <button
+            <BotaoOpcao
               key={i}
+              estado={st}
               disabled={checked}
               onClick={() => setSel(i)}
-              className="rounded-2xl border-2 px-4 py-3 text-left font-bold"
-              style={{
-                borderColor: showCerto
-                  ? "#86D05D"
-                  : showErrado
-                  ? "hsl(var(--primary))"
-                  : isSel
-                  ? "hsl(var(--primary))"
-                  : "#e5e5e5",
-                background: showCerto
-                  ? "#eaf7e0"
-                  : showErrado
-                  ? "#fdecec"
-                  : isSel
-                  ? "#fff5f5"
-                  : "#fff",
-                color: "#5E5C5C",
-                boxShadow: `0 3px 0 ${
-                  showCerto
-                    ? "#5fae3a"
-                    : showErrado
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : isSel
-                    ? "hsl(var(--kwendi-red-dark))"
-                    : "#d4d4d4"
-                }`,
-              }}
+              pressed={!checked ? sel === i : undefined}
             >
               {o}
-            </button>
+            </BotaoOpcao>
           );
         })}
       </div>
-      <button
+      <FeedbackSlot tom={checked ? (sel === passo.correta ? "certo" : "errado") : undefined}>
+        {sel === passo.correta
+          ? "Boa! Resposta certa."
+          : `Resposta correta: ${passo.opcoes[passo.correta]}`}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={sel === null}
         onClick={() =>
           checked ? onResolved(sel === passo.correta) : setChecked(true)
         }
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
 };
@@ -1073,45 +1173,29 @@ export const EscutaEscreverPasso = ({
   const certo = normalizar(valor) === normalizar(passo.audio);
 
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        OUVE E ESCREVE EM UMBUNDU
-      </p>
-      <button
-        type="button"
-        onClick={() => falar(passo.audio)}
-        className="self-center w-20 h-20 rounded-full grid place-items-center text-white mb-5"
-        style={{
-          background: "hsl(202 80% 50%)",
-          boxShadow: "0 5px 0 hsl(202 80% 35%)",
-        }}
-      >
-        <Volume2 className="w-10 h-10" />
-      </button>
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Ouve e escreve em Umbundu</p>
+      <AudioCircle onClick={() => falar(passo.audio)} className="mb-5 self-center" />
       <input
         type="text"
         value={valor}
         disabled={checked}
         onChange={(e) => setValor(e.target.value)}
         placeholder="Escreve o que ouviste…"
-        className="w-full rounded-2xl border-2 border-border bg-card px-4 py-3 font-bold text-lg outline-none focus:border-primary"
-        style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+        aria-label="Escreve o que ouviste em Umbundu"
+        className="input-duo"
       />
-      {checked && (
-        <p
-          className="text-sm font-bold mt-3"
-          style={{ color: certo ? "#5fae3a" : "hsl(var(--primary))" }}
-        >
-          {certo ? `Certo! “${passo.pt}”` : `Era: ${passo.audio}`}
-        </p>
-      )}
-      <button
+      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
+        {certo ? `Certo! “${passo.pt}”` : `Era: ${passo.audio}`}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={valor.trim().length === 0}
         onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
 };
@@ -1124,111 +1208,16 @@ export const EscutaMontarPasso = ({
 }: {
   passo: Extract<Passo, { tipo: "escuta_montar" }>;
   onResolved: (certo: boolean) => void;
-}) => {
-  const alvoPalavras = passo.alvo.split(" ");
-  const banco = useMemo(() => {
-    const arr = [...alvoPalavras, ...(passo.distratores ?? [])];
-    return arr
-      .map((p, i) => ({ id: i, palavra: p }))
-      .sort(() => Math.random() - 0.5);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [passo.alvo]);
-
-  const [escolhidos, setEscolhidos] = useState<number[]>([]);
-  const [checked, setChecked] = useState(false);
-  const construido = escolhidos
-    .map((id) => banco.find((b) => b.id === id)!.palavra)
-    .join(" ");
-  const certo = normalizar(construido) === normalizar(passo.alvo);
-
-  const toggle = (id: number) => {
-    if (checked) return;
-    setEscolhidos((atual) =>
-      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id],
-    );
-  };
-
-  return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        OUVE E MONTA A FRASE
-      </p>
-      <button
-        type="button"
-        onClick={() => falar(passo.audio)}
-        className="self-center w-20 h-20 rounded-full grid place-items-center text-white mb-4"
-        style={{
-          background: "hsl(202 80% 50%)",
-          boxShadow: "0 5px 0 hsl(202 80% 35%)",
-        }}
-      >
-        <Volume2 className="w-10 h-10" />
-      </button>
-      <div
-        className="min-h-[64px] rounded-2xl border-2 border-dashed border-border p-3 mb-3 flex flex-wrap gap-2"
-        style={{
-          background: checked
-            ? certo
-              ? "#eaf7e0"
-              : "#fdecec"
-            : "hsl(var(--muted))",
-        }}
-      >
-        {escolhidos.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            Toca nas palavras para montar…
-          </p>
-        )}
-        {escolhidos.map((id) => (
-          <button
-            key={id}
-            onClick={() => toggle(id)}
-            className="rounded-xl bg-card border-2 border-border px-3 py-1.5 font-extrabold text-sm"
-            style={{ boxShadow: "0 2px 0 hsl(var(--border))" }}
-          >
-            {banco.find((b) => b.id === id)!.palavra}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2 mb-4">
-        {banco.map((b) => {
-          const usado = escolhidos.includes(b.id);
-          return (
-            <button
-              key={b.id}
-              disabled={usado || checked}
-              onClick={() => toggle(b.id)}
-              className="rounded-xl px-3 py-1.5 font-extrabold text-sm"
-              style={{
-                background: usado ? "hsl(var(--muted))" : "hsl(var(--card))",
-                border: "2px solid hsl(var(--border))",
-                boxShadow: usado ? "none" : "0 2px 0 hsl(var(--border))",
-                color: usado
-                  ? "hsl(var(--muted-foreground))"
-                  : "hsl(var(--foreground))",
-                opacity: usado ? 0.4 : 1,
-              }}
-            >
-              {b.palavra}
-            </button>
-          );
-        })}
-      </div>
-      {checked && !certo && (
-        <p className="text-sm font-bold text-primary mb-3">
-          Era: {passo.alvo} — “{passo.pt}”
-        </p>
-      )}
-      <button
-        disabled={escolhidos.length === 0}
-        onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
-      >
-        {checked ? "Continuar" : "Verificar"}
-      </button>
-    </div>
-  );
-};
+}) => (
+  <MontarBancoPasso
+    header="Ouve e monta a frase"
+    audio={passo.audio}
+    alvo={passo.alvo}
+    distratores={passo.distratores}
+    respostaErrada={`Era: ${passo.alvo} — “${passo.pt}”`}
+    onResolved={onResolved}
+  />
+);
 
 /* -------------------- Preencher letras (mini escrita pós-aprender) -------- */
 
@@ -1280,31 +1269,20 @@ export const PreencherLetrasPasso = ({
 
   let blankIdx = -1;
   return (
-    <div className="flex flex-col flex-1">
-      <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-3">
-        PREENCHE A LETRA QUE FALTA
-      </p>
-      <p className="text-base text-muted-foreground text-center mb-2">
-        "{passo.pt}"
-      </p>
-      <button
-        type="button"
-        onClick={() => falar(passo.palavra)}
-        className="self-center inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold text-white mb-5"
-        style={{
-          background: "hsl(202 80% 50%)",
-          boxShadow: "0 2px 0 hsl(202 80% 35%)",
-        }}
-      >
-        <Volume2 className="w-3.5 h-3.5" /> Ouvir palavra
-      </button>
-      <div className="flex flex-wrap gap-1.5 justify-center items-center mb-4 text-2xl font-extrabold text-foreground">
+    <div className="flex flex-1 flex-col">
+      <p className="k-overline mb-3 text-k-ink-subtle">Preenche a letra que falta</p>
+      <p className="k-body mb-2 text-center text-k-ink-muted">“{passo.pt}”</p>
+      <div className="mb-5 flex justify-center">
+        <OuvirPill onClick={() => falar(passo.palavra)}>Ouvir palavra</OuvirPill>
+      </div>
+      <div className="k-h2 mb-4 flex flex-wrap items-center justify-center gap-1.5 text-k-ink">
         {chars.map((c, i) => {
           if (c === "_") {
             blankIdx++;
             const idx = blankIdx;
             const v = values[idx] ?? "";
-            const showWrong = checked && normalizar(v) !== normalizar(passo.letras[idx] ?? "");
+            const showWrong =
+              checked && normalizar(v) !== normalizar(passo.letras[idx] ?? "");
             const showOk = checked && !showWrong;
             return (
               <input
@@ -1321,21 +1299,15 @@ export const PreencherLetrasPasso = ({
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
-                className="w-10 h-12 rounded-lg border-2 text-center outline-none font-extrabold"
-                style={{
-                  borderColor: showOk
-                    ? "#86D05D"
+                aria-label={`Letra ${idx + 1}`}
+                className={cn(
+                  "k-h2 h-12 w-12 rounded-k-sm border-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+                  showOk
+                    ? "border-k-green-500 bg-k-green-50 text-k-green-800"
                     : showWrong
-                    ? "hsl(var(--primary))"
-                    : "hsl(var(--border))",
-                  background: showOk
-                    ? "#eaf7e0"
-                    : showWrong
-                    ? "#fdecec"
-                    : "#fff",
-                  boxShadow: "0 2px 0 hsl(var(--border))",
-                  color: "hsl(var(--foreground))",
-                }}
+                      ? "border-k-red-600 bg-k-red-50 text-k-red-700"
+                      : "border-k-line bg-k-surface text-k-ink shadow-k-rest",
+                )}
               />
             );
           }
@@ -1343,34 +1315,30 @@ export const PreencherLetrasPasso = ({
           return (
             <span
               key={i}
-              className="inline-flex items-center justify-center w-8 h-12 rounded-lg bg-muted"
+              className="inline-flex h-12 w-10 items-center justify-center rounded-k-sm bg-k-sunken text-k-ink"
             >
               {c}
             </span>
           );
         })}
       </div>
-      {checked && !certo && (
-        <p className="text-sm font-bold text-center mb-3" style={{ color: "hsl(var(--primary))" }}>
-          Palavra certa:{" "}
-          <span className="font-extrabold">{passo.palavra}</span>
-        </p>
-      )}
-      {checked && certo && (
-        <p
-          className="text-sm font-extrabold text-center mb-3"
-          style={{ color: "#5fae3a" }}
-        >
-          Boa! É mesmo assim.
-        </p>
-      )}
-      <button
+      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
+        {certo ? (
+          "Boa! É mesmo assim."
+        ) : (
+          <>
+            Palavra certa: <span className="font-extrabold">{passo.palavra}</span>
+          </>
+        )}
+      </FeedbackSlot>
+      <Button
+        block
         disabled={!cheio}
         onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="btn-duo btn-duo-primary w-full mt-auto disabled:opacity-50"
+        className="mt-auto"
       >
         {checked ? "Continuar" : "Verificar"}
-      </button>
+      </Button>
     </div>
   );
 };

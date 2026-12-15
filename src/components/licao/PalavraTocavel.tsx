@@ -3,7 +3,7 @@
  * de uma lição. Ao tocar mostra um popover com tradução + botão de ouvir.
  */
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Volume2 } from "lucide-react";
 import { encontrarNoVocab, type EntradaVocab } from "@/data/licoes/vocabulario";
 import { falarKwendi } from "@/lib/kwendiVoice";
@@ -21,6 +21,7 @@ interface Props {
 
 const PalavraTocavel = ({ umbundu, texto, ptFallback, className = "" }: Props) => {
   const [aberto, setAberto] = useState(false);
+  const reduce = useReducedMotion() ?? false;
   const entrada: EntradaVocab | null =
     encontrarNoVocab(umbundu) ??
     (ptFallback ? { umbundu, pt: ptFallback } : null);
@@ -33,7 +34,7 @@ const PalavraTocavel = ({ umbundu, texto, ptFallback, className = "" }: Props) =
           e.stopPropagation();
           setAberto((v) => !v);
         }}
-        className={`underline decoration-dotted underline-offset-4 decoration-primary/70 font-extrabold hover:decoration-primary transition ${className}`}
+        className={`rounded-k-sm font-extrabold underline decoration-dotted underline-offset-4 decoration-k-red-600 transition-colors hover:decoration-k-red-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none ${className}`}
         style={{ color: "inherit" }}
       >
         {texto ?? umbundu}
@@ -50,21 +51,20 @@ const PalavraTocavel = ({ umbundu, texto, ptFallback, className = "" }: Props) =
               style={{ background: "transparent" }}
             />
             <motion.div
-              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              initial={reduce ? false : { opacity: 0, y: 6, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
-              className="absolute z-50 left-1/2 -translate-x-1/2 top-[calc(100%+6px)] w-64 rounded-2xl bg-card border-2 border-border p-3 text-left"
-              style={{ boxShadow: "0 6px 0 hsl(var(--border))" }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+              transition={{ duration: reduce ? 0 : 0.15 }}
+              className="absolute left-1/2 top-[calc(100%+6px)] z-50 w-64 -translate-x-1/2 rounded-k-lg border border-k-line bg-k-surface p-3 text-left shadow-k-overlay"
             >
-              <p className="text-base font-extrabold text-foreground leading-tight">
+              <p className="text-base font-extrabold leading-tight text-k-ink">
                 {entrada?.umbundu ?? umbundu}
               </p>
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-sm text-k-ink-muted">
                 {entrada?.pt ?? "Palavra em Umbundu"}
               </p>
               {entrada?.exemplo && (
-                <p className="text-xs italic text-muted-foreground mt-1">
+                <p className="mt-1 text-xs italic text-k-ink-muted">
                   {entrada.exemplo}
                 </p>
               )}
@@ -74,10 +74,9 @@ const PalavraTocavel = ({ umbundu, texto, ptFallback, className = "" }: Props) =
                   e.stopPropagation();
                   falar(entrada?.umbundu ?? umbundu);
                 }}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold"
-                style={{ color: "hsl(202 80% 45%)" }}
+                className="mt-1 inline-flex min-h-12 items-center gap-1.5 rounded-k-sm px-1 text-xs font-extrabold text-k-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
               >
-                <Volume2 className="w-3.5 h-3.5" /> Ouvir pronúncia
+                <Volume2 className="h-3.5 w-3.5" aria-hidden /> Ouvir pronúncia
               </button>
             </motion.div>
           </>

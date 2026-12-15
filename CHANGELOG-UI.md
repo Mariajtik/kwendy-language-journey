@@ -261,3 +261,28 @@ Not changed on Home
 - `src/data/legal.ts`: restored the original (v1.0) terms text as the base and improved the clauses. Twelve sections: who we are, your account, how to use the app, Community, moderation, intellectual property, purchases/diamonds/Premium, availability and service changes, limitation of liability, ending access, changes to these terms, and applicable law/contact. Bumped version to 2.1.
 - `src/screens/HomeScreen.tsx`: the two-column feature grid now starts at `min-[34rem]` (was `min-[480px]`), so two cards fit a narrow phone without cramping, and the breakpoint is clear of the 34-rem shell.
 - The shared `LegalPage` layout was reused unchanged, so both pages keep the 65 px sticky bar, 72 px section scroll margin and the same summary/index styling.
+
+## Lesson (`src/screens/LessonScreen.tsx`, `src/components/licao/`) — done
+
+**Merged the duplicate renderer (AUDIT F04)**
+- Removed the second, legacy renderer and its `QUESTIONS` list from `LessonScreen.tsx`. The three fallback questions are now normal `Passo` entries (`PASSOS_FALLBACK`) rendered by `PassoComponents`, so script lessons and the fallback share one path, one set of states and one CTA flow.
+- The hint state (`dicaAtiva`) moved into the shared choice component (`EscolhaBase`). It still shows only on the fallback steps, as before. The screen resets the hint on advance. The gem emoji in the hint label became the word "diamantes".
+- Each step now renders under `key={index}`, so two identical step types in a row cannot keep stale selection state.
+
+**Feedback without layout shift (AUDIT F05)**
+- New `FeedbackSlot` in `PassoComponents.tsx`: a fixed-height region under the answers, always present. It shows the answer text with a tick or a cross. The CTA sits at the bottom (`mt-auto`) and does not move when the feedback appears.
+- Choice options now show a tick, cross or hint icon with the colour, and an `aria-pressed` state before checking. No status is colour alone.
+
+**Tokens and primitives (AUDIT F09)**
+- `PassoComponents.tsx`, `PalavraTocavel.tsx` and `LessonScreen.tsx` now use Kwendi tokens only: no raw hex, no `text-[10px]`/`text-[11px]`, no one-off `hsl(202 …)` blue. The audio buttons use the `k-blue` tokens; correct/incorrect/hint states use the `k-green`/`k-red`/`k-yellow` scale.
+- CTAs use `Button`; prompt cards use `Card`; the lesson progress bar uses the shared `ProgressBar` with a "Passo n de m" label. Radius, elevation and type follow `DESIGN.md`.
+- Tap targets are 48 dp minimum: exit button, hint, chips, word tiles, letter inputs, audio buttons, retry button.
+- `MontarFrasePasso` and `EscutaMontarPasso` share one word-bank component; no duplicated styling or state.
+
+**Motion (AUDIT F14)**
+- Every animation in the lesson now checks `useReducedMotion`: screen entrance, completion tick, dialogue slide, scene blink and thinking bubble, speech pulse and similarity bar, word popover. The shared `ProgressBar` already did.
+
+**Lesson header and completion state**
+- Header: 48 dp exit button, progress bar, heart count with an accessible label. Accessibility chips and the XP doubler chip are 48 dp and on tokens.
+- Completion state of `LessonScreen` moved to tokens: green success tick, XP and precision cards in `Card`, `Button` for "Continuar". `StreakOverlay` was not changed; it stays in the Lesson complete group.
+- Logic, rewards, lives, streak, navigation and copy did not change. Only the fallback prompt headers now use the shared headers ("Traduz para Umbundu", "O que significa?").
