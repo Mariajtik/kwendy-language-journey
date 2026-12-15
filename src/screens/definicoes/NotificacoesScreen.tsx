@@ -2,11 +2,14 @@
  * NotificacoesScreen — preferências locais de notificação (UI only).
  */
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import DefHeader from "@/screens/definicoes/_DefHeader";
 import { Bell, Users, Mail, Clock } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
+import { Toggle } from "@/components/kwendi/Toggle";
 import { pushKey } from "@/lib/backend/mirror";
 import {
   cancelDailyReminder,
@@ -37,6 +40,7 @@ const DEFAULT: Notif = {
 
 const NotificacoesScreen = () => {
   const { t } = useTranslation();
+  const reduce = useReducedMotion() ?? false;
   const [n, setN] = useState<Notif>(DEFAULT);
   const [permissao, setPermissao] = useState<"granted" | "denied" | "default">(
     typeof window !== "undefined" && "Notification" in window
@@ -98,96 +102,63 @@ const NotificacoesScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading bg-background"
+      className="app-shell app-shell--reading k-paper-grain"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <DefHeader titulo={t("notif.titulo", "Notificações")} subtitulo={t("notif.subtitulo", "Como queres que te avisemos")} />
-      <div className="px-4 py-5 pb-32 space-y-3">
+      <div className="space-y-3 px-4 py-5 pb-32">
         {permissao !== "granted" && (
-          <button
-            onClick={pedirPermissao}
-            className="w-full rounded-2xl py-3 font-extrabold text-white"
-            style={{
-              background: "hsl(var(--primary))",
-              boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))",
-            }}
-          >
+          <Button block onClick={pedirPermissao}>
             {permissao === "denied"
               ? t("notif.bloqueadas", "Notificações bloqueadas — ativa no browser")
               : t("notif.ativar", "Ativar notificações")}
-          </button>
+          </Button>
         )}
         {items.map(({ key, label, desc, Icon, kwendiIcon }) => (
-          <label
-            key={key}
-            className="flex items-start gap-3 rounded-2xl border-2 border-border bg-card p-4 cursor-pointer"
-            style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-          >
-            <div
-              className="w-10 h-10 rounded-xl grid place-items-center flex-shrink-0"
-              style={{ background: "hsl(var(--primary) / 0.12)", color: "hsl(var(--primary))" }}
-            >
+          <Card key={key} tone="flat" className="flex items-start gap-3 p-4">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-k-sm bg-k-red-50 text-k-red-700">
               {kwendiIcon ? (
-                <KwendiIcon name={kwendiIcon} className="w-6 h-6" />
+                <KwendiIcon name={kwendiIcon} className="h-6 w-6" />
               ) : Icon ? (
-                <Icon className="w-5 h-5" />
+                <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden />
               ) : null}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-extrabold text-foreground leading-tight">{label}</p>
-              <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{desc}</p>
+            <div className="min-w-0 flex-1">
+              <p className="k-body font-extrabold leading-tight text-k-ink">{label}</p>
+              <p className="k-caption mt-0.5 leading-snug text-k-ink-muted">{desc}</p>
             </div>
             <Toggle
               on={!!n[key]}
               onChange={(v) => setN({ ...n, [key]: v as never })}
+              label={label}
             />
-          </label>
+          </Card>
         ))}
 
-        <div
-          className="rounded-2xl border-2 border-border bg-card p-4 flex items-center gap-3"
-          style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-        >
-          <div
-            className="w-10 h-10 rounded-xl grid place-items-center"
-            style={{ background: "hsl(45 96% 53% / 0.2)", color: "hsl(40 90% 35%)" }}
-          >
-            <Clock className="w-5 h-5" />
+        <Card tone="flat" className="flex items-center gap-3 p-4">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-k-sm bg-k-yellow-50 text-k-yellow-700">
+            <Clock className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </div>
-          <div className="flex-1">
-            <p className="font-extrabold text-foreground leading-tight">{t("notif.horarioLabel", "Horário do lembrete")}</p>
-            <p className="text-xs text-muted-foreground">{t("notif.horarioDesc", "Hora a que te lembramos.")}</p>
+          <div className="min-w-0 flex-1">
+            <p className="k-body font-extrabold leading-tight text-k-ink">{t("notif.horarioLabel", "Horário do lembrete")}</p>
+            <p className="k-caption text-k-ink-muted">{t("notif.horarioDesc", "Hora a que te lembramos.")}</p>
           </div>
-          <input
-            type="time"
-            value={n.horario}
-            onChange={(e) => setN({ ...n, horario: e.target.value })}
-            className="rounded-xl border-2 border-border bg-background px-2 py-1.5 font-extrabold text-sm"
-          />
-        </div>
+          <div className="w-28 shrink-0">
+            <input
+              type="time"
+              value={n.horario}
+              onChange={(e) => setN({ ...n, horario: e.target.value })}
+              aria-label={t("notif.horarioLabel", "Horário do lembrete")}
+              className="input-duo"
+            />
+          </div>
+        </Card>
       </div>
     </motion.div>
   );
 };
-
-const Toggle = ({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) => (
-  <button
-    type="button"
-    onClick={(e) => {
-      e.preventDefault();
-      onChange(!on);
-    }}
-    aria-pressed={on}
-    className="relative w-11 h-6 rounded-full transition flex-shrink-0"
-    style={{ background: on ? "hsl(160 60% 40%)" : "hsl(var(--muted))" }}
-  >
-    <span
-      className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform"
-      style={{ transform: on ? "translateX(20px)" : "translateX(0)" }}
-    />
-  </button>
-);
 
 export default NotificacoesScreen;

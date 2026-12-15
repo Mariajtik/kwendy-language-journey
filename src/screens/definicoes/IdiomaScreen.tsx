@@ -1,79 +1,81 @@
 /**
  * IdiomaScreen — permite trocar entre PT-AO, EN e FR em tempo real.
+ * No emoji flags: a two-letter code tile carries the language.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DefHeader from "@/screens/definicoes/_DefHeader";
+import { Card } from "@/components/kwendi/Card";
+import { cn } from "@/lib/utils";
 import { definirIdioma, IDIOMAS_SUPORTADOS, type IdiomaSuportado } from "@/i18n";
 
-type Opt = { code: IdiomaSuportado; bandeira: string; nativo: string };
+type Opt = { code: IdiomaSuportado; sigla: string; nativo: string };
 
 const OPCOES: Opt[] = [
-  { code: "pt-AO", bandeira: "🇦🇴", nativo: "Português (Angola)" },
-  { code: "en", bandeira: "🇬🇧", nativo: "English" },
-  { code: "fr", bandeira: "🇫🇷", nativo: "Français" },
+  { code: "pt-AO", sigla: "PT", nativo: "Português (Angola)" },
+  { code: "en", sigla: "EN", nativo: "English" },
+  { code: "fr", sigla: "FR", nativo: "Français" },
 ];
 
 const IdiomaScreen = () => {
   const { t, i18n } = useTranslation();
+  const reduce = useReducedMotion() ?? false;
   const actual = (IDIOMAS_SUPORTADOS as readonly string[]).includes(i18n.language)
     ? (i18n.language as IdiomaSuportado)
     : "pt-AO";
 
   return (
     <motion.div
-      className="app-shell app-shell--reading bg-background"
+      className="app-shell app-shell--reading k-paper-grain"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <DefHeader
         titulo={t("idioma.titulo", "Idioma do App")}
         subtitulo={t("idioma.subtitulo", "Escolhe o idioma da interface")}
       />
       <div className="px-4 py-5 pb-32">
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="k-body-sm mb-4 text-k-ink-muted">
           {t(
             "idioma.descricao",
             "As lições permanecem em Umbundu. Apenas o Português da interface muda para a língua escolhida.",
           )}
         </p>
-        <div
-          className="rounded-2xl border-2 border-border bg-card overflow-hidden"
-          style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-        >
-          {OPCOES.map((op, i) => {
+        <Card tone="flat" className="overflow-hidden divide-y divide-k-line">
+          {OPCOES.map((op) => {
             const escolhido = op.code === actual;
             return (
               <button
                 key={op.code}
+                type="button"
                 onClick={() => definirIdioma(op.code)}
-                className="w-full flex items-center justify-between px-4 py-4 text-left"
-                style={{
-                  borderBottom:
-                    i < OPCOES.length - 1 ? "1px solid hsl(var(--border))" : "none",
-                  background: escolhido ? "hsl(var(--primary) / 0.08)" : "transparent",
-                }}
+                aria-pressed={escolhido}
+                className={cn(
+                  "flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset",
+                  escolhido ? "bg-k-red-50" : "hover:bg-k-paper",
+                )}
               >
-                <span className="flex items-center gap-3">
-                  <span className="text-2xl" aria-hidden>
-                    {op.bandeira}
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-k-sm bg-k-sunken k-overline text-k-ink-muted"
+                  >
+                    {op.sigla}
                   </span>
-                  <span className="font-extrabold text-foreground">{op.nativo}</span>
+                  <span className="k-body font-extrabold text-k-ink">{op.nativo}</span>
                 </span>
                 {escolhido && (
-                  <span
-                    className="w-7 h-7 rounded-full flex items-center justify-center"
-                    style={{ background: "hsl(var(--primary))" }}
-                  >
-                    <Check className="w-4 h-4 text-white" strokeWidth={4} />
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-k-pill bg-k-red-600 text-white">
+                    <Check className="h-4 w-4" strokeWidth={4} aria-hidden />
                   </span>
                 )}
               </button>
             );
           })}
-        </div>
+        </Card>
       </div>
     </motion.div>
   );

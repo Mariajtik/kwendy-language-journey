@@ -1,23 +1,26 @@
 /**
  * ProfileScreen.tsx
  * -----------------
- * Full-screen profile with a curved red header, username, and three tabs:
- * Perfil, Comunidade, Definições. UI only — data is mocked.
+ * Full-screen profile: header, two tabs (Perfil, Comunidade), overview,
+ * progress, milestones, achievements and the "Mais" links.
+ * UI only — data comes from the same hooks and Supabase calls as before.
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Share2,
   Settings,
-  Flame,
-  Zap,
   Trophy,
   Calendar,
   ChevronRight,
   User as UserIcon,
   Plus,
   Lock,
+  Crown,
+  Search,
+  NotebookPen,
+  BookOpen,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -38,6 +41,10 @@ import { getStat, STATS } from "@/lib/stats";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
+import { ProgressBar } from "@/components/kwendi/ProgressBar";
+import { cn } from "@/lib/utils";
 
 const TOTAL_LETRAS = 23;
 
@@ -57,6 +64,7 @@ const ProfileScreen = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const reduce = useReducedMotion() ?? false;
   const [tab, setTab] = useState<Tab>("perfil");
   const [conquistaAberta, setConquistaAberta] = useState<ConquistaView | null>(null);
   const [dbProfile, setDbProfile] = useState<{
@@ -162,82 +170,91 @@ const ProfileScreen = () => {
 
   const progressPct = (profile.moduleProgress.current / profile.moduleProgress.total) * 100;
 
+  const maisLinks = [
+    { label: t("profile.dicionario", "Dicionário"), icon: Search, route: "/dicionario" },
+    { label: t("profile.caderno", "Caderno"), icon: NotebookPen, route: "/secao/caderno" },
+    { label: t("profile.alfabeto", "Alfabeto"), icon: BookOpen, route: "/secao/alfabeto" },
+  ];
+
   return (
     <motion.div
-      className="app-shell app-shell--wide relative bg-background"
+      className="app-shell app-shell--wide k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      {/* ---------- Curved red header ---------- */}
-      <header
-        className="relative mx-auto w-full max-w-6xl text-white px-6 pt-10 pb-16"
-        style={{
-          background: "hsl(var(--primary))",
-          borderBottomLeftRadius: "55% 35%",
-          borderBottomRightRadius: "0 0",
-          minHeight: 220,
-        }}
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-3xl font-extrabold drop-shadow-sm">
-              {profile.username}
-            </h1>
-            {premium && (
-              <span
-                className="inline-flex items-center gap-1 rounded-full bg-white/25 backdrop-blur px-2 py-0.5 text-[10px] font-extrabold tracking-widest uppercase"
-                title={t("profile.membroPremiumTitle", "Membro Premium (degustação)")}
-              >
-                <span aria-hidden>👑</span>
-                {t("profile.premium", "Premium")}
-              </span>
-            )}
+      {/* ---------- Header ---------- */}
+      <header className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-line bg-k-sunken">
+            <img
+              src={avatarSrc}
+              alt={t("profile.avatar", "Avatar")}
+              className="h-full w-full object-cover"
+            />
           </div>
-          <div className="flex items-center gap-3">
-            <button aria-label={t("profile.partilhar", "Partilhar")} className="p-1.5">
-              <Share2 className="w-5 h-5" />
-            </button>
-            <button
-              aria-label={t("profile.definicoes", "Definições")}
-              onClick={() => navigate("/profile/definicoes")}
-              className="p-1.5"
-            >
-              <Settings className="w-5 h-5" />
-            </button>
+          <div className="min-w-0 flex-1">
+            <p className="k-overline text-k-red-700">{t("profile.tabPerfil", "Perfil")}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="k-h2 truncate text-k-ink">{profile.username}</h1>
+              {premium && (
+                <span
+                  className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
+                  title={t("profile.membroPremiumTitle", "Membro Premium (degustação)")}
+                >
+                  <Crown className="h-3.5 w-3.5" aria-hidden />
+                  {t("profile.premium", "Premium")}
+                </span>
+              )}
+            </div>
+            <p className="k-caption text-k-ink-muted">
+              {t("profile.membroDesde", "Membro desde")} {profile.memberSinceKey}
+            </p>
           </div>
-        </div>
-
-        {/* Avatar floating bottom-right of header */}
-        <div className="absolute right-6 -bottom-10">
-          <div className="w-20 h-20 rounded-full border-4 border-background overflow-hidden shadow-lg">
-            <img src={avatarSrc} alt={t("profile.avatar", "Avatar")} className="w-full h-full object-cover" />
-          </div>
+          <button
+            type="button"
+            aria-label={t("profile.partilhar", "Partilhar")}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+          >
+            <Share2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label={t("profile.definicoes", "Definições")}
+            onClick={() => navigate("/profile/definicoes")}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+          >
+            <Settings className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          </button>
         </div>
       </header>
 
       {/* ---------- Tabs ---------- */}
-      <div className="mx-auto mt-14 w-full max-w-6xl px-6">
-        <div className="flex items-center gap-6 border-b border-border">
+      <div className="mx-auto w-full max-w-3xl px-4">
+        <div className="flex items-center gap-2 border-b border-k-line">
           {([
             { id: "perfil", label: t("profile.tabPerfil", "Perfil") },
             { id: "comunidade", label: t("profile.tabComunidade", "Comunidade") },
-          ] as { id: Tab; label: string }[]).map((t) => {
-            const active = tab === t.id;
+          ] as { id: Tab; label: string }[]).map((item) => {
+            const active = tab === item.id;
             return (
               <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className="relative pb-2 text-sm font-extrabold transition-colors"
-                style={{ color: active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative min-h-12 px-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700",
+                  active ? "text-k-red-700" : "text-k-ink-muted hover:text-k-ink",
+                )}
               >
-                {t.label}
+                {item.label}
                 {active && (
                   <motion.span
                     layoutId="profile-tab-underline"
-                    className="absolute -bottom-px left-0 right-0 h-0.5 rounded-full"
-                    style={{ background: "hsl(var(--primary))" }}
+                    transition={{ duration: reduce ? 0 : 0.2 }}
+                    className="absolute inset-x-2 bottom-0 h-0.5 rounded-k-pill bg-k-red-600"
                   />
                 )}
               </button>
@@ -247,12 +264,12 @@ const ProfileScreen = () => {
       </div>
 
       {/* ---------- Tab content ---------- */}
-      <div className="mx-auto mt-6 w-full max-w-6xl px-6 pb-32">
+      <div className="mx-auto mt-5 w-full max-w-3xl px-4 pb-32">
         {tab === "perfil" && (
           <div className="space-y-7">
             {/* Visão geral */}
             <section>
-              <h2 className="text-lg font-extrabold text-foreground mb-3">
+              <h2 className="k-h3 mb-3 text-k-ink">
                 {t("profile.visaoGeral", "Visão geral")}
               </h2>
               <div className="grid grid-cols-3 gap-2">
@@ -260,103 +277,108 @@ const ProfileScreen = () => {
                   icon={
                     <KwendiIcon
                       name={premium || profile.streak > 0 ? "chamaAcesa" : "chamaApagada"}
-                      className="w-6 h-6"
+                      className="h-6 w-6"
                     />
                   }
                   value={premium ? "∞" : profile.streak}
                   label={premium ? t("profile.chamaEterna", "Chama eterna") : t("profile.sequencia", "Sequência")}
                 />
-                <StatCard icon={<KwendiIcon name="raioxp" className="w-6 h-6" />} value={`${profile.xp} XP`} label={t("profile.experiencia", "Experiência")} />
-                <StatCard icon={<Trophy className="w-5 h-5" style={{ color: "hsl(var(--primary))" }} />} value={`${t("profile.nvPrefix", "Nv")} ${profile.level}`} label={t("profile.nivelLabel", "Nível")} />
+                <StatCard icon={<KwendiIcon name="raioxp" className="h-6 w-6" />} value={`${profile.xp} XP`} label={t("profile.experiencia", "Experiência")} />
+                <StatCard icon={<Trophy className="h-5 w-5 text-k-red-700" strokeWidth={2.5} aria-hidden />} value={`${t("profile.nvPrefix", "Nv")} ${profile.level}`} label={t("profile.nivelLabel", "Nível")} />
               </div>
             </section>
 
             {/* Info */}
-            <section className="rounded-2xl border-2 border-border p-4 bg-card">
-              <InfoRow icon={<UserIcon className="w-4 h-4 text-muted-foreground" />} label={t("profile.nome", "Nome")} value={profile.username} />
-              <InfoRow icon={<Diamond className="w-4 h-4" />} label={t("profile.diamantes", "Diamantes")} value={profile.diamonds.toLocaleString()} />
-              <InfoRow icon={<Calendar className="w-4 h-4 text-muted-foreground" />} label={t("profile.membroDesde", "Membro desde")} value={profile.memberSinceKey} last />
-            </section>
+            <Card tone="flat" className="px-4">
+              <InfoRow icon={<UserIcon className="h-4 w-4 text-k-ink-muted" strokeWidth={2.5} aria-hidden />} label={t("profile.nome", "Nome")} value={profile.username} />
+              <InfoRow icon={<Diamond className="h-4 w-4" />} label={t("profile.diamantes", "Diamantes")} value={profile.diamonds.toLocaleString()} />
+              <InfoRow icon={<Calendar className="h-4 w-4 text-k-ink-muted" strokeWidth={2.5} aria-hidden />} label={t("profile.membroDesde", "Membro desde")} value={profile.memberSinceKey} last />
+            </Card>
 
             {/* Seguir / Seguindo */}
-            <section className="rounded-2xl border-2 border-border p-4 bg-card flex items-center justify-between">
-              <div className="flex gap-6">
-                <button onClick={() => setAmigosOpen("seguidores")} className="text-left">
+            <Card tone="flat" className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  onClick={() => setAmigosOpen("seguidores")}
+                  className="min-h-12 rounded-k-sm text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+                >
                   <Counter value={profile.followers} label={t("profile.seguidores", "Seguidores")} />
                 </button>
-                <button onClick={() => setAmigosOpen("seguindo")} className="text-left">
+                <button
+                  type="button"
+                  onClick={() => setAmigosOpen("seguindo")}
+                  className="min-h-12 rounded-k-sm text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+                >
                   <Counter value={profile.following} label={t("profile.seguindo", "Seguindo")} />
                 </button>
               </div>
-              <button
-                onClick={() => setTab("comunidade")}
-                className="px-4 py-2 rounded-full text-sm font-extrabold text-white"
-                style={{ background: "hsl(var(--primary))" }}
-              >
+              <Button onClick={() => setTab("comunidade")}>
                 {t("profile.encontrar", "Encontrar amigos")}
-              </button>
-            </section>
+              </Button>
+            </Card>
 
             {/* Progresso */}
             <section>
-              <h2 className="text-lg font-extrabold text-foreground mb-3">{t("profile.progresso", "Progresso")}</h2>
-              <div className="rounded-2xl border-2 border-border p-4 bg-card">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-bold text-foreground">
+              <h2 className="k-h3 mb-3 text-k-ink">{t("profile.progresso", "Progresso")}</h2>
+              <Card tone="flat" className="p-4">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="k-body-sm font-extrabold text-k-ink">
                     {profile.moduleProgress.name}
                   </span>
-                  <span className="text-xs font-bold text-muted-foreground">
+                  <span className="k-caption text-k-ink-muted">
                     {profile.moduleProgress.current}/{profile.moduleProgress.total}
                   </span>
                 </div>
-                <div className="h-3 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${progressPct}%`, background: "hsl(var(--primary))" }}
-                  />
-                </div>
-              </div>
+                <ProgressBar
+                  value={progressPct}
+                  label={`${profile.moduleProgress.name}: ${profile.moduleProgress.current} de ${profile.moduleProgress.total}`}
+                />
+              </Card>
             </section>
 
             {/* Marcos */}
             <section>
-              <h2 className="text-lg font-extrabold text-foreground mb-1">{t("profile.marcos", "Marcos")}</h2>
-              <p className="text-xs text-muted-foreground mb-3">
+              <h2 className="k-h3 mb-1 text-k-ink">{t("profile.marcos", "Marcos")}</h2>
+              <p className="k-caption mb-3 text-k-ink-muted">
                 {t("profile.marcosSub", "Patamares da tua jornada.")}
               </p>
               <div className="grid grid-cols-3 gap-3">
                 {marcos.map((mk, i) => (
                   <div key={i} className="flex flex-col items-center gap-1">
                     <div
-                      className="w-16 h-16 rounded-full border-2 flex items-center justify-center"
-                      style={{
-                        borderColor: mk.unlocked ? "hsl(var(--primary))" : "hsl(var(--border))",
-                        background: mk.unlocked ? "hsl(var(--primary) / 0.1)" : "transparent",
-                      }}
+                      className={cn(
+                        "grid h-16 w-16 place-items-center rounded-k-pill border-2",
+                        mk.unlocked
+                          ? "border-k-red-500 bg-k-red-50 text-k-red-700"
+                          : "border-k-line bg-k-surface text-k-ink-subtle",
+                      )}
                     >
                       {mk.unlocked ? (
                         mk.trophy ? (
                           <img
                             src={mk.trophy}
                             alt={mk.label}
-                            className="w-12 h-12 object-contain"
+                            className="h-12 w-12 object-contain"
                           />
                         ) : (
-                          <Trophy className="w-7 h-7" style={{ color: "hsl(var(--primary))" }} />
+                          <Trophy className="h-7 w-7" strokeWidth={2.5} aria-hidden />
                         )
                       ) : mk.trophy ? (
                         <img
                           src={mk.trophy}
                           alt={mk.label}
-                          className="w-12 h-12 object-contain opacity-30 grayscale"
+                          className="h-12 w-12 object-contain opacity-30 grayscale"
                         />
                       ) : (
-                        <Plus className="w-6 h-6 text-muted-foreground" strokeWidth={2.5} />
+                        <Plus className="h-6 w-6" strokeWidth={2.5} aria-hidden />
                       )}
                     </div>
                     <span
-                      className="text-[10px] font-extrabold leading-none"
-                      style={{ color: mk.unlocked ? "hsl(var(--foreground))" : "hsl(var(--muted-foreground))" }}
+                      className={cn(
+                        "k-caption text-center leading-tight",
+                        mk.unlocked ? "text-k-ink" : "text-k-ink-muted",
+                      )}
                     >
                       {mk.label}
                     </span>
@@ -367,29 +389,29 @@ const ProfileScreen = () => {
 
             {/* Conquistas */}
             <section>
-              <div className="flex items-end justify-between mb-3">
+              <div className="mb-3 flex items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-extrabold text-foreground leading-tight">{t("profile.conquistas", "Conquistas")}</h2>
-                  <p className="text-xs text-muted-foreground">
+                  <h2 className="k-h3 leading-tight text-k-ink">{t("profile.conquistas", "Conquistas")}</h2>
+                  <p className="k-caption text-k-ink-muted">
                     {desbloqueadas.length} {t("profile.de", "de")} {totalConquistas} {t("profile.desbloqueadas", "desbloqueadas")}
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => navigate("/missoes")}
-                  className="text-xs font-extrabold flex items-center gap-0.5"
-                  style={{ color: "hsl(var(--primary))" }}
+                  className="inline-flex min-h-12 items-center gap-0.5 rounded-k-sm px-1 k-caption font-extrabold text-k-red-700 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                 >
-                  {t("profile.verTodas", "Ver todas")} <ChevronRight className="w-3.5 h-3.5" />
+                  {t("profile.verTodas", "Ver todas")} <ChevronRight className="h-4 w-4" aria-hidden />
                 </button>
               </div>
 
               {desbloqueadas.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border p-6 text-center">
-                  <Lock className="w-6 h-6 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-sm font-bold text-foreground">
+                <div className="rounded-k-lg border-2 border-dashed border-k-line p-6 text-center">
+                  <Lock className="mx-auto mb-2 h-6 w-6 text-k-ink-subtle" strokeWidth={2.5} aria-hidden />
+                  <p className="k-body-sm font-extrabold text-k-ink">
                     {t("profile.semConquistas", "Ainda sem conquistas")}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="k-caption mt-1 text-k-ink-muted">
                     {t("profile.semConquistasSub", "Desbloqueia a tua primeira em Missões → Conquistas.")}
                   </p>
                 </div>
@@ -398,11 +420,12 @@ const ProfileScreen = () => {
                   {desbloqueadas.map((c) => (
                     <button
                       key={c.id}
+                      type="button"
                       onClick={() => setConquistaAberta(c)}
-                      className="flex flex-col items-center gap-1"
+                      className="flex min-h-12 flex-col items-center gap-1 rounded-k-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                     >
-                      <BadgeStar cor={c.badge} className="w-14 h-14" />
-                      <span className="text-[10px] font-extrabold leading-tight text-center text-foreground line-clamp-2">
+                      <BadgeStar cor={c.badge} className="h-14 w-14" />
+                      <span className="k-caption line-clamp-2 text-center leading-tight text-k-ink">
                         {c.titulo}
                       </span>
                     </button>
@@ -411,6 +434,24 @@ const ProfileScreen = () => {
               )}
             </section>
 
+            {/* Mais */}
+            <section>
+              <h2 className="k-h3 mb-3 text-k-ink">{t("profile.mais", "Mais")}</h2>
+              <Card tone="flat" className="overflow-hidden divide-y divide-k-line">
+                {maisLinks.map(({ label, icon: Icon, route }) => (
+                  <button
+                    key={route}
+                    type="button"
+                    onClick={() => navigate(route)}
+                    className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-kfast hover:bg-k-paper focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset"
+                  >
+                    <Icon className="h-5 w-5 shrink-0 text-k-ink-muted" strokeWidth={2.5} aria-hidden />
+                    <span className="k-body flex-1 font-extrabold text-k-ink">{label}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-k-ink-subtle" aria-hidden />
+                  </button>
+                ))}
+              </Card>
+            </section>
           </div>
         )}
 
@@ -429,40 +470,37 @@ const ProfileScreen = () => {
       />
 
       <Dialog open={!!amigosOpen} onOpenChange={(o) => { if (!o) setAmigosOpen(null); }}>
-        <DialogContent className="max-w-sm rounded-3xl">
+        <DialogContent className="max-w-sm rounded-k-lg">
           <DialogHeader>
-            <DialogTitle className="text-center">
+            <DialogTitle className="k-h3 text-center">
               {amigosOpen === "seguidores"
                 ? t("profile.seguidores", "Seguidores")
                 : t("profile.seguindo", "Seguindo")}
             </DialogTitle>
           </DialogHeader>
           {amigos.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-8">
+            <p className="k-body-sm py-8 text-center text-k-ink-muted">
               {t("profile.semAmigos", "Ainda sem amigos. Encontra pessoas na aba Comunidade → Ranking.")}
             </p>
           ) : (
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+            <div className="max-h-96 space-y-2 overflow-y-auto">
               {amigos.map((a) => (
                 <div
                   key={a.id}
-                  className="flex items-center gap-3 rounded-xl border-2 border-border px-3 py-2"
+                  className="flex items-center gap-3 rounded-k-md border border-k-line px-3 py-2"
                 >
                   {a.avatar_url ? (
-                    <img src={a.avatar_url} alt="" className="w-9 h-9 rounded-full object-cover" />
+                    <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-k-pill object-cover" />
                   ) : (
-                    <div
-                      className="w-9 h-9 rounded-full grid place-items-center text-white font-extrabold text-sm"
-                      style={{ background: "hsl(var(--primary))" }}
-                    >
+                    <div className="grid h-9 w-9 place-items-center rounded-k-pill bg-k-red-600 text-sm font-extrabold text-white">
                       {(a.nome ?? "K")[0]?.toUpperCase()}
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <div className="font-extrabold text-sm text-foreground truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="k-body-sm truncate font-extrabold text-k-ink">
                       {a.nome ?? "Kwendian"}
                     </div>
-                    <div className="text-[11px] text-muted-foreground">{a.xp} XP</div>
+                    <div className="k-caption text-k-ink-muted">{a.xp} XP</div>
                   </div>
                 </div>
               ))}
@@ -470,7 +508,6 @@ const ProfileScreen = () => {
           )}
         </DialogContent>
       </Dialog>
-
     </motion.div>
   );
 };
@@ -486,13 +523,11 @@ const StatCard = ({
   value: React.ReactNode;
   label: string;
 }) => (
-  <div className="rounded-2xl border-2 border-border bg-card p-3 flex flex-col items-center text-center">
+  <Card tone="flat" className="flex flex-col items-center p-3 text-center">
     <div className="mb-1">{icon}</div>
-    <span className="text-base font-extrabold text-foreground leading-none">{value}</span>
-    <span className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground mt-1">
-      {label}
-    </span>
-  </div>
+    <span className="k-h3 k-num leading-none text-k-ink">{value}</span>
+    <span className="k-caption mt-1 text-k-ink-subtle">{label}</span>
+  </Card>
 );
 
 const InfoRow = ({
@@ -507,21 +542,23 @@ const InfoRow = ({
   last?: boolean;
 }) => (
   <div
-    className="flex items-center justify-between py-2.5"
-    style={{ borderBottom: last ? "none" : "1px solid hsl(var(--border))" }}
+    className={cn(
+      "flex items-center justify-between gap-3 py-3",
+      !last && "border-b border-k-line",
+    )}
   >
-    <span className="flex items-center gap-2 text-sm text-muted-foreground font-semibold">
+    <span className="flex min-w-0 items-center gap-2 k-body-sm text-k-ink-muted">
       {icon}
       {label}
     </span>
-    <span className="text-sm font-extrabold text-foreground">{value}</span>
+    <span className="k-body-sm text-right font-extrabold text-k-ink">{value}</span>
   </div>
 );
 
 const Counter = ({ value, label }: { value: number; label: string }) => (
-  <div className="text-center">
-    <div className="text-lg font-extrabold text-foreground leading-none">{value}</div>
-    <div className="text-[11px] font-bold text-muted-foreground mt-1">{label}</div>
+  <div>
+    <div className="k-h3 k-num leading-none text-k-ink">{value}</div>
+    <div className="k-caption mt-1 text-k-ink-muted">{label}</div>
   </div>
 );
 

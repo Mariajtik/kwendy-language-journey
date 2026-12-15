@@ -3,7 +3,7 @@
  * Persistência local (a integrar com backend mais tarde).
  */
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Camera, Lock, Mail, Trash2, User as UserIcon, X } from "lucide-react";
 import DefHeader from "@/screens/definicoes/_DefHeader";
@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import StealthContaPanel from "@/screens/definicoes/StealthContaPanel";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
 
 const KEY = "kwendi.def.conta";
 
@@ -53,6 +55,7 @@ const ContaScreen = () => {
 const SignupContaScreen = () => {
   const nav = useNavigate();
   const { user, signOut } = useAuth();
+  const reduce = useReducedMotion() ?? false;
   const fileRef = useRef<HTMLInputElement>(null);
   const [conta, setConta] = useState<Conta>({ nome: "", email: "" });
   const [pwdAberto, setPwdAberto] = useState(false);
@@ -164,10 +167,11 @@ const SignupContaScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading bg-background"
+      className="app-shell app-shell--reading k-paper-grain"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <DefHeader titulo="Conta" subtitulo="Os teus dados pessoais" />
 
@@ -175,26 +179,20 @@ const SignupContaScreen = () => {
         {/* Avatar */}
         <div className="flex flex-col items-center gap-3">
           <div className="relative">
-            <div
-              className="w-28 h-28 rounded-full overflow-hidden border-4 shadow-lg"
-              style={{ borderColor: "hsl(var(--primary))" }}
-            >
+            <div className="h-28 w-28 overflow-hidden rounded-k-pill border-4 border-k-line bg-k-sunken">
               <img
                 src={conta.foto || defaultAvatar}
                 alt="A tua foto"
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
             </div>
             <button
+              type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Mudar foto"
-              className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full grid place-items-center text-white border-4 border-background"
-              style={{
-                background: "hsl(var(--primary))",
-                boxShadow: "0 3px 0 hsl(var(--kwendi-red-dark))",
-              }}
+              className="absolute -bottom-1 -right-1 grid h-12 w-12 place-items-center rounded-k-pill border-4 border-k-paper bg-k-red-600 text-white shadow-[0_3px_0_hsl(var(--k-red-700))] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="h-5 w-5" strokeWidth={2.5} aria-hidden />
             </button>
             <input
               ref={fileRef}
@@ -204,7 +202,7 @@ const SignupContaScreen = () => {
               onChange={onPickFoto}
             />
           </div>
-          <p className="text-xs font-bold text-muted-foreground">
+          <p className="k-caption text-k-ink-muted">
             Toca no ícone para mudar a foto
           </p>
         </div>
@@ -218,52 +216,40 @@ const SignupContaScreen = () => {
             onChange={(v) => setConta({ ...conta, nome: v })}
             placeholder="O teu nome"
           />
-          <button
-            onClick={guardarNome}
-            className="w-full rounded-2xl py-3 font-extrabold text-white"
-            style={{
-              background: "hsl(var(--primary))",
-              boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))",
-            }}
-          >
+          <Button block onClick={guardarNome}>
             Guardar nome
-          </button>
+          </Button>
         </div>
 
         {/* E-mail (leitura) */}
         <div>
-          <span className="text-[11px] font-extrabold tracking-wider text-muted-foreground flex items-center gap-1.5 mb-1.5">
-            <Mail className="w-4 h-4" />
-            E-MAIL
+          <span className="k-overline mb-1.5 flex items-center gap-1.5 text-k-ink-subtle">
+            <Mail className="h-4 w-4" aria-hidden />
+            E-mail
           </span>
-          <div
-            className="w-full rounded-2xl border-2 border-border bg-muted/30 px-3 py-2.5 font-bold text-foreground flex items-center justify-between"
-            style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-          >
+          <div className="flex min-h-12 w-full items-center justify-between gap-3 rounded-k-md border border-k-line bg-k-sunken px-3 py-2.5 font-bold text-k-ink">
             <span className="truncate">{conta.email}</span>
-            <span className="text-[10px] font-extrabold tracking-wider text-muted-foreground">
-              FIXO
-            </span>
+            <span className="k-caption shrink-0 text-k-ink-subtle">FIXO</span>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1.5">
+          <p className="k-caption mt-1.5 text-k-ink-muted">
             Para mudar o e-mail, contacta o suporte.
           </p>
         </div>
 
         {/* Ações */}
-        <div className="rounded-2xl border-2 border-border bg-card divide-y divide-border overflow-hidden">
+        <Card tone="flat" className="overflow-hidden divide-y divide-k-line">
           <RowButton
-            icon={<Lock className="w-4 h-4 text-muted-foreground" />}
+            icon={<Lock className="h-4 w-4 text-k-ink-muted" strokeWidth={2.5} aria-hidden />}
             label="Alterar palavra-passe"
             onClick={() => setPwdAberto(true)}
           />
           <RowButton
-            icon={<Trash2 className="w-4 h-4" style={{ color: "hsl(var(--destructive))" }} />}
+            icon={<Trash2 className="h-4 w-4 text-k-red-700" strokeWidth={2.5} aria-hidden />}
             label="Eliminar conta"
             destructive
             onClick={() => setEliminarAberto(true)}
           />
-        </div>
+        </Card>
       </div>
 
       {/* Modal palavra-passe */}
@@ -278,27 +264,16 @@ const SignupContaScreen = () => {
         titulo="Eliminar conta"
         destrutivo
       >
-        <p className="text-sm text-muted-foreground mb-4">
+        <p className="k-body-sm mb-4 text-k-ink-muted">
           Esta ação é permanente. Vais perder progresso, conquistas e itens. Tens a certeza?
         </p>
         <div className="flex gap-2">
-          <button
-            onClick={() => setEliminarAberto(false)}
-            className="flex-1 rounded-2xl py-3 font-extrabold border-2 border-border bg-card text-foreground"
-          >
+          <Button variant="secondary" className="flex-1" onClick={() => setEliminarAberto(false)}>
             Cancelar
-          </button>
-          <button
-            onClick={eliminarConta}
-            disabled={aEliminar}
-            className="flex-1 rounded-2xl py-3 font-extrabold text-white"
-            style={{
-              background: "hsl(var(--destructive))",
-              boxShadow: "0 4px 0 hsl(var(--destructive) / 0.6)",
-            }}
-          >
+          </Button>
+          <Button className="flex-1" onClick={eliminarConta} loading={aEliminar}>
             {aEliminar ? "A eliminar…" : "Eliminar"}
-          </button>
+          </Button>
         </div>
       </SimpleModal>
     </motion.div>
@@ -323,17 +298,16 @@ const Field = ({
   type?: string;
 }) => (
   <label className="block">
-    <span className="text-[11px] font-extrabold tracking-wider text-muted-foreground flex items-center gap-1.5 mb-1.5">
+    <span className="k-overline mb-1.5 flex items-center gap-1.5 text-k-ink-subtle">
       {icon}
-      {label.toUpperCase()}
+      {label}
     </span>
     <input
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       type={type}
-      className="w-full rounded-2xl border-2 border-border bg-card px-3 py-2.5 font-bold text-foreground outline-none focus:border-foreground/40"
-      style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+      className="input-duo"
     />
   </label>
 );
@@ -350,9 +324,11 @@ const RowButton = ({
   destructive?: boolean;
 }) => (
   <button
+    type="button"
     onClick={onClick}
-    className="w-full flex items-center gap-3 px-4 py-3.5 text-left font-bold"
-    style={{ color: destructive ? "hsl(var(--destructive))" : "hsl(var(--foreground))" }}
+    className={`flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left k-body font-extrabold transition-colors duration-kfast hover:bg-k-paper focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset ${
+      destructive ? "text-k-red-700" : "text-k-ink"
+    }`}
   >
     {icon}
     {label}
@@ -371,40 +347,50 @@ const SimpleModal = ({
   titulo: string;
   destrutivo?: boolean;
   children: React.ReactNode;
-}) => (
-  <AnimatePresence>
-    {aberto && (
-      <motion.div
-        className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/50"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onFechar}
-      >
+}) => {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <AnimatePresence>
+      {aberto && (
         <motion.div
-          onClick={(e) => e.stopPropagation()}
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 40, opacity: 0 }}
-          className="w-full sm:max-w-md bg-background rounded-t-3xl sm:rounded-3xl p-5 border-t-2 sm:border-2 border-border"
+          className="fixed inset-0 z-50 grid place-items-end bg-k-scrim/60 backdrop-blur-sm sm:place-items-center"
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduce ? 0 : 0.18 }}
+          onClick={onFechar}
         >
-          <div className="flex items-center justify-between mb-3">
-            <h3
-              className="text-lg font-extrabold"
-              style={{ color: destrutivo ? "hsl(var(--destructive))" : "hsl(var(--foreground))" }}
-            >
-              {titulo}
-            </h3>
-            <button onClick={onFechar} aria-label="Fechar" className="p-1.5">
-              <X className="w-5 h-5 text-muted-foreground" />
-            </button>
-          </div>
-          {children}
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={titulo}
+            onClick={(e) => e.stopPropagation()}
+            initial={reduce ? false : { y: 40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: reduce ? 0 : 40, opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+            className="w-full rounded-t-k-lg border-t border-k-line bg-k-surface p-5 shadow-k-overlay sm:max-w-md sm:rounded-k-lg sm:border"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className={`k-h3 ${destrutivo ? "text-k-red-700" : "text-k-ink"}`}>
+                {titulo}
+              </h3>
+              <button
+                type="button"
+                onClick={onFechar}
+                aria-label="Fechar"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+              >
+                <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+              </button>
+            </div>
+            {children}
+          </motion.div>
         </motion.div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-);
+      )}
+    </AnimatePresence>
+  );
+};
 
 const AlterarPasswordForm = ({ onPronto }: { onPronto: () => void }) => {
   const nav = useNavigate();
@@ -420,18 +406,14 @@ const AlterarPasswordForm = ({ onPronto }: { onPronto: () => void }) => {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
+      <p className="k-caption text-k-ink-muted">
         Vais receber um código de 6 dígitos no e-mail para confirmar.
       </p>
-      <Field icon={<Lock className="w-4 h-4" />} label="Nova" value={nova} onChange={setNova} type="password" />
-      <Field icon={<Lock className="w-4 h-4" />} label="Confirmar nova" value={conf} onChange={setConf} type="password" />
-      <button
-        onClick={submeter}
-        className="w-full rounded-2xl py-3 font-extrabold text-white"
-        style={{ background: "hsl(var(--primary))", boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))" }}
-      >
+      <Field icon={<Lock className="h-4 w-4" aria-hidden />} label="Nova palavra-passe" value={nova} onChange={setNova} type="password" />
+      <Field icon={<Lock className="h-4 w-4" aria-hidden />} label="Confirmar nova" value={conf} onChange={setConf} type="password" />
+      <Button block onClick={submeter}>
         Continuar
-      </button>
+      </Button>
     </div>
   );
 };

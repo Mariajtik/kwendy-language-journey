@@ -3,7 +3,7 @@
  * Permite guardar o progresso (converter para conta permanente) ou eliminá-lo.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Camera, Lock, Mail, ShieldAlert, Trash2, User as UserIcon, X } from "lucide-react";
 import DefHeader from "@/screens/definicoes/_DefHeader";
@@ -12,6 +12,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import SocialAuthButtons from "@/components/SocialAuthButtons";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
 
 const KEY = "kwendi.def.conta";
 
@@ -32,6 +34,7 @@ function tempoRestante(iso: string | null): string {
 const StealthContaPanel = () => {
   const nav = useNavigate();
   const { user, stealthExpiraEm, signOut } = useAuth();
+  const reduce = useReducedMotion() ?? false;
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [conta, setConta] = useState<Conta>({ nome: "" });
@@ -160,10 +163,11 @@ const StealthContaPanel = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading bg-background"
+      className="app-shell app-shell--reading k-paper-grain"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <DefHeader titulo="Conta" subtitulo="Modo furtivo — sem e-mail" />
 
@@ -171,29 +175,23 @@ const StealthContaPanel = () => {
         {/* Cabeçalho */}
         <div className="flex flex-col items-center gap-3">
           <div className="relative">
-            <div
-              className="w-28 h-28 rounded-full overflow-hidden border-4 shadow-lg"
-              style={{ borderColor: "hsl(var(--primary))" }}
-            >
-              <img src={conta.foto || defaultAvatar} alt="A tua foto" className="w-full h-full object-cover" />
+            <div className="h-28 w-28 overflow-hidden rounded-k-pill border-4 border-k-line bg-k-sunken">
+              <img src={conta.foto || defaultAvatar} alt="A tua foto" className="h-full w-full object-cover" />
             </div>
             <button
+              type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Mudar foto"
-              className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full grid place-items-center text-white border-4 border-background"
-              style={{ background: "hsl(var(--primary))", boxShadow: "0 3px 0 hsl(var(--kwendi-red-dark))" }}
+              className="absolute -bottom-1 -right-1 grid h-12 w-12 place-items-center rounded-k-pill border-4 border-k-paper bg-k-red-600 text-white shadow-[0_3px_0_hsl(var(--k-red-700))] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="h-5 w-5" strokeWidth={2.5} aria-hidden />
             </button>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickFoto} />
           </div>
 
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider"
-            style={{ background: "hsl(45 96% 53%)", color: "hsl(20 90% 22%)" }}
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            MODO FURTIVO · EXPIRA EM {restante.toUpperCase()}
+          <div className="inline-flex items-center gap-2 rounded-k-pill bg-k-yellow-50 px-3 py-1.5 k-overline text-k-yellow-700">
+            <ShieldAlert className="h-4 w-4" aria-hidden />
+            Modo furtivo · expira em {restante}
           </div>
         </div>
 
@@ -206,20 +204,16 @@ const StealthContaPanel = () => {
             onChange={(v) => setConta({ ...conta, nome: v })}
             placeholder="O teu nome"
           />
-          <button
-            onClick={guardarNome}
-            className="w-full rounded-2xl py-3 font-extrabold text-white"
-            style={{ background: "hsl(var(--primary))", boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))" }}
-          >
+          <Button block onClick={guardarNome}>
             Guardar nome
-          </button>
+          </Button>
         </div>
 
         {/* Bloco: guardar progresso */}
-        <section className="rounded-3xl border-2 border-border bg-card p-4 space-y-3" style={{ boxShadow: "0 4px 0 hsl(var(--border))" }}>
+        <Card tone="raised" className="space-y-3 p-4">
           <div>
-            <h2 className="text-base font-extrabold text-foreground">Guardar o meu progresso</h2>
-            <p className="text-xs text-muted-foreground mt-1">
+            <h2 className="k-h3 text-k-ink">Guardar o meu progresso</h2>
+            <p className="k-caption mt-1 text-k-ink-muted">
               Cria uma conta agora e não perdes nada quando o modo furtivo expirar.
               O teu XP, itens e missões ficam associados à nova conta.
             </p>
@@ -242,85 +236,76 @@ const StealthContaPanel = () => {
             type="password"
           />
 
-          <button
-            onClick={converter}
-            disabled={aConverter}
-            className="w-full rounded-2xl py-3 font-extrabold text-white disabled:opacity-60"
-            style={{ background: "hsl(var(--primary))", boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))" }}
-          >
+          <Button block onClick={converter} loading={aConverter}>
             {aConverter ? "A guardar…" : "Criar conta e manter progresso"}
-          </button>
+          </Button>
 
           <div className="relative py-1">
-            <div className="absolute inset-x-0 top-1/2 h-px bg-border" />
-            <span className="relative bg-card px-2 text-[10px] font-extrabold tracking-wider text-muted-foreground left-1/2 -translate-x-1/2 inline-block">
-              OU
+            <div className="absolute inset-x-0 top-1/2 h-px bg-k-line" />
+            <span className="relative left-1/2 inline-block -translate-x-1/2 bg-k-surface px-2 k-overline text-k-ink-subtle">
+              ou
             </span>
           </div>
 
           <SocialAuthButtons mode="signup" onProvider={converterComProvider} />
-        </section>
+        </Card>
 
         {/* Bloco: eliminar progresso */}
-        <section className="rounded-3xl border-2 border-destructive/30 bg-destructive/5 p-4 space-y-3">
+        <Card tone="flat" className="space-y-3 border-k-red-500/40 bg-k-red-50 p-4">
           <div>
-            <h2 className="text-base font-extrabold" style={{ color: "hsl(var(--destructive))" }}>
-              Eliminar progresso agora
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
+            <h2 className="k-h3 text-k-red-700">Eliminar progresso agora</h2>
+            <p className="k-caption mt-1 text-k-ink-muted">
               Se decidiste que já não tens nada para ver, podes apagar tudo antes dos 7 dias.
               Esta ação é permanente.
             </p>
           </div>
-          <button
-            onClick={() => setEliminarAberto(true)}
-            className="w-full rounded-2xl py-3 font-extrabold text-white flex items-center justify-center gap-2"
-            style={{ background: "hsl(var(--destructive))", boxShadow: "0 4px 0 hsl(var(--destructive) / 0.6)" }}
-          >
-            <Trash2 className="w-4 h-4" />
+          <Button block onClick={() => setEliminarAberto(true)}>
+            <Trash2 className="h-4 w-4" aria-hidden />
             Eliminar progresso
-          </button>
-        </section>
+          </Button>
+        </Card>
       </div>
 
       <AnimatePresence>
         {eliminarAberto && (
           <motion.div
-            className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/50"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 grid place-items-end bg-k-scrim/60 backdrop-blur-sm sm:place-items-center"
+            initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.18 }}
             onClick={() => setEliminarAberto(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Eliminar progresso"
               onClick={(e) => e.stopPropagation()}
-              initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
-              className="w-full sm:max-w-md bg-background rounded-t-3xl sm:rounded-3xl p-5 border-t-2 sm:border-2 border-border"
+              initial={reduce ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: reduce ? 0 : 40, opacity: 0 }}
+              transition={reduce ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+              className="w-full rounded-t-k-lg border-t border-k-line bg-k-surface p-5 shadow-k-overlay sm:max-w-md sm:rounded-k-lg sm:border"
             >
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-lg font-extrabold" style={{ color: "hsl(var(--destructive))" }}>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="k-h3 text-k-red-700">
                   Eliminar progresso
                 </h3>
-                <button onClick={() => setEliminarAberto(false)} aria-label="Fechar" className="p-1.5">
-                  <X className="w-5 h-5 text-muted-foreground" />
+                <button
+                  type="button"
+                  onClick={() => setEliminarAberto(false)}
+                  aria-label="Fechar"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+                >
+                  <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
                 </button>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="k-body-sm mb-4 text-k-ink-muted">
                 Vais perder tudo: XP, itens, conquistas e histórico. Tens a certeza?
               </p>
               <div className="flex gap-2">
-                <button
-                  onClick={() => setEliminarAberto(false)}
-                  className="flex-1 rounded-2xl py-3 font-extrabold border-2 border-border bg-card text-foreground"
-                >
+                <Button variant="secondary" className="flex-1" onClick={() => setEliminarAberto(false)}>
                   Cancelar
-                </button>
-                <button
-                  onClick={eliminarProgresso}
-                  disabled={aEliminar}
-                  className="flex-1 rounded-2xl py-3 font-extrabold text-white"
-                  style={{ background: "hsl(var(--destructive))", boxShadow: "0 4px 0 hsl(var(--destructive) / 0.6)" }}
-                >
+                </Button>
+                <Button className="flex-1" onClick={eliminarProgresso} loading={aEliminar}>
                   {aEliminar ? "A eliminar…" : "Eliminar"}
-                </button>
+                </Button>
               </div>
             </motion.div>
           </motion.div>
@@ -337,17 +322,16 @@ const Field = ({
   onChange: (v: string) => void; placeholder?: string; type?: string;
 }) => (
   <label className="block">
-    <span className="text-[11px] font-extrabold tracking-wider text-muted-foreground flex items-center gap-1.5 mb-1.5">
+    <span className="k-overline mb-1.5 flex items-center gap-1.5 text-k-ink-subtle">
       {icon}
-      {label.toUpperCase()}
+      {label}
     </span>
     <input
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       type={type}
-      className="w-full rounded-2xl border-2 border-border bg-card px-3 py-2.5 font-bold text-foreground outline-none focus:border-foreground/40"
-      style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+      className="input-duo"
     />
   </label>
 );

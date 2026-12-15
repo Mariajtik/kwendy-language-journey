@@ -307,6 +307,17 @@ Not changed on Home
 - Removed the six "O que tens aqui" cards from Home. They repeated the Features screen, they were not tappable, and they pushed the lesson path down. Home now goes from the continue card straight to the curriculum.
 - Removed the unused `FEATURES` list and its icon imports from `HomeScreen.tsx`.
 
+## Profile and settings (done)
+
+- `ProfileScreen` rebuilt on the design system: sticky paper header with avatar, name, premium badge and 48 dp share/settings buttons; two 48 dp tabs; overview cards, info rows, progress with the shared `ProgressBar`, milestones, achievements and the friends dialog use tokens and the type scale. Added a "Mais" section with Dicionário, Caderno and Alfabeto.
+- Settings screens moved to tokens: `DefinicoesScreen`, `ContaScreen`, `StealthContaPanel`, `NotificacoesScreen`, `AcessibilidadeScreen`, `IdiomaScreen`, `SobreScreen` and `SairConfirmModal`. New shared `Toggle` (48 dp switch) used in Notificações and Acessibilidade; form fields use `input-duo`; emoji flags in Idioma became two-letter code tiles; destructive rows and buttons use red tokens.
+- Logic, storage, Supabase calls, copy and routes did not change.
+
+## Bottom navigation — five tabs (done)
+
+- Five tabs: Início, Missões, Curiosidades, Histórias, Perfil. Labels are 12 px, targets are 48 dp, and the active state is a red top bar + bold label + `aria-current`.
+- The "Mais" popover is gone. Dicionário, Caderno and Alfabeto now live in Perfil.
+
 ## Lesson complete (done)
 
 - `StreakOverlay` moved to tokens: scrim overlay, surface dialog with `shadow-k-overlay`, red and blue tokens, `Button` for "Continuar", 48 dp targets. `useReducedMotion` covers the overlay, dialog, flame and number. Auto-close, sounds and haptics did not change.
