@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Share2,
   Settings,
@@ -66,7 +66,16 @@ const ProfileScreen = () => {
   const { user } = useAuth();
   const reduce = useReducedMotion() ?? false;
   const [tab, setTab] = useState<Tab>("perfil");
+  const [scrolled, setScrolled] = useState(false);
   const [conquistaAberta, setConquistaAberta] = useState<ConquistaView | null>(null);
+
+  /* Compact bar appears after the curved red header scrolls away. */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 150);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [dbProfile, setDbProfile] = useState<{
     nome: string | null;
     avatar_url: string | null;
@@ -184,27 +193,76 @@ const ProfileScreen = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      {/* ---------- Curved red header (new layout on the curved red shape) ---------- */}
+      {/* ---------- Compact bar (appears on scroll) ---------- */}
+      <AnimatePresence>
+        {scrolled && (
+          <motion.div
+            key="profile-compact-bar"
+            className="fixed inset-x-0 top-0 z-40"
+            initial={reduce ? false : { opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: reduce ? 0 : 0.2, ease: "easeOut" }}
+          >
+            <div className="border-b border-k-line bg-k-paper/95 shadow-k-rest backdrop-blur">
+              <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-1">
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-line-strong bg-k-sunken">
+                  <img
+                    src={avatarSrc}
+                    alt={t("profile.avatar", "Avatar")}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="k-overline text-k-ink-subtle">{t("profile.tabPerfil", "Perfil")}</p>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <p className="k-h3 truncate text-k-ink">{profile.username}</p>
+                    {premium && (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
+                        title={t("profile.membroPremiumTitle", "Membro Premium (degustação)")}
+                      >
+                        <Crown className="h-3.5 w-3.5" aria-hidden />
+                        {t("profile.premium", "Premium")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("profile.partilhar", "Partilhar")}
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-red-600"
+                >
+                  <Share2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("profile.definicoes", "Definições")}
+                  onClick={() => navigate("/profile/definicoes")}
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-red-600"
+                >
+                  <Settings className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ---------- Curved red header ---------- */}
       <header
-        className="relative mx-auto w-full max-w-3xl bg-k-red-600 px-4 pb-8 pt-6 text-white"
+        className="relative mx-auto w-full max-w-3xl bg-k-red-600 px-4 pb-16 pt-8 text-white"
         style={{
           borderBottomLeftRadius: "55% 35%",
           borderBottomRightRadius: "0 0",
-          minHeight: 168,
+          minHeight: 210,
         }}
       >
-        <div className="flex items-center gap-3">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-white bg-k-sunken">
-            <img
-              src={avatarSrc}
-              alt={t("profile.avatar", "Avatar")}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="k-overline text-white">{t("profile.tabPerfil", "Perfil")}</p>
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="k-h2 truncate text-white">{profile.username}</h1>
+              <h1 className="k-h1 truncate text-white">{profile.username}</h1>
               {premium && (
                 <span
                   className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
@@ -237,10 +295,21 @@ const ProfileScreen = () => {
             </button>
           </div>
         </div>
+
+        {/* Avatar floats at the bottom-right of the curve */}
+        <div className="absolute -bottom-10 right-4">
+          <div className="h-20 w-20 overflow-hidden rounded-k-pill border-4 border-k-paper bg-k-sunken shadow-k-raised">
+            <img
+              src={avatarSrc}
+              alt={t("profile.avatar", "Avatar")}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </div>
       </header>
 
       {/* ---------- Tabs ---------- */}
-      <div className="mx-auto mt-4 w-full max-w-3xl px-4">
+      <div className="mx-auto mt-14 w-full max-w-3xl px-4">
         <div className="flex items-center gap-2 border-b border-k-line">
           {([
             { id: "perfil", label: t("profile.tabPerfil", "Perfil") },

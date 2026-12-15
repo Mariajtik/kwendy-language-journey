@@ -318,10 +318,16 @@ Not changed on Home
 - Five tabs: Início, Missões, Curiosidades, Histórias, Perfil. Labels are 12 px, targets are 48 dp, and the active state is a red top bar + bold label + `aria-current`.
 - The "Mais" popover is gone. Dicionário, Caderno and Alfabeto now live in Perfil.
 
-## Profile — curved red header (done)
+## Profile — curved red header + compact bar on scroll (done)
 
-- Restored the curved red header on `ProfileScreen` and kept the header layout from the design-system pass: `k-red-600` fill with the rounded bottom-left curve, 56 dp avatar on the left, overline, name, premium badge, "Membro desde" and the two 48 dp share/settings buttons in white, all inside the curve. No floating avatar, no tall empty band.
-- Premium badge stays `k-yellow-50` / `k-yellow-700`. Tabs sit 16 px under the curve. No logic or copy changed.
+- At the top, `ProfileScreen` shows the curved red header again: `k-red-600` fill with the rounded bottom-left curve, white name and caption, the two 48 dp share/settings buttons in white, and the 80 dp avatar floating at the bottom right of the curve. Tabs sit under it.
+- When you scroll more than 150 px, a compact paper bar fades in at the top: `k-paper/95` with a bottom line and soft shadow, 40 dp avatar, overline, name, premium badge and the two 48 dp buttons. Framer Motion handles the fade and slide; `useReducedMotion` removes the motion. The bar is not in the DOM when hidden, so it does not take focus.
+- Premium badge stays `k-yellow-50` / `k-yellow-700`. No logic or copy changed.
+
+## Why this on big screens
+
+- The page stays `max-w-3xl` and centred, so the curve never stretches over a very wide screen. The compact bar uses the same `max-w-3xl` width, so it lines up with the header.
+- The compact bar is a common pattern (profile pages in most big apps): a large hero header at the top and a small sticky bar that keeps the name and the main actions reachable. The compact bar is translucent with blur, so content behind it stays faint and readable.
 
 ## Lesson complete (done)
 
