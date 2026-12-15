@@ -320,8 +320,8 @@ Not changed on Home
 
 ## Profile — curved red header (done)
 
-- Restored the curved red header on `ProfileScreen`: `k-red-600` fill with the rounded bottom-left curve, white name and caption, the two 48 dp share/settings buttons in white, and the 72 dp avatar floating at the bottom right of the curve.
-- Premium badge stays `k-yellow-50` / `k-yellow-700`. Tabs moved down under the floating avatar. No logic or copy changed.
+- Restored the curved red header on `ProfileScreen` and kept the header layout from the design-system pass: `k-red-600` fill with the rounded bottom-left curve, 56 dp avatar on the left, overline, name, premium badge, "Membro desde" and the two 48 dp share/settings buttons in white, all inside the curve. No floating avatar, no tall empty band.
+- Premium badge stays `k-yellow-50` / `k-yellow-700`. Tabs sit 16 px under the curve. No logic or copy changed.
 
 ## Lesson complete (done)
 

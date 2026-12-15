@@ -184,20 +184,27 @@ const ProfileScreen = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      {/* ---------- Curved red header ---------- */}
+      {/* ---------- Curved red header (new layout on the curved red shape) ---------- */}
       <header
-        className="relative mx-auto w-full max-w-3xl bg-k-red-600 px-4 pb-16 pt-8 text-white"
+        className="relative mx-auto w-full max-w-3xl bg-k-red-600 px-4 pb-8 pt-6 text-white"
         style={{
           borderBottomLeftRadius: "55% 35%",
           borderBottomRightRadius: "0 0",
-          minHeight: 210,
+          minHeight: 168,
         }}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-white bg-k-sunken">
+            <img
+              src={avatarSrc}
+              alt={t("profile.avatar", "Avatar")}
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
             <p className="k-overline text-white">{t("profile.tabPerfil", "Perfil")}</p>
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="k-h1 truncate text-white">{profile.username}</h1>
+              <h1 className="k-h2 truncate text-white">{profile.username}</h1>
               {premium && (
                 <span
                   className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
@@ -230,21 +237,10 @@ const ProfileScreen = () => {
             </button>
           </div>
         </div>
-
-        {/* Avatar floats at the bottom-right of the curve */}
-        <div className="absolute -bottom-10 right-4">
-          <div className="h-20 w-20 overflow-hidden rounded-k-pill border-4 border-k-paper bg-k-sunken shadow-k-raised">
-            <img
-              src={avatarSrc}
-              alt={t("profile.avatar", "Avatar")}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </div>
       </header>
 
       {/* ---------- Tabs ---------- */}
-      <div className="mx-auto mt-14 w-full max-w-3xl px-4">
+      <div className="mx-auto mt-4 w-full max-w-3xl px-4">
         <div className="flex items-center gap-2 border-b border-k-line">
           {([
             { id: "perfil", label: t("profile.tabPerfil", "Perfil") },
