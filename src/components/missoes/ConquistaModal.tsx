@@ -1,7 +1,7 @@
 /**
  * ConquistaModal — detalhe da conquista com progresso e resgate.
  */
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { CATEGORIA_INFO } from "@/data/conquistas";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
@@ -11,6 +11,8 @@ import type { ConquistaView } from "@/hooks/useMissoes";
 import { useEffect } from "react";
 import { playAchievement } from "@/lib/streakFx";
 import { haptics } from "@/lib/haptics";
+import { Button } from "@/components/kwendi/Button";
+import { ProgressBar } from "@/components/kwendi/ProgressBar";
 
 interface Props {
   conquista: ConquistaView | null;
@@ -19,6 +21,7 @@ interface Props {
 }
 
 const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
+  const reduce = useReducedMotion() ?? false;
   useEffect(() => {
     if (conquista?.desbloqueada && !conquista.resgatada) {
       playAchievement();
@@ -32,21 +35,25 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 grid place-items-center bg-black/55 px-6"
+        className="fixed inset-0 z-50 grid place-items-center bg-k-scrim/55 px-4"
         onClick={onClose}
       >
         <motion.div
-          initial={{ scale: 0.85, y: 30 }}
+          role="dialog"
+          aria-modal="true"
+          initial={reduce ? false : { scale: 0.85, y: 30 }}
           animate={{ scale: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          className="bg-card rounded-3xl p-6 max-w-xs w-full text-center relative"
+          exit={reduce ? { opacity: 0 } : { scale: 0.9, opacity: 0 }}
+          className="relative w-full max-w-xs rounded-k-lg border border-k-line bg-k-surface p-6 text-center shadow-k-raised"
           onClick={(e) => e.stopPropagation()}
         >
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 p-1.5 rounded-full hover:bg-muted"
+            aria-label="Fechar"
+            className="absolute right-2 top-2 grid h-12 w-12 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
           >
-            <X className="w-4 h-4 text-muted-foreground" />
+            <X className="h-5 w-5" aria-hidden />
           </button>
 
           {(() => {
@@ -55,7 +62,7 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
             return (
               <>
                 <div
-                  className="mx-auto w-28 h-28 mb-3 grid place-items-center"
+                  className="mx-auto mb-3 grid h-28 w-28 place-items-center"
                   style={{
                     filter: conquista.desbloqueada
                       ? `drop-shadow(0 0 18px hsl(${cor} / 0.5))`
@@ -65,12 +72,12 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
                   <BadgeStar
                     cor={conquista.badge}
                     locked={!conquista.desbloqueada}
-                    className="w-full h-full"
+                    className="h-full w-full"
                   />
                 </div>
 
                 <span
-                  className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                  className="inline-block rounded-k-pill px-2.5 py-1 k-overline"
                   style={{
                     background: `hsl(${cor} / 0.18)`,
                     color: `hsl(${cor})`,
@@ -79,54 +86,48 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
                   {CATEGORIA_INFO[conquista.categoria].label}
                 </span>
 
-                <h2 className="text-xl font-extrabold text-foreground mt-2">
+                <h2 className="k-h2 mt-2 text-k-ink">
                   {conquista.titulo}
                 </h2>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="k-body-sm mt-1 text-k-ink-muted">
                   {conquista.descricao}
                 </p>
 
                 <div className="mt-4">
-                  <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                    <motion.div
-                      className="h-full"
-                      style={{ background: `hsl(${cor})` }}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <p className="text-xs font-bold text-muted-foreground mt-1">
+                  <ProgressBar
+                    value={pct}
+                    tone="green"
+                    label={`${conquista.progresso} de ${conquista.meta}`}
+                  />
+                  <p className="k-caption mt-1.5 text-k-ink-muted">
                     {conquista.progresso} / {conquista.meta}
                   </p>
                 </div>
 
-                <div className="mt-4 flex justify-center gap-2 flex-wrap text-xs font-extrabold">
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-muted">
-                    <KwendiIcon name="raioxp" className="w-3.5 h-3.5" />
+                <div className="mt-4 flex flex-wrap justify-center gap-2 k-caption">
+                  <span className="inline-flex items-center gap-1 rounded-k-sm bg-k-sunken px-2.5 py-1.5 text-k-ink">
+                    <KwendiIcon name="raioxp" className="h-4 w-4" />
                     {conquista.recompensa.xp}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-muted">
-                    <DiamanteNegro className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-k-sm bg-k-sunken px-2.5 py-1.5 text-k-ink">
+                    <DiamanteNegro className="h-4 w-4" />
                     {conquista.recompensa.diamantes}
                   </span>
                   {conquista.recompensa.bau && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-muted capitalize">
-                      <KwendiIcon name="bau" className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 rounded-k-sm bg-k-sunken px-2.5 py-1.5 capitalize text-k-ink">
+                      <KwendiIcon name="bau" className="h-4 w-4" />
                       {conquista.recompensa.bau}
                     </span>
                   )}
                 </div>
 
                 {conquista.desbloqueada && !conquista.resgatada && (
-                  <button
-                    onClick={() => onResgatar(conquista.id)}
-                    className="btn-duo btn-duo-green mt-5"
-                  >
+                  <Button variant="green" block className="mt-5" onClick={() => onResgatar(conquista.id)}>
                     Resgatar recompensa
-                  </button>
+                  </Button>
                 )}
                 {conquista.resgatada && (
-                  <p className="mt-5 text-sm font-extrabold text-muted-foreground">
+                  <p className="mt-5 k-body-sm text-k-ink-muted">
                     ✓ Recompensa resgatada
                   </p>
                 )}

@@ -338,3 +338,23 @@ Not changed on Home
 - `EstatisticasScreen`, `DefHeader`, `SemanaOfensiva` and `Heatmap` moved to tokens: paper surface, `Card`, `Button`, the type scale (no 10/11 px labels), 48 dp back and export buttons, and one red hue for the heatmap.
 - The Premium gate is a token card with `shadow-k-overlay`. The blurred preview is `aria-hidden` when the user is not Premium.
 - Data, CSV export, premium check, copy and routes did not change.
+## Missões (done)
+
+- `MissoesScreen`, `HeaderRecursos`, `MissaoCard`, `ConquistaCard`, `BadgeStar`, `ConquistaModal`, `RecompensaModal` and `BauModal` moved to tokens: paper surface `max-w-3xl`, `k-*` type scale (no 10/11 px text), `Card`/`Button`/`ProgressBar` primitives, 48 dp targets and focus rings.
+- Legacy `bg-card`, `--kwendi-*`, raw hex and `rgba()` are gone. `BadgeStar` uses `hsl(var(--k-*))` only. The only hex left is the canvas confetti array, which needs plain colour values.
+- Tabs, reward chips, resgatar buttons and modals use token surfaces. `useReducedMotion` covers card, modal, badge and chest motion. Data, rewards and copy did not change.
+
+## Histórias (done)
+
+- `HistoriasScreen` moved to the paper shell (`max-w-3xl`, two columns on `sm+`), `k-h1`/`k-h3`/`k-caption` type, 48 dp targets, focus ring and `useReducedMotion` on the stagger and tap.
+- Story card gradients and 3D edges still use the per-story `cor` values from `src/data/historias.ts` (data-driven HSL). Overlays and text use `k-surface` and `k-scrim`. Data, prices, routes and copy did not change.
+
+## Curiosidades (done)
+
+- `CuriosidadesScreen`, `CuriosidadeCard` and `CuriosidadeModal` moved to tokens: paper shell `max-w-3xl`, token search field and filter chips (48 dp; category colour is a dot, active chip is `k-ink`/`k-paper` for AA), token card, "Saber mais" red pill, modal hero and quote block in `k-brown-50`.
+- Category tints still come from `CATEGORIAS[].token` (data-driven). Modal close button is 48 dp. Motion respects `useReducedMotion`. Logic, read-count and copy did not change.
+
+## Loja (done)
+
+- `LojaScreen` and the loja components moved to tokens: paper shell `max-w-3xl`, sticky token header, 48 dp back/mochila buttons, token tabs (category colour as a dot), `Button` primitives in all dialogs, token premium cards (`k-brown-700` with `k-surface` text), `k-*` type scale, focus rings and `useReducedMotion`.
+- Item card buy button uses `k-green-500`/`k-green-800` (AA), not white on the item hue. Legacy `bg-card`, raw hex, `rgba()` and `hsl(15 90% 50%)` gradients are gone. Copy, prices, purchase flow and routes did not change.

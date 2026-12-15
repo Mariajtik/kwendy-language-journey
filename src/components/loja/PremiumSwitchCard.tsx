@@ -4,7 +4,7 @@
  * viáveis do Pacote Premium. Está em degustação gratuita por tempo
  * indeterminado, portanto sem preço.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Crown, Sparkles, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePremium } from "@/contexts/PremiumContext";
@@ -28,44 +28,38 @@ const EM_BREVE = [
 
 const PremiumSwitchCard = () => {
   const { ativo, toggle } = usePremium();
-  const nav = useNavigate();
+  const navigate = useNavigate();
+  const reduce = useReducedMotion() ?? false;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="col-span-2 rounded-3xl p-5 text-white relative overflow-hidden"
-      style={{
-        background:
-          "linear-gradient(135deg, hsl(15 90% 50%) 0%, hsl(35 95% 55%) 60%, hsl(45 96% 53%) 100%)",
-        boxShadow: "0 6px 0 hsl(15 80% 35%)",
-      }}
+      className="relative col-span-2 overflow-hidden rounded-k-lg bg-k-brown-700 p-5 text-k-surface shadow-k-raised"
     >
       <div
-        className="absolute -top-10 -right-10 w-40 h-40 rounded-full"
-        style={{ background: "rgba(255,255,255,0.12)" }}
+        className="absolute -right-10 -top-10 h-40 w-40 rounded-k-pill bg-k-surface/10"
         aria-hidden
       />
       <div
-        className="absolute -bottom-16 -left-12 w-48 h-48 rounded-full"
-        style={{ background: "rgba(0,0,0,0.08)" }}
+        className="absolute -bottom-16 -left-12 h-48 w-48 rounded-k-pill bg-k-scrim/15"
         aria-hidden
       />
 
       <div className="relative">
         {/* Faixa de promoção */}
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-[11px] font-extrabold tracking-widest uppercase mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-k-pill bg-k-surface/20 px-3 py-1.5 k-overline backdrop-blur">
+          <Sparkles className="h-4 w-4" aria-hidden />
           Grátis em degustação · tempo indeterminado
         </div>
 
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-14 h-14 rounded-2xl bg-white/20 grid place-items-center backdrop-blur">
-            <Crown className="w-8 h-8" fill="#fff" strokeWidth={2} />
+        <div className="mb-4 flex items-center gap-3">
+          <div className="grid h-14 w-14 place-items-center rounded-k-md bg-k-yellow-500/25 text-k-yellow-50 backdrop-blur">
+            <Crown className="h-8 w-8" aria-hidden />
           </div>
           <div>
-            <h2 className="text-xl font-extrabold leading-tight">Pacote Premium</h2>
-            <p className="text-[12px] font-semibold opacity-90 leading-tight">
+            <h2 className="k-h2 leading-tight">Pacote Premium</h2>
+            <p className="k-caption leading-tight text-k-surface/90">
               Ativa e desativa a qualquer momento.
             </p>
           </div>
@@ -77,44 +71,42 @@ const PremiumSwitchCard = () => {
           onClick={toggle}
           role="switch"
           aria-checked={ativo}
-          className="w-full rounded-2xl bg-white/15 backdrop-blur border border-white/30 p-4 flex items-center justify-between mb-4"
+          className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-k-md border border-k-surface/30 bg-k-surface/15 p-4 text-left backdrop-blur transition-colors duration-kfast hover:bg-k-surface/20 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
         >
           <span className="text-left">
-            <span className="block text-[12px] font-extrabold tracking-widest uppercase opacity-90">
+            <span className="block k-overline text-k-surface/90">
               {ativo ? "Premium ligado" : "Premium desligado"}
             </span>
-            <span className="block text-[13px] font-semibold opacity-90 mt-0.5">
+            <span className="mt-1 block k-body-sm text-k-surface/90">
               {ativo
                 ? "Todos os benefícios ativos agora."
                 : "Toca para experimentar grátis."}
             </span>
           </span>
           <span
-            className="relative w-14 h-8 rounded-full flex-shrink-0 transition-colors"
-            style={{ background: ativo ? "#ffffff" : "rgba(0,0,0,0.25)" }}
+            className={`relative h-8 w-14 flex-shrink-0 rounded-k-pill transition-colors duration-kfast ${
+              ativo ? "bg-k-surface" : "bg-k-scrim/40"
+            }`}
           >
             <span
-              className="absolute top-1 left-1 w-6 h-6 rounded-full shadow transition-transform"
-              style={{
-                background: ativo ? "hsl(15 85% 50%)" : "#ffffff",
-                transform: ativo ? "translateX(24px)" : "translateX(0)",
-              }}
+              className={`absolute left-1 top-1 h-6 w-6 rounded-k-pill shadow-k-rest transition-transform duration-kfast ${
+                ativo ? "translate-x-6 bg-k-orange-500" : "translate-x-0 bg-k-surface"
+              }`}
             />
           </span>
         </button>
 
         {/* Benefícios ativos */}
-        <p className="text-[11px] font-extrabold tracking-widest uppercase opacity-90 mb-2">
+        <p className="k-overline mb-2 text-k-surface/90">
           O que fica ativo
         </p>
-        <ul className="space-y-1.5 mb-4">
+        <ul className={`mb-4 space-y-2 ${ativo ? "" : "opacity-80"}`}>
           {BENEFICIOS_ATIVOS.map((b) => (
             <li
               key={b.txt}
-              className="flex items-start gap-2 text-[13px] font-semibold leading-snug"
-              style={{ opacity: ativo ? 1 : 0.7 }}
+              className="flex items-start gap-2 k-body-sm leading-snug"
             >
-              <span className="text-base leading-none">{b.emoji}</span>
+              <span className="text-base leading-none" aria-hidden>{b.emoji}</span>
               <span>{b.txt}</span>
             </li>
           ))}
@@ -124,28 +116,28 @@ const PremiumSwitchCard = () => {
         {ativo && (
           <button
             type="button"
-            onClick={() => nav("/kwendi-ia")}
-            className="w-full rounded-2xl bg-white/15 backdrop-blur border border-white/30 p-3 flex items-center gap-3 mb-4"
+            onClick={() => navigate("/kwendi-ia")}
+            className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-k-md border border-k-surface/30 bg-k-surface/15 p-3 text-left backdrop-blur transition-colors duration-kfast hover:bg-k-surface/20 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
           >
-            <MessageCircle className="w-5 h-5" />
-            <span className="text-left flex-1">
-              <span className="block text-[13px] font-extrabold">Conversar com Kwendi IA</span>
-              <span className="block text-[11px] opacity-85">Tutor pessoal de Umbundu</span>
+            <MessageCircle className="h-5 w-5" aria-hidden />
+            <span className="flex-1 text-left">
+              <span className="block k-body-sm font-extrabold">Conversar com Kwendi IA</span>
+              <span className="block k-caption text-k-surface/85">Tutor pessoal de Umbundu</span>
             </span>
-            <span className="text-lg">→</span>
+            <span className="text-lg" aria-hidden>→</span>
           </button>
         )}
 
         {/* Em breve */}
-        <div className="rounded-2xl bg-white/10 p-3 border border-white/20">
-          <p className="text-[11px] font-extrabold tracking-widest uppercase opacity-90 mb-1.5">
+        <div className="rounded-k-md border border-k-surface/20 bg-k-surface/10 p-3">
+          <p className="k-overline mb-1.5 text-k-surface/90">
             Em breve
           </p>
           <ul className="space-y-1">
             {EM_BREVE.map((t) => (
               <li
                 key={t}
-                className="text-[12px] font-semibold leading-snug opacity-80 before:content-['•'] before:mr-1.5 before:opacity-70"
+                className="k-caption leading-snug text-k-surface/85 before:mr-1.5 before:content-['•'] before:opacity-70"
               >
                 {t}
               </li>
@@ -153,7 +145,7 @@ const PremiumSwitchCard = () => {
           </ul>
         </div>
 
-        <p className="text-[11px] font-semibold text-white/85 text-center mt-3">
+        <p className="mt-3 text-center k-caption text-k-surface/85">
           Enquanto durar a degustação, aproveita sem limites.
         </p>
       </div>

@@ -1,9 +1,10 @@
 /**
  * CompraSucessoModal — confirmação visual de compra.
  */
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
 import { Sparkles } from "lucide-react";
+import { Button } from "@/components/kwendi/Button";
 import type { ItemLoja } from "@/data/loja";
 import { playAchievement } from "@/lib/streakFx";
 
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const CompraSucessoModal = ({ item, onFechar }: Props) => {
+  const reduce = useReducedMotion() ?? false;
   useEffect(() => {
     if (item) playAchievement();
   }, [item?.id ?? null]);
@@ -23,44 +25,39 @@ const CompraSucessoModal = ({ item, onFechar }: Props) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-k-scrim/60 p-4"
         onClick={onFechar}
       >
         <motion.div
-          initial={{ scale: 0.7, opacity: 0 }}
+          role="dialog"
+          aria-modal="true"
+          initial={reduce ? false : { scale: 0.7, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.8, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 280, damping: 18 }}
+          exit={reduce ? { opacity: 0 } : { scale: 0.8, opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 18 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-card rounded-3xl p-6 max-w-sm w-full text-center border-2 border-border"
+          className="w-full max-w-sm rounded-k-lg border border-k-line bg-k-surface p-6 text-center shadow-k-overlay"
         >
           <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.6 }}
-            className="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center mb-4"
+            animate={reduce ? undefined : { y: [0, -8, 0] }}
+            transition={reduce ? undefined : { repeat: Infinity, duration: 1.6 }}
+            className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-k-lg"
             style={{ background: `hsl(${item.cor} / 0.15)` }}
           >
             {item.imagem ? (
               <img src={item.imagem} alt="" className="h-20 w-20 object-contain" />
             ) : (
-              <span className="text-6xl">{item.emoji}</span>
+              <span className="text-6xl" aria-hidden>{item.emoji}</span>
             )}
           </motion.div>
-          <div className="flex items-center justify-center gap-1.5 text-primary font-extrabold mb-1">
-            <Sparkles className="w-4 h-4" /> Compra concluída
+          <div className="mb-1 flex items-center justify-center gap-1.5 k-caption text-k-green-700">
+            <Sparkles className="h-4 w-4" aria-hidden /> Compra concluída
           </div>
-          <h3 className="text-xl font-extrabold text-foreground">{item.nome}</h3>
-          <p className="text-sm text-muted-foreground mt-1">Já está no teu inventário.</p>
-          <button
-            onClick={onFechar}
-            className="mt-5 w-full rounded-2xl py-3 font-extrabold text-white"
-            style={{
-              background: `hsl(${item.cor})`,
-              boxShadow: `0 3px 0 hsl(${item.cor} / 0.5)`,
-            }}
-          >
+          <h3 className="k-h2 text-k-ink">{item.nome}</h3>
+          <p className="k-body-sm mt-1 text-k-ink-muted">Já está no teu inventário.</p>
+          <Button variant="primary" block className="mt-5" onClick={onFechar}>
             Continuar
-          </button>
+          </Button>
         </motion.div>
       </motion.div>
     )}

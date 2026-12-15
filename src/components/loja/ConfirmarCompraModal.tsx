@@ -1,8 +1,9 @@
 /**
  * ConfirmarCompraModal — bottom sheet com saldo antes/depois.
  */
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
+import { Button } from "@/components/kwendi/Button";
 import type { ItemLoja } from "@/data/loja";
 
 interface Props {
@@ -12,81 +13,76 @@ interface Props {
   onCancelar: () => void;
 }
 
-const ConfirmarCompraModal = ({ item, saldoAtual, onConfirmar, onCancelar }: Props) => (
+const ConfirmarCompraModal = ({ item, saldoAtual, onConfirmar, onCancelar }: Props) => {
+  const reduce = useReducedMotion() ?? false;
+  return (
   <AnimatePresence>
     {item && (
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center"
+        className="fixed inset-0 z-50 flex items-end justify-center bg-k-scrim/50 sm:items-center sm:p-4"
         onClick={onCancelar}
       >
         <motion.div
-          initial={{ y: 60 }}
+          role="dialog"
+          aria-modal="true"
+          initial={reduce ? false : { y: 60 }}
           animate={{ y: 0 }}
-          exit={{ y: 80 }}
+          exit={reduce ? { opacity: 0 } : { y: 80 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md bg-card rounded-t-3xl sm:rounded-3xl p-6 border-2 border-border"
+          className="w-full max-w-md rounded-t-k-lg border border-k-line bg-k-surface p-6 shadow-k-overlay sm:rounded-k-lg"
         >
-          <div className="flex items-center gap-3 mb-4">
+          <div className="mb-4 flex items-center gap-3">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center overflow-hidden"
+              className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-k-md"
               style={{ background: `hsl(${item.cor} / 0.15)` }}
             >
               {item.imagem ? (
                 <img src={item.imagem} alt="" className="h-12 w-12 object-contain" />
               ) : (
-                <span className="text-3xl">{item.emoji}</span>
+                <span className="text-3xl" aria-hidden>{item.emoji}</span>
               )}
             </div>
             <div className="flex-1">
-              <h3 className="font-extrabold text-foreground">{item.nome}</h3>
-              <p className="text-xs text-muted-foreground">{item.descricao}</p>
+              <h3 className="k-h3 text-k-ink">{item.nome}</h3>
+              <p className="k-caption text-k-ink-muted">{item.descricao}</p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-muted p-3 text-sm space-y-1 mb-4">
+          <div className="mb-4 space-y-1.5 rounded-k-md bg-k-sunken p-3 k-body-sm">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Saldo atual</span>
-              <span className="font-bold flex items-center gap-1">
-                <DiamanteNegro className="w-3.5 h-3.5" /> {saldoAtual.toLocaleString()}
+              <span className="text-k-ink-muted">Saldo atual</span>
+              <span className="flex items-center gap-1 text-k-ink">
+                <DiamanteNegro className="h-4 w-4" aria-hidden /> {saldoAtual.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Custo</span>
-              <span className="font-bold text-primary">- {item.preco.toLocaleString()}</span>
+              <span className="text-k-ink-muted">Custo</span>
+              <span className="text-k-red-700">- {item.preco.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between border-t border-border pt-1 mt-1">
-              <span className="text-muted-foreground">Depois</span>
-              <span className="font-extrabold flex items-center gap-1">
-                <DiamanteNegro className="w-3.5 h-3.5" /> {(saldoAtual - item.preco).toLocaleString()}
+            <div className="mt-1 flex justify-between border-t border-k-line pt-1.5">
+              <span className="text-k-ink-muted">Depois</span>
+              <span className="flex items-center gap-1 font-extrabold text-k-ink">
+                <DiamanteNegro className="h-4 w-4" aria-hidden /> {(saldoAtual - item.preco).toLocaleString()}
               </span>
             </div>
           </div>
 
           <div className="flex gap-2">
-            <button
-              onClick={onCancelar}
-              className="flex-1 rounded-2xl py-3 font-bold border-2 border-border text-muted-foreground"
-            >
+            <Button variant="secondary" className="flex-1" onClick={onCancelar}>
               Cancelar
-            </button>
-            <button
-              onClick={onConfirmar}
-              className="flex-1 rounded-2xl py-3 font-extrabold text-white"
-              style={{
-                background: `hsl(${item.cor})`,
-                boxShadow: `0 3px 0 hsl(${item.cor} / 0.5)`,
-              }}
-            >
+            </Button>
+            <Button variant="primary" className="flex-1" onClick={onConfirmar}>
               Comprar
-            </button>
+            </Button>
           </div>
         </motion.div>
       </motion.div>
     )}
   </AnimatePresence>
-);
+  );
+};
 
 export default ConfirmarCompraModal;

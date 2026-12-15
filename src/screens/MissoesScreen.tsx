@@ -43,12 +43,12 @@ const Secao = ({
   badge?: React.ReactNode;
   children: React.ReactNode;
 }) => (
-  <section className="mb-6">
-    <div className="flex items-center justify-between mb-2 px-1">
-      <h2 className="font-extrabold text-foreground text-base">{titulo}</h2>
+  <section className="mb-7">
+    <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+      <h2 className="k-h3 text-k-ink">{titulo}</h2>
       {badge}
     </div>
-    <div className="space-y-2.5">{children}</div>
+    <div className="space-y-3">{children}</div>
   </section>
 );
 
@@ -60,8 +60,8 @@ const TimerBadge = ({ alvo, label }: { alvo: Date; label: string }) => {
   }, []);
   const restante = useMemo(() => formatarTempoRestante(alvo), [alvo, tick]);
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-extrabold text-muted-foreground">
-      <Clock className="w-3.5 h-3.5" /> {label} {restante}
+    <span className="inline-flex items-center gap-1 k-caption text-k-ink-muted">
+      <Clock className="h-4 w-4" aria-hidden /> {label} {restante}
     </span>
   );
 };
@@ -111,16 +111,16 @@ const MissoesScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide relative bg-background"
+      className="app-shell app-shell--wide k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="mx-auto w-full max-w-6xl px-5 pt-6 pb-32">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-32 pt-6 sm:px-5">
         <header className="mb-4">
-          <h1 className="text-2xl font-extrabold text-foreground">Missões</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="k-h1 text-k-ink">Missões</h1>
+          <p className="k-body-sm mt-1 text-k-ink-muted">
             Desafios diários, semanais e culturais.
           </p>
         </header>
@@ -135,25 +135,23 @@ const MissoesScreen = () => {
         />
 
         {/* Tabs */}
-        <div className="mt-5 grid grid-cols-2 gap-2 p-1 rounded-2xl bg-muted">
-          {(["missoes", "conquistas"] as Aba[]).map((k) => (
-            <button
-              key={k}
-              onClick={() => setAba(k)}
-              className={`py-2.5 rounded-xl text-sm font-extrabold uppercase tracking-wide transition-all ${
-                aba === k
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground"
-              }`}
-              style={
-                aba === k
-                  ? { boxShadow: "0 2px 0 hsl(var(--border))" }
-                  : undefined
-              }
-            >
-              {k === "missoes" ? "Missões" : "Conquistas"}
-            </button>
-          ))}
+        <div className="mt-5 grid grid-cols-2 gap-1 rounded-k-md border border-k-line bg-k-sunken p-1">
+          {(["missoes", "conquistas"] as Aba[]).map((k) => {
+            const active = aba === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setAba(k)}
+                aria-pressed={active}
+                className={`min-h-12 rounded-k-sm px-3 k-body-sm uppercase tracking-wide transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 ${
+                  active ? "bg-k-surface text-k-ink shadow-k-rest" : "text-k-ink-muted hover:bg-k-surface/60"
+                }`}
+              >
+                {k === "missoes" ? "Missões" : "Conquistas"}
+              </button>
+            );
+          })}
         </div>
 
         {/* Baús disponíveis (CTA quando houver) */}
@@ -161,14 +159,11 @@ const MissoesScreen = () => {
           <motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex items-center gap-2 p-3 rounded-2xl border-2 border-dashed"
-            style={{ borderColor: "hsl(var(--kwendi-yellow))" }}
+            className="mt-4 flex items-center gap-2 rounded-k-lg border-2 border-dashed border-k-yellow-500 bg-k-yellow-50/60 p-3"
           >
-            <Sparkles className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--kwendi-yellow))" }} />
-            <p className="text-sm font-extrabold text-foreground flex-1">
-              Você tem baús para abrir!
-            </p>
-            <div className="flex gap-1.5">
+            <Sparkles className="h-5 w-5 shrink-0 text-k-yellow-700" aria-hidden />
+            <p className="k-body-sm flex-1 text-k-ink">Você tem baús para abrir!</p>
+            <div className="flex gap-1">
               {(
                 [
                   ["comum", bauComum.url],
@@ -179,12 +174,13 @@ const MissoesScreen = () => {
                 m.saldo.baus[r] > 0 ? (
                   <button
                     key={r}
+                    type="button"
                     onClick={() => abrirBau(r)}
-                    className="relative w-11 h-11 grid place-items-center"
+                    className="relative grid h-12 w-12 place-items-center rounded-k-md transition-colors hover:bg-k-yellow-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                     aria-label={`Abrir baú ${r}`}
                   >
-                    <img src={url} alt="" className="w-full h-full object-contain" />
-                    <span className="absolute -top-1 -right-1 text-[10px] font-extrabold bg-foreground text-background rounded-full w-4 h-4 grid place-items-center">
+                    <img src={url} alt="" className="h-10 w-10 object-contain" />
+                    <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-k-pill bg-k-ink px-1 k-caption text-k-paper">
                       {m.saldo.baus[r]}
                     </span>
                   </button>
@@ -237,20 +233,20 @@ const MissoesScreen = () => {
           ) : (
             <div className="space-y-6">
               <div className="px-1">
-                <h2 className="text-lg font-extrabold text-foreground">Conquistas culturais</h2>
-                <p className="text-xs text-muted-foreground">
+                <h2 className="k-h2 text-k-ink">Conquistas culturais</h2>
+                <p className="k-body-sm mt-1 text-k-ink-muted">
                   Feitos de longo prazo — distintos das badges de missão.
                 </p>
               </div>
 
               {/* Mascote Soba apresenta a aba */}
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-card border-2 border-border" style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}>
-                <div className="w-14 h-14 rounded-2xl overflow-hidden flex-shrink-0" style={{ background: "#E8A48C" }}>
-                  <img src={suzanaAsset.url} alt="Avó Suzana" className="w-full h-full object-cover object-top" />
+              <div className="flex items-center gap-3 rounded-k-lg border border-k-line bg-k-surface p-3 shadow-k-rest">
+                <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-k-md bg-k-brown-50">
+                  <img src={suzanaAsset.url} alt="Avó Suzana" className="h-full w-full object-cover object-top" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-extrabold text-foreground leading-tight">Avó Suzana</p>
-                  <p className="text-xs text-muted-foreground leading-snug mt-0.5">
+                  <p className="k-body-sm font-extrabold leading-tight text-k-ink">Avó Suzana</p>
+                  <p className="k-caption mt-1 leading-snug text-k-ink-muted">
                     "Cada badge é uma história. Coleciona, Kwendi!"
                   </p>
                 </div>
@@ -261,12 +257,12 @@ const MissoesScreen = () => {
                 const desb = itens.filter((c) => c.desbloqueada).length;
                 return (
                   <section key={cat}>
-                    <div className="flex items-center justify-between mb-3 px-1">
-                      <h2 className="font-extrabold text-foreground text-base">
+                    <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                      <h2 className="k-h3 text-k-ink">
                         {CATEGORIA_INFO[cat].label}
                       </h2>
                       <span
-                        className="text-xs font-extrabold px-2 py-0.5 rounded-full"
+                        className="rounded-k-pill px-2.5 py-0.5 k-caption"
                         style={{
                           background: `hsl(${CATEGORIA_INFO[cat].cor} / 0.18)`,
                           color: `hsl(${CATEGORIA_INFO[cat].cor})`,
@@ -275,7 +271,7 @@ const MissoesScreen = () => {
                         {desb}/{itens.length}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 gap-y-4">
+                    <div className="grid grid-cols-3 gap-x-2 gap-y-5">
                       {itens.map((c) => (
                         <ConquistaCard
                           key={c.id}
