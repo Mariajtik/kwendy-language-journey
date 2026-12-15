@@ -296,3 +296,17 @@ Not changed on Home
 
 - The six feature cards on Features use the 3D colour blocks again: one palette colour per feature, a 4 px darker edge, hover rise and press drop. `src/components/kwendi/CardPalette.tsx` is back.
 - Home keeps the white cards with the red icon tile. The two screens no longer share the card design.
+
+## Fonts — self-hosted (done)
+
+- Nunito is now served from `src/assets/fonts/` (variable 400–900, latin and latin-ext subsets). The Google Fonts `@import` is gone, so the app makes no request to Google at runtime. `font-display: swap` is kept.
+
+## Lesson complete (done)
+
+- `StreakOverlay` moved to tokens: scrim overlay, surface dialog with `shadow-k-overlay`, red and blue tokens, `Button` for "Continuar", 48 dp targets. `useReducedMotion` covers the overlay, dialog, flame and number. Auto-close, sounds and haptics did not change.
+
+## Estatísticas (done)
+
+- `EstatisticasScreen`, `DefHeader`, `SemanaOfensiva` and `Heatmap` moved to tokens: paper surface, `Card`, `Button`, the type scale (no 10/11 px labels), 48 dp back and export buttons, and one red hue for the heatmap.
+- The Premium gate is a token card with `shadow-k-overlay`. The blurred preview is `aria-hidden` when the user is not Premium.
+- Data, CSV export, premium check, copy and routes did not change.

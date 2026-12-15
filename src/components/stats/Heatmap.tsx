@@ -1,14 +1,15 @@
 /**
  * Heatmap — grelha estilo GitHub, 7 linhas × N semanas, cor por XP diário.
+ * One hue (red) in five steps; empty days use the sunken surface token.
  */
 import type { DiaResumo } from "@/hooks/useEstatisticas";
 
 function cor(xp: number): string {
-  if (xp <= 0) return "hsl(var(--muted) / 0.5)";
-  if (xp < 20) return "hsl(var(--primary) / 0.25)";
-  if (xp < 50) return "hsl(var(--primary) / 0.45)";
-  if (xp < 100) return "hsl(var(--primary) / 0.7)";
-  return "hsl(var(--primary))";
+  if (xp <= 0) return "hsl(var(--k-sunken))";
+  if (xp < 20) return "hsl(var(--k-red-600) / 0.22)";
+  if (xp < 50) return "hsl(var(--k-red-600) / 0.45)";
+  if (xp < 100) return "hsl(var(--k-red-600) / 0.7)";
+  return "hsl(var(--k-red-600))";
 }
 
 const Heatmap = ({ dias }: { dias: DiaResumo[] }) => {
@@ -20,7 +21,7 @@ const Heatmap = ({ dias }: { dias: DiaResumo[] }) => {
   const height = 7 * (cell + gap);
 
   return (
-    <div className="overflow-x-auto -mx-1 px-1">
+    <div className="scrollbar-none -mx-1 overflow-x-auto px-1">
       <svg width={width} height={height} role="img" aria-label="Mapa de calor de actividade">
         {dias.map((d, i) => {
           const semana = Math.floor(i / 7);

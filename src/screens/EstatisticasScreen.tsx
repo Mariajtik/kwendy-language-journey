@@ -2,8 +2,9 @@
  * EstatisticasScreen — painel Premium com XP semanal, tempo estudado,
  * precisão, heatmap e exportação CSV. Se o utilizador não for premium,
  * mostra pré-visualização borrada com CTA para a loja.
+ * Tokens Kwendi; respeita reduce-motion.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, Lock } from "lucide-react";
@@ -15,6 +16,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import Heatmap from "@/components/stats/Heatmap";
 import SemanaOfensiva from "@/components/stats/SemanaOfensiva";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/kwendi/Button";
+import { Card } from "@/components/kwendi/Card";
 
 function exportarCsv(dias: { data: string; xp: number; minutos: number; acertos: number; erros: number }[]) {
   const linhas = [
@@ -41,14 +44,11 @@ function exportarCsv(dias: { data: string; xp: number; minutos: number; acertos:
 }
 
 const StatCard = ({ label, valor, sub }: { label: string; valor: string; sub?: string }) => (
-  <div
-    className="rounded-2xl border-2 border-border bg-card p-4"
-    style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-  >
-    <p className="text-[10px] font-extrabold tracking-wider uppercase text-muted-foreground">{label}</p>
-    <p className="text-2xl font-extrabold mt-1" style={{ color: "hsl(var(--foreground))" }}>{valor}</p>
-    {sub && <p className="text-[11px] text-muted-foreground mt-0.5">{sub}</p>}
-  </div>
+  <Card tone="flat" className="p-4">
+    <p className="k-overline text-k-ink-subtle">{label}</p>
+    <p className="k-h2 k-num mt-1 text-k-ink">{valor}</p>
+    {sub && <p className="k-caption mt-0.5 text-k-ink-muted">{sub}</p>}
+  </Card>
 );
 
 const EstatisticasScreen = () => {
@@ -58,6 +58,7 @@ const EstatisticasScreen = () => {
   const { estado: of } = useOfensiva();
   const { estado: niv } = useNivelamento();
   const { ativo: premium } = usePremium();
+  const reduce = useReducedMotion() ?? false;
 
   const delta = useMemo(() => {
     if (dados.xpSemanaAnterior === 0) return dados.xpSemanaAtual === 0 ? 0 : 100;
@@ -76,19 +77,23 @@ const EstatisticasScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide bg-background"
+      className="app-shell app-shell--wide k-paper-grain"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
       <DefHeader
         titulo={t("stats.titulo", "Estatísticas")}
         subtitulo={t("stats.subtitulo", "Progresso e ofensiva")}
       />
-      <div className="relative mx-auto w-full max-w-6xl space-y-4 px-4 py-5 pb-32">
+      <div className="relative mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-32">
         <SemanaOfensiva titulo={t("stats.semana", "Esta semana")} />
 
-        <div className={premium ? "space-y-4" : "space-y-4 pointer-events-none blur-sm select-none"}>
+        <div
+          className={premium ? "space-y-4" : "pointer-events-none select-none space-y-4 blur-sm"}
+          aria-hidden={!premium}
+        >
           <div className="grid grid-cols-3 gap-3">
             <StatCard
               label={t("stats.ofensiva", "Ofensiva")}
@@ -111,7 +116,7 @@ const EstatisticasScreen = () => {
             <StatCard
               label={t("stats.xpSemana", "XP semana")}
               valor={String(dados.xpSemanaAtual)}
-              sub={delta === 0 ? "±0%" : `${delta > 0 ? "+" : ""}${delta}% vs. anterior`}
+              sub={delta === 0 ? "±0% vs. anterior" : `${delta > 0 ? "+" : ""}${delta}% vs. anterior`}
             />
             <StatCard
               label={t("stats.tempo", "Tempo 7d")}
@@ -125,48 +130,45 @@ const EstatisticasScreen = () => {
             />
           </div>
 
-          <div
-            className="rounded-2xl border-2 border-border bg-card p-4"
-            style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[11px] font-extrabold tracking-widest uppercase text-muted-foreground">
+          <Card tone="flat" className="p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="k-overline text-k-ink-subtle">
                 {t("stats.heatmap", "Actividade (20 semanas)")}
               </p>
               <button
+                type="button"
                 onClick={() => exportarCsv(dados.heatmap)}
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-secondary text-secondary-foreground"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border border-k-line bg-k-surface px-3 k-caption text-k-ink transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
               >
-                <Download className="w-3.5 h-3.5" strokeWidth={3} />
+                <Download className="h-4 w-4" strokeWidth={2.5} aria-hidden />
                 {t("stats.exportar", "Exportar CSV")}
               </button>
             </div>
             <Heatmap dias={dados.heatmap} />
-          </div>
+          </Card>
         </div>
 
         {!premium && (
-          <div className="absolute inset-x-4 top-32 rounded-3xl bg-white p-6 text-center border-2 border-border shadow-lg">
-            <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-3"
-              style={{ background: "hsl(var(--primary) / 0.12)" }}>
-              <Lock className="w-7 h-7" style={{ color: "hsl(var(--primary))" }} strokeWidth={3} />
+          <Card
+            tone="flat"
+            className="absolute inset-x-4 top-32 p-6 text-center shadow-k-overlay"
+          >
+            <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-k-pill bg-k-red-50 text-k-red-700">
+              <Lock className="h-7 w-7" strokeWidth={2.5} aria-hidden />
             </div>
-            <h2 className="text-lg font-extrabold" style={{ color: "hsl(var(--foreground))" }}>
+            <h2 className="k-h3 text-k-ink">
               {t("stats.gateTitulo", "Painel Premium")}
             </h2>
-            <p className="text-sm text-muted-foreground mt-1 mb-4">
+            <p className="k-body-sm mb-4 mt-1 text-k-ink-muted">
               {t(
                 "stats.gateDesc",
                 "Desbloqueia o painel completo: XP semanal, tempo estudado, precisão e mapa de calor.",
               )}
             </p>
-            <button
-              onClick={() => nav("/loja")}
-              className="btn-duo btn-duo-primary w-full"
-            >
+            <Button block onClick={() => nav("/loja")}>
               {t("stats.gateCta", "Obter Premium")}
-            </button>
-          </div>
+            </Button>
+          </Card>
         )}
       </div>
     </motion.div>

@@ -1,10 +1,12 @@
 /**
  * SemanaOfensiva — faixa horizontal S T Q Q S S D. Marca com chama os
  * dias em que houve pelo menos uma lição concluída na semana ISO actual.
- * Toque num dia dispara som+haptic.
+ * Toque num dia dispara som+haptic. Tokens Kwendi; respeita reduce-motion.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import { Card } from "@/components/kwendi/Card";
+import { cn } from "@/lib/utils";
 import { useEstatisticas } from "@/hooks/useEstatisticas";
 
 const DIAS_ISO_ORDEM = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
@@ -42,17 +44,16 @@ function vibrarSuave() {
 
 const SemanaOfensiva = ({ titulo = "Esta semana" }: { titulo?: string }) => {
   const { dados } = useEstatisticas();
+  const reduce = useReducedMotion() ?? false;
   const hoje = new Date();
   const ini = inicioSemana(hoje);
   const ativos = new Set(dados.diasAtivosSemana);
   const hojeIso = toISODate(hoje);
 
   return (
-    <div className="rounded-2xl bg-white/95 backdrop-blur px-4 py-3 mb-3 shadow-sm border border-black/5">
-      <p className="text-[11px] font-extrabold tracking-widest uppercase text-muted-foreground mb-2">
-        {titulo}
-      </p>
-      <div className="flex items-center justify-between gap-2">
+    <Card tone="flat" className="px-4 py-3">
+      <p className="k-overline mb-2 text-k-ink-subtle">{titulo}</p>
+      <div className="flex items-center justify-between gap-1">
         {DIAS_ISO_ORDEM.map((chave, idx) => {
           const d = new Date(ini);
           d.setDate(ini.getDate() + idx);
@@ -62,34 +63,32 @@ const SemanaOfensiva = ({ titulo = "Esta semana" }: { titulo?: string }) => {
           return (
             <button
               key={chave}
+              type="button"
               onClick={vibrarSuave}
-              aria-label={`${ROTULOS[chave]} ${aceso ? "com chama" : "sem chama"}`}
-              className="flex flex-col items-center gap-1 min-w-0"
+              aria-label={`${ROTULOS[chave]} ${aceso ? "com chama" : "sem chama"}${isHoje ? ", hoje" : ""}`}
+              className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-k-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
             >
-              <span
-                className="text-[10px] font-bold"
-                style={{ color: isHoje ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
-              >
+              <span className={cn("k-caption", isHoje ? "text-k-red-700" : "text-k-ink-subtle")}>
                 {ROTULOS[chave]}
               </span>
               <motion.span
-                whileTap={{ scale: 0.9 }}
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{
-                  background: aceso ? "hsl(var(--primary) / 0.12)" : "hsl(var(--muted) / 0.6)",
-                  outline: isHoje ? "2px solid hsl(var(--primary))" : undefined,
-                }}
+                whileTap={reduce ? undefined : { scale: 0.9 }}
+                className={cn(
+                  "grid h-8 w-8 place-items-center rounded-k-pill",
+                  aceso ? "bg-k-red-50" : "bg-k-sunken",
+                  isHoje && "ring-2 ring-k-red-600",
+                )}
               >
                 <KwendiIcon
                   name={aceso ? "chamaAcesa" : "chamaApagada"}
-                  className="w-5 h-5"
+                  className="h-5 w-5"
                 />
               </motion.span>
             </button>
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };
 

@@ -1,12 +1,14 @@
 /**
  * StreakOverlay — modal celebrativo pós-lição.
  * Mostra a chama a acender/subir/manter/apagar com animação e som.
- * Auto-fecha em ~2.4s ou por tap.
+ * Auto-fecha em ~2.4s ou por tap. Tokens Kwendi; respeita reduce-motion.
  */
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import { Snowflake } from "lucide-react";
+import { Button } from "@/components/kwendi/Button";
+import { cn } from "@/lib/utils";
 import {
   playStreakIgnite,
   playStreakLost,
@@ -42,6 +44,8 @@ const descricoes: Record<Modo, string> = {
 };
 
 const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar }: Props) => {
+  const reduce = useReducedMotion() ?? false;
+
   useEffect(() => {
     if (!aberto) return;
     if (modo === "acender") { playStreakIgnite(); haptics.celebrate(); }
@@ -58,74 +62,74 @@ const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar 
     <AnimatePresence>
       {aberto && (
         <motion.div
-          className="fixed inset-0 z-[70] grid place-items-center bg-black/60 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
+          className="fixed inset-0 z-[70] grid place-items-center bg-k-scrim/60 p-4 backdrop-blur-sm"
+          initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: reduce ? 0 : 0.18 }}
           onClick={onFechar}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="kwendi-streak-title"
             onClick={(e) => e.stopPropagation()}
-            initial={{ scale: 0.6, y: 30 }}
+            initial={reduce ? false : { scale: 0.9, y: 12 }}
             animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.85, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20 }}
-            className="w-[86%] max-w-sm rounded-3xl bg-card border-4 border-border p-6 text-center"
-            style={{ boxShadow: "0 8px 0 hsl(var(--border))" }}
+            exit={{ scale: reduce ? 1 : 0.96, opacity: 0 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22 }}
+            className="w-full max-w-sm rounded-k-lg border border-k-line bg-k-surface p-6 text-center shadow-k-overlay"
           >
             <motion.div
-              className="relative w-28 h-28 mx-auto mb-4"
+              className="relative mx-auto mb-4 h-28 w-28"
               animate={
-                modo === "incrementar" || modo === "acender"
-                  ? { scale: [0.6, 1.15, 1] }
-                  : { scale: [1, 0.9, 1] }
+                reduce
+                  ? undefined
+                  : modo === "incrementar" || modo === "acender"
+                    ? { scale: [0.6, 1.15, 1] }
+                    : { scale: [1, 0.9, 1] }
               }
-              transition={{ duration: 0.9, times: [0, 0.5, 1] }}
+              transition={reduce ? undefined : { duration: 0.9, times: [0, 0.5, 1] }}
             >
               <KwendiIcon
                 name={chamaAcesa ? "chamaAcesa" : "chamaApagada"}
-                className="w-28 h-28"
+                className="h-28 w-28"
               />
               {modo === "manter-por-chama" && (
-                <div
-                  className="absolute -top-1 -right-1 w-10 h-10 rounded-full grid place-items-center border-4 border-card"
-                  style={{ background: "hsl(200 90% 55%)" }}
-                >
-                  <Snowflake className="w-5 h-5 text-white" />
+                <div className="absolute -right-1 -top-1 grid h-10 w-10 place-items-center rounded-k-pill border-4 border-k-surface bg-k-blue-500 text-k-blue-700">
+                  <Snowflake className="h-5 w-5" aria-hidden />
                 </div>
               )}
             </motion.div>
 
-            <div className="flex items-center justify-center gap-2 mb-1">
+            <div className="mb-1 flex items-center justify-center gap-2">
               <motion.span
                 key={ofensivaNova}
-                initial={{ scale: 0.5, opacity: 0 }}
+                initial={reduce ? false : { scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="text-5xl font-extrabold tabular-nums"
-                style={{ color: chamaAcesa ? "hsl(var(--kwendi-red))" : "hsl(var(--muted-foreground))" }}
+                transition={{ duration: reduce ? 0 : 0.2 }}
+                className={cn(
+                  "k-display k-num",
+                  chamaAcesa ? "text-k-red-700" : "text-k-ink-subtle",
+                )}
               >
                 {ofensivaNova}
               </motion.span>
               {ofensivaNova !== ofensivaAnterior && (
-                <span className="text-sm font-extrabold text-muted-foreground">
+                <span className="k-body-sm text-k-ink-muted">
                   ({ofensivaAnterior} → {ofensivaNova})
                 </span>
               )}
             </div>
 
-            <h2 className="text-xl font-extrabold text-foreground mb-1">{titulos[modo]}</h2>
-            <p className="text-sm text-muted-foreground">{descricoes[modo]}</p>
+            <h2 id="kwendi-streak-title" className="k-h2 text-k-ink">
+              {titulos[modo]}
+            </h2>
+            <p className="k-body-sm mt-1 text-k-ink-muted">{descricoes[modo]}</p>
 
-            <button
-              onClick={onFechar}
-              className="mt-5 w-full rounded-2xl py-3 font-extrabold text-white"
-              style={{
-                background: "hsl(var(--primary))",
-                boxShadow: "0 4px 0 hsl(var(--kwendi-red-dark))",
-              }}
-            >
+            <Button block className="mt-5" onClick={onFechar}>
               Continuar
-            </button>
+            </Button>
           </motion.div>
         </motion.div>
       )}
