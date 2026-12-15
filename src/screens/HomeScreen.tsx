@@ -13,7 +13,20 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import { Lock, Check, ChevronUp, Crown, Settings, Globe2 } from "lucide-react";
+import {
+  Lock,
+  Check,
+  ChevronUp,
+  Crown,
+  Settings,
+  Globe2,
+  ShieldCheck,
+  BookOpen,
+  Search,
+  Drum,
+  Gem,
+  type LucideIcon,
+} from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
@@ -30,7 +43,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRICULO, type Modulo, type Unidade } from "@/data/curriculo";
 import UnidadeCardFechado from "@/components/UnidadeCardFechado";
-import CardPalette from "@/components/kwendi/CardPalette";
 import { Button } from "@/components/kwendi/Button";
 import { Card } from "@/components/kwendi/Card";
 import { ProgressBar } from "@/components/kwendi/ProgressBar";
@@ -65,48 +77,40 @@ const Campfire = ({ ativo }: { ativo: boolean }) => (
   <KwendiIcon name={ativo ? "chamaAcesa" : "chamaApagada"} className="h-6 w-6" />
 );
 
-type FeatureTone =
-  | "shield"
-  | "book"
-  | "dictionary"
-  | "drum"
-  | "gem"
-  | "premium";
-
 type Feature = {
-  tone: FeatureTone;
+  icon: LucideIcon;
   title: string;
   desc: string;
 };
 
 const FEATURES: Feature[] = [
   {
-    tone: "shield",
+    icon: ShieldCheck,
     title: "Conta & Modo Furtivo",
     desc: "Cria conta e guarda o teu progresso, ou testa 7 dias sem compromisso.",
   },
   {
-    tone: "book",
+    icon: BookOpen,
     title: "Aprende Umbundu",
     desc: "Abecedário, lições, missões diárias e ofensivas para manter o ritmo.",
   },
   {
-    tone: "dictionary",
+    icon: Search,
     title: "Dicionário Vivo",
     desc: "Pesquisa por voz ou texto, vê tradução, sinónimos e ouve a pronúncia.",
   },
   {
-    tone: "drum",
+    icon: Drum,
     title: "Cultura Angolana",
     desc: "Curiosidades, gastronomia, música e festas das províncias Umbundu.",
   },
   {
-    tone: "gem",
+    icon: Gem,
     title: "Gemas & Loja",
     desc: "Ganha gemas a completar missões e decora a tua casa no estilo mwangolé.",
   },
   {
-    tone: "premium",
+    icon: Crown,
     title: "Premium",
     desc: "Sem anúncios, lições exclusivas, IA de conversação e modo offline.",
   },
@@ -432,12 +436,12 @@ const HomeScreen = () => {
         </Card>
         </motion.div>
 
-        {/* Feature cards: each one gets its own 3D block. */}
+        {/* Feature cards: same cards as the Features screen. */}
         <section aria-labelledby="kwendi-features-title">
           <h2 id="kwendi-features-title" className="k-overline text-k-ink-subtle">
             O que tens aqui
           </h2>
-          <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[34rem]:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
             {FEATURES.map((feature, index) => (
               <motion.li
                 key={feature.title}
@@ -451,9 +455,21 @@ const HomeScreen = () => {
                 <Card
                   as="article"
                   tone="flat"
-                  className="flex h-full items-center gap-3 px-3.5 py-3 transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:shadow-k-raised active:translate-y-1 active:shadow-none motion-reduce:transform-none"
+                  className="flex h-full items-start gap-3 px-3.5 py-3"
                 >
-                  <CardPalette tone={feature.tone} className="h-14 w-14 rounded-k-md" />
+                  <motion.span
+                    aria-hidden
+                    initial={reduceMotion ? false : { scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.3,
+                      delay: reduceMotion ? 0 : index * 0.04 + 0.08,
+                      ease: [0.2, 0, 0, 1],
+                    }}
+                    className="mt-0.5 grid h-11 w-11 flex-shrink-0 place-items-center rounded-k-sm bg-k-red-50 text-k-red-700"
+                  >
+                    <feature.icon className="h-5 w-5" strokeWidth={2.5} />
+                  </motion.span>
                   <div className="min-w-0">
                     <h3 className="k-body font-extrabold text-k-ink">{feature.title}</h3>
                     <p className="k-body-sm mt-0.5 text-k-ink-muted">{feature.desc}</p>

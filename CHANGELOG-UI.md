@@ -286,3 +286,8 @@ Not changed on Home
 - Header: 48 dp exit button, progress bar, heart count with an accessible label. Accessibility chips and the XP doubler chip are 48 dp and on tokens.
 - Completion state of `LessonScreen` moved to tokens: green success tick, XP and precision cards in `Card`, `Button` for "Continuar". `StreakOverlay` was not changed; it stays in the Lesson complete group.
 - Logic, rewards, lives, streak, navigation and copy did not change. Only the fallback prompt headers now use the shared headers ("Traduz para Umbundu", "O que significa?").
+
+## Home — feature cards match Features (done)
+
+- The six "O que tens aqui" cards on Home now use the same markup as the Features screen: flat `Card`, `items-start`, a 44 px `k-red-50` icon tile with a `k-red-700` lucide icon, and the same scale-in animation. The grid breakpoint is `min-[480px]`, as on Features.
+- Removed the per-feature coloured blocks on Home and deleted the unused `src/components/kwendi/CardPalette.tsx`.
