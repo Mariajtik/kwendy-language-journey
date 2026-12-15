@@ -184,20 +184,20 @@ const ProfileScreen = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      {/* ---------- Header ---------- */}
-      <header className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-line bg-k-sunken">
-            <img
-              src={avatarSrc}
-              alt={t("profile.avatar", "Avatar")}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="k-overline text-k-red-700">{t("profile.tabPerfil", "Perfil")}</p>
+      {/* ---------- Curved red header ---------- */}
+      <header
+        className="relative mx-auto w-full max-w-3xl bg-k-red-600 px-4 pb-16 pt-8 text-white"
+        style={{
+          borderBottomLeftRadius: "55% 35%",
+          borderBottomRightRadius: "0 0",
+          minHeight: 210,
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="k-overline text-white">{t("profile.tabPerfil", "Perfil")}</p>
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="k-h2 truncate text-k-ink">{profile.username}</h1>
+              <h1 className="k-h1 truncate text-white">{profile.username}</h1>
               {premium && (
                 <span
                   className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
@@ -208,30 +208,43 @@ const ProfileScreen = () => {
                 </span>
               )}
             </div>
-            <p className="k-caption text-k-ink-muted">
+            <p className="k-caption text-white">
               {t("profile.membroDesde", "Membro desde")} {profile.memberSinceKey}
             </p>
           </div>
-          <button
-            type="button"
-            aria-label={t("profile.partilhar", "Partilhar")}
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
-          >
-            <Share2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-label={t("profile.definicoes", "Definições")}
-            onClick={() => navigate("/profile/definicoes")}
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-muted transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
-          >
-            <Settings className="h-5 w-5" strokeWidth={2.5} aria-hidden />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              aria-label={t("profile.partilhar", "Partilhar")}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
+            >
+              <Share2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label={t("profile.definicoes", "Definições")}
+              onClick={() => navigate("/profile/definicoes")}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
+            >
+              <Settings className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            </button>
+          </div>
+        </div>
+
+        {/* Avatar floats at the bottom-right of the curve */}
+        <div className="absolute -bottom-10 right-4">
+          <div className="h-20 w-20 overflow-hidden rounded-k-pill border-4 border-k-paper bg-k-sunken shadow-k-raised">
+            <img
+              src={avatarSrc}
+              alt={t("profile.avatar", "Avatar")}
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
       </header>
 
       {/* ---------- Tabs ---------- */}
-      <div className="mx-auto w-full max-w-3xl px-4">
+      <div className="mx-auto mt-14 w-full max-w-3xl px-4">
         <div className="flex items-center gap-2 border-b border-k-line">
           {([
             { id: "perfil", label: t("profile.tabPerfil", "Perfil") },

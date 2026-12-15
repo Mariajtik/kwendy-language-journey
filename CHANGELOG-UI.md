@@ -318,6 +318,11 @@ Not changed on Home
 - Five tabs: Início, Missões, Curiosidades, Histórias, Perfil. Labels are 12 px, targets are 48 dp, and the active state is a red top bar + bold label + `aria-current`.
 - The "Mais" popover is gone. Dicionário, Caderno and Alfabeto now live in Perfil.
 
+## Profile — curved red header (done)
+
+- Restored the curved red header on `ProfileScreen`: `k-red-600` fill with the rounded bottom-left curve, white name and caption, the two 48 dp share/settings buttons in white, and the 72 dp avatar floating at the bottom right of the curve.
+- Premium badge stays `k-yellow-50` / `k-yellow-700`. Tabs moved down under the floating avatar. No logic or copy changed.
+
 ## Lesson complete (done)
 
 - `StreakOverlay` moved to tokens: scrim overlay, surface dialog with `shadow-k-overlay`, red and blue tokens, `Button` for "Continuar", 48 dp targets. `useReducedMotion` covers the overlay, dialog, flame and number. Auto-close, sounds and haptics did not change.
