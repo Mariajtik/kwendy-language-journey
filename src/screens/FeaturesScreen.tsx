@@ -11,21 +11,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowLeft,
-  X,
-  ShieldCheck,
-  BookOpen,
-  Search,
-  Drum,
-  Gem,
-  Crown,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { Button } from "@/components/kwendi/Button";
 import { Card } from "@/components/kwendi/Card";
+import CardPalette, { type FeatureTone } from "@/components/kwendi/CardPalette";
 
 import kwendiImg from "@/assets/characters/kwendi.jpg.asset.json";
 import suzanaImg from "@/assets/characters/suzana.jpg.asset.json";
@@ -36,39 +27,39 @@ import yellenImg from "@/assets/characters/yellen.jpg.asset.json";
 import kekeHanImg from "@/assets/characters/keke-han.jpg.asset.json";
 
 type Feature = {
-  icon: LucideIcon;
+  tone: FeatureTone;
   title: string;
   desc: string;
 };
 
 const FEATURES: Feature[] = [
   {
-    icon: ShieldCheck,
+    tone: "shield",
     title: "Conta & Modo Furtivo",
     desc: "Cria conta e guarda o teu progresso, ou testa 7 dias sem compromisso.",
   },
   {
-    icon: BookOpen,
+    tone: "book",
     title: "Aprende Umbundu",
     desc: "Abecedário, lições, missões diárias e ofensivas para manter o ritmo.",
   },
   {
-    icon: Search,
+    tone: "dictionary",
     title: "Dicionário Vivo",
     desc: "Pesquisa por voz ou texto, vê tradução, sinónimos e ouve a pronúncia.",
   },
   {
-    icon: Drum,
+    tone: "drum",
     title: "Cultura Angolana",
     desc: "Curiosidades, gastronomia, música e festas das províncias Umbundu.",
   },
   {
-    icon: Gem,
+    tone: "gem",
     title: "Gemas & Loja",
     desc: "Ganha gemas a completar missões e decora a tua casa no estilo mwangolé.",
   },
   {
-    icon: Crown,
+    tone: "premium",
     title: "Premium",
     desc: "Sem anúncios, lições exclusivas, IA de conversação e modo offline.",
   },
@@ -184,21 +175,9 @@ const FeaturesScreen = () => {
                   <Card
                     as="article"
                     tone="flat"
-                    className="flex h-full items-start gap-3 px-3.5 py-3"
+                    className="flex h-full items-center gap-3 px-3.5 py-3 transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:shadow-k-raised active:translate-y-1 active:shadow-none motion-reduce:transform-none"
                   >
-                    <motion.span
-                      aria-hidden
-                      initial={reduceMotion ? false : { scale: 0.7, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{
-                        duration: reduceMotion ? 0 : 0.3,
-                        delay: reduceMotion ? 0 : index * 0.04 + 0.08,
-                        ease: [0.2, 0, 0, 1],
-                      }}
-                      className="mt-0.5 grid h-11 w-11 flex-shrink-0 place-items-center rounded-k-sm bg-k-red-50 text-k-red-700"
-                    >
-                      <feature.icon className="h-5 w-5" strokeWidth={2.5} />
-                    </motion.span>
+                    <CardPalette tone={feature.tone} className="h-14 w-14 rounded-k-md" />
                     <div className="min-w-0">
                       <h3 className="k-body font-extrabold text-k-ink">{feature.title}</h3>
                       <p className="k-body-sm mt-0.5 text-k-ink-muted">{feature.desc}</p>

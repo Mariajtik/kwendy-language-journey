@@ -291,3 +291,8 @@ Not changed on Home
 
 - The six "O que tens aqui" cards on Home now use the same markup as the Features screen: flat `Card`, `items-start`, a 44 px `k-red-50` icon tile with a `k-red-700` lucide icon, and the same scale-in animation. The grid breakpoint is `min-[480px]`, as on Features.
 - Removed the per-feature coloured blocks on Home and deleted the unused `src/components/kwendi/CardPalette.tsx`.
+
+## Features — 3D colour blocks restored (done)
+
+- The six feature cards on Features use the 3D colour blocks again: one palette colour per feature, a 4 px darker edge, hover rise and press drop. `src/components/kwendi/CardPalette.tsx` is back.
+- Home keeps the white cards with the red icon tile. The two screens no longer share the card design.
