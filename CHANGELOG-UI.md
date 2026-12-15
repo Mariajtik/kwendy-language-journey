@@ -302,6 +302,11 @@ Not changed on Home
 - Nunito is now served from `src/assets/fonts/` (variable 400–900, latin and latin-ext subsets). The Google Fonts `@import` is gone, so the app makes no request to Google at runtime. `font-display: swap` is kept.
 - The SIL Open Font License 1.1 for Nunito is in `src/assets/fonts/OFL.txt`, next to the font files. A copy in `public/fonts/OFL.txt` ships with the built app at `/fonts/OFL.txt`.
 
+## Home — feature cards removed (done)
+
+- Removed the six "O que tens aqui" cards from Home. They repeated the Features screen, they were not tappable, and they pushed the lesson path down. Home now goes from the continue card straight to the curriculum.
+- Removed the unused `FEATURES` list and its icon imports from `HomeScreen.tsx`.
+
 ## Lesson complete (done)
 
 - `StreakOverlay` moved to tokens: scrim overlay, surface dialog with `shadow-k-overlay`, red and blue tokens, `Button` for "Continuar", 48 dp targets. `useReducedMotion` covers the overlay, dialog, flame and number. Auto-close, sounds and haptics did not change.
