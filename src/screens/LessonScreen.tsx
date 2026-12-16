@@ -10,8 +10,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useReducedMotion } from "framer-motion";
+import confetti from "canvas-confetti";
 import { X, Check, MicOff, VolumeX } from "lucide-react";
+import { playAchievement } from "@/lib/streakFx";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo, useSaldo, perderVida } from "@/hooks/useSaldo";
@@ -149,6 +151,27 @@ function transformarPasso(
   }
   return p;
 }
+
+/* Confetti colours match the Kwendi palette tokens. */
+const CONFETTI_CORES = ["#FF4D4D", "#FBBD12", "#86D05D", "#78D0FF"];
+
+const CountUp = ({ to, reduce, delay = 0 }: { to: number; reduce: boolean; delay?: number }) => {
+  const [val, setVal] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (reduce) {
+      setVal(to);
+      return;
+    }
+    const controls = animate(0, to, {
+      duration: 0.9,
+      delay,
+      ease: "easeOut",
+      onUpdate: (v) => setVal(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [to, reduce, delay]);
+  return <>{val}</>;
+};
 
 /** Controlo de dicas grátis diárias (5/dia). Persiste em localStorage. */
 const DICAS_KEY = "kwendi_dicas_diarias_v1";
@@ -392,6 +415,19 @@ const LessonScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
+  // Celebra a conclusão: som de conquista + confetti (desligado com reduce-motion).
+  useEffect(() => {
+    if (!done) return;
+    playAchievement();
+    if (reduceMotion) return;
+    confetti({
+      particleCount: 120,
+      spread: 80,
+      origin: { y: 0.6 },
+      colors: CONFETTI_CORES,
+    });
+  }, [done, reduceMotion]);
+
   /* Avança para o próximo passo do script (usa Script). */
   const avancarScript = (certo: boolean, contaComoAcerto: boolean) => {
     setDicaAtiva(false);
@@ -428,35 +464,84 @@ const LessonScreen = () => {
         style={{ minHeight: "100dvh" }}
       >
         <div className="mx-auto flex w-full max-w-sm flex-col items-center">
-          <motion.div
-            initial={reduceMotion ? false : { scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={reduceMotion ? { duration: 0 } : { type: "spring", duration: 0.6 }}
-            className="mb-6 grid h-24 w-24 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]"
+          <div className="relative mb-6 grid h-24 w-24 place-items-center">
+            {!reduceMotion && (
+              <motion.span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-k-pill border-4 border-k-green-500"
+                animate={{ scale: [1, 1.35], opacity: [0.55, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+              />
+            )}
+            <motion.div
+              initial={reduceMotion ? false : { scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 420, damping: 16 }
+              }
+              className="grid h-24 w-24 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]"
+            >
+              <Check className="h-14 w-14" strokeWidth={4} aria-hidden />
+            </motion.div>
+          </div>
+          <motion.h1
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24, delay: 0.1 }}
+            className="k-h1 mb-2 text-k-ink"
           >
-            <Check className="h-14 w-14" strokeWidth={4} aria-hidden />
-          </motion.div>
-          <h1 className="k-h1 mb-2 text-k-ink">Lição completa!</h1>
-          <p className="k-body mb-8 text-k-ink-muted">
+            Lição completa!
+          </motion.h1>
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24, delay: 0.16 }}
+            className="k-body mb-8 text-k-ink-muted"
+          >
             Acertaste {correctCount} de {total} perguntas.
-          </p>
+          </motion.p>
 
           <div className="mb-8 grid w-full grid-cols-2 gap-3">
-            <Card className="p-4 text-center">
-              <p className="k-overline text-k-yellow-700">
-                XP ganho{dobrador ? " · ×2" : ""}
-              </p>
-              <p className="k-h2 k-num mt-1 text-k-ink">{xp}</p>
-            </Card>
-            <Card className="p-4 text-center">
-              <p className="k-overline text-k-red-700">Precisão</p>
-              <p className="k-h2 k-num mt-1 text-k-ink">{precisao}%</p>
-            </Card>
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22, delay: 0.24 }}
+            >
+              <Card className="p-4 text-center">
+                <p className="k-overline text-k-yellow-700">
+                  XP ganho{dobrador ? " · ×2" : ""}
+                </p>
+                <p className="k-h2 k-num mt-1 text-k-ink">
+                  <CountUp to={xp} reduce={reduceMotion} delay={0.45} />
+                </p>
+              </Card>
+            </motion.div>
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22, delay: 0.32 }}
+            >
+              <Card className="p-4 text-center">
+                <p className="k-overline text-k-red-700">Precisão</p>
+                <p className="k-h2 k-num mt-1 text-k-ink">
+                  <CountUp to={precisao} reduce={reduceMotion} delay={0.55} />%
+                </p>
+              </Card>
+            </motion.div>
           </div>
 
-          <Button block size="lg" onClick={() => navigate("/home")}>
-            Continuar
-          </Button>
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24, delay: 0.4 }}
+            className="w-full"
+          >
+            <Button block size="lg" onClick={() => navigate("/home")}>
+              Continuar
+            </Button>
+          </motion.div>
         </div>
         <StreakOverlay
           aberto={streakOverlay.aberto}
@@ -551,7 +636,17 @@ const LessonScreen = () => {
         </div>
       )}
 
-      <div key={index} className="flex flex-1 flex-col">
+      <motion.div
+        key={index}
+        initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 300, damping: 26 }
+        }
+        className="flex flex-1 flex-col"
+      >
         {passo.tipo === "aprender" && (
           <AprenderPasso passo={passo} onContinuar={() => avancarScript(true, false)} />
         )}
@@ -606,7 +701,7 @@ const LessonScreen = () => {
         {passo.tipo === "preencher_letras" && (
           <PreencherLetrasPasso passo={passo} onResolved={(c) => avancarScript(c, true)} />
         )}
-      </div>
+      </motion.div>
     </motion.div>
   );
 };

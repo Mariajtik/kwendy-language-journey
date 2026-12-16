@@ -77,20 +77,31 @@ function estadoOpcao({
   return "idle";
 }
 
-const IconeEstado = ({ estado }: { estado: EstadoOpcao }) => {
+const IconeEstado = ({ estado, reduce }: { estado: EstadoOpcao; reduce: boolean }) => {
+  let icone: React.ReactNode = null;
   if (estado === "correct" || estado === "done") {
-    return <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
+    icone = <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
+  } else if (estado === "wrong") {
+    icone = <XIcon className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
+  } else if (estado === "hint") {
+    icone = <Lightbulb className="h-5 w-5 shrink-0" aria-hidden />;
+  } else if (estado === "selected") {
+    icone = <span className="h-2.5 w-2.5 shrink-0 rounded-k-pill bg-current" aria-hidden />;
   }
-  if (estado === "wrong") {
-    return <XIcon className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />;
-  }
-  if (estado === "hint") {
-    return <Lightbulb className="h-5 w-5 shrink-0" aria-hidden />;
-  }
-  if (estado === "selected") {
-    return <span className="h-2.5 w-2.5 shrink-0 rounded-k-pill bg-current" aria-hidden />;
-  }
-  return null;
+  if (!icone) return null;
+  return (
+    <motion.span
+      key={estado}
+      className="inline-flex shrink-0"
+      initial={reduce ? false : { scale: 0, rotate: -20 }}
+      animate={{ scale: 1, rotate: 0 }}
+      transition={
+        reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }
+      }
+    >
+      {icone}
+    </motion.span>
+  );
 };
 
 const BotaoOpcao = ({
@@ -107,18 +118,31 @@ const BotaoOpcao = ({
   pressed?: boolean;
   className?: string;
   children: React.ReactNode;
-}) => (
-  <button
-    type="button"
-    disabled={disabled}
-    onClick={onClick}
-    aria-pressed={pressed}
-    className={cn(OPCAO_BASE, OPCAO_ESTADO[estado], className)}
-  >
-    <span className="min-w-0 flex-1">{children}</span>
-    <IconeEstado estado={estado} />
-  </button>
-);
+}) => {
+  const reduce = useReducedMotion() ?? false;
+  const animacao = reduce
+    ? undefined
+    : estado === "correct" || estado === "done"
+      ? { scale: [1, 1.05, 1], x: 0 }
+      : estado === "wrong"
+        ? { x: [0, -8, 8, -6, 6, 0], scale: 1 }
+        : { scale: 1, x: 0 };
+  return (
+    <motion.button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-pressed={pressed}
+      whileTap={disabled || reduce ? undefined : { scale: 0.97, y: 2 }}
+      animate={animacao}
+      transition={{ duration: reduce ? 0 : 0.4 }}
+      className={cn(OPCAO_BASE, OPCAO_ESTADO[estado], className)}
+    >
+      <span className="min-w-0 flex-1">{children}</span>
+      <IconeEstado estado={estado} reduce={reduce} />
+    </motion.button>
+  );
+};
 
 /** Espaço fixo para feedback: o CTA não se mexe quando a resposta aparece. */
 function FeedbackSlot({
@@ -128,6 +152,7 @@ function FeedbackSlot({
   tom?: "certo" | "errado";
   children?: React.ReactNode;
 }) {
+  const reduce = useReducedMotion() ?? false;
   return (
     <div
       aria-live="polite"
@@ -139,8 +164,21 @@ function FeedbackSlot({
       )}
     >
       {tom && (
-        <>
-          <span
+        <motion.div
+          key={tom}
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            reduce ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 22 }
+          }
+          className="flex w-full items-center gap-2.5"
+        >
+          <motion.span
+            initial={reduce ? false : { scale: 0, rotate: -20 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={
+              reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }
+            }
             className={cn(
               "grid h-8 w-8 shrink-0 place-items-center rounded-k-pill",
               tom === "certo" ? "bg-k-green-500 text-k-green-800" : "bg-k-red-600 text-white",
@@ -152,9 +190,9 @@ function FeedbackSlot({
             ) : (
               <XIcon className="h-5 w-5" strokeWidth={3} />
             )}
-          </span>
+          </motion.span>
           <p className="min-w-0 flex-1 text-sm font-extrabold">{children}</p>
-        </>
+        </motion.div>
       )}
     </div>
   );
@@ -168,22 +206,26 @@ const AudioCircle = ({
   onClick: () => void;
   label?: string;
   className?: string;
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    aria-label={label}
-    className={cn(
-      "grid h-20 w-20 shrink-0 place-items-center rounded-k-pill bg-k-blue-500 text-k-blue-700 shadow-[0_5px_0_hsl(var(--k-blue-700))]",
-      "transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:brightness-95 active:translate-y-1 active:shadow-none",
-      "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
-      "motion-reduce:transition-none motion-reduce:active:translate-y-0",
-      className,
-    )}
-  >
-    <Volume2 className="h-10 w-10" aria-hidden />
-  </button>
-);
+}) => {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      whileTap={reduce ? undefined : { scale: 0.94, y: 4 }}
+      whileHover={reduce ? undefined : { y: -2 }}
+      className={cn(
+        "grid h-20 w-20 shrink-0 place-items-center rounded-k-pill bg-k-blue-500 text-k-blue-700 shadow-[0_5px_0_hsl(var(--k-blue-700))]",
+        "transition-[box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:brightness-95 active:shadow-none",
+        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+        className,
+      )}
+    >
+      <Volume2 className="h-10 w-10" aria-hidden />
+    </motion.button>
+  );
+};
 
 const OuvirLink = ({
   onClick,
@@ -233,37 +275,61 @@ export const AprenderPasso = ({
 }: {
   passo: Extract<Passo, { tipo: "aprender" }>;
   onContinuar: () => void;
-}) => (
-  <div className="flex flex-1 flex-col items-center text-center">
-    <p className="k-overline mb-3 text-k-ink-subtle">Palavra nova</p>
-    <Card tone="raised" className="mb-4 w-full p-6">
-      <p className="k-h1 text-k-ink leading-tight">{passo.umbundu}</p>
-      <p className="k-body mt-2 text-k-ink-muted">{passo.pt}</p>
-      {passo.exemplo && (
-        <p className="k-body-sm mt-3 border-t border-k-line pt-3 italic text-k-ink-muted">
-          {passo.exemplo}
-        </p>
-      )}
-      <div className="mt-4 flex justify-center">
-        <OuvirPill onClick={() => falar(passo.umbundu)}>Ouvir</OuvirPill>
-      </div>
-    </Card>
-    <Button block onClick={onContinuar} className="mt-auto">
-      Entendi
-    </Button>
-  </div>
-);
+}) => {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <div className="flex flex-1 flex-col items-center text-center">
+      <p className="k-overline mb-3 text-k-ink-subtle">Palavra nova</p>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 24, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={
+          reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 20 }
+        }
+        className="mb-4 w-full"
+      >
+        <Card tone="raised" className="w-full p-6">
+          <p className="k-h1 text-k-ink leading-tight">{passo.umbundu}</p>
+          <p className="k-body mt-2 text-k-ink-muted">{passo.pt}</p>
+          {passo.exemplo && (
+            <p className="k-body-sm mt-3 border-t border-k-line pt-3 italic text-k-ink-muted">
+              {passo.exemplo}
+            </p>
+          )}
+          <div className="mt-4 flex justify-center">
+            <OuvirPill onClick={() => falar(passo.umbundu)}>Ouvir</OuvirPill>
+          </div>
+        </Card>
+      </motion.div>
+      <Button block onClick={onContinuar} className="mt-auto">
+        Entendi
+      </Button>
+    </div>
+  );
+};
 
 /* -------------------- Diálogo -------------------- */
 
-const FalaBalao = ({ fala, invertido }: { fala: Fala; invertido: boolean }) => {
+const FalaBalao = ({
+  fala,
+  invertido,
+  delay = 0,
+}: {
+  fala: Fala;
+  invertido: boolean;
+  delay?: number;
+}) => {
   const info = PERSONAGENS[fala.personagem];
   const reduce = useReducedMotion() ?? false;
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, x: invertido ? 20 : -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: reduce ? 0 : 0.2 }}
+      initial={reduce ? false : { opacity: 0, x: invertido ? 20 : -20, y: 8 }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 340, damping: 24, delay }
+      }
       className={cn("flex gap-2", invertido && "flex-row-reverse")}
     >
       {info.avatar ? (
@@ -310,7 +376,12 @@ export const DialogoPasso = ({
       <p className="k-overline mb-3 text-k-ink-subtle">Diálogo</p>
       <div className="mb-4 space-y-3">
         {passo.falas.map((f, i) => (
-          <FalaBalao key={i} fala={f} invertido={f.personagem !== primeiro} />
+          <FalaBalao
+            key={i}
+            fala={f}
+            invertido={f.personagem !== primeiro}
+            delay={i * 0.09}
+          />
         ))}
       </div>
       <Button block onClick={onContinuar} className="mt-auto">
@@ -500,6 +571,7 @@ function MontarBancoPasso({
   respostaErrada: string;
   onResolved: (certo: boolean) => void;
 }) {
+  const reduce = useReducedMotion() ?? false;
   const banco = useMemo(() => {
     const arr = [...alvo.split(" "), ...(distratores ?? [])];
     return arr
@@ -526,7 +598,17 @@ function MontarBancoPasso({
       <p className="k-overline mb-3 text-k-ink-subtle">{header}</p>
       {prompt}
       {audio && <AudioCircle onClick={() => falar(audio)} className="mb-4 self-center" />}
-      <div
+      <motion.div
+        animate={
+          reduce
+            ? undefined
+            : checked && !certo
+              ? { x: [0, -8, 8, -6, 6, 0], scale: 1 }
+              : checked && certo
+                ? { scale: [1, 1.02, 1], x: 0 }
+                : { x: 0, scale: 1 }
+        }
+        transition={{ duration: reduce ? 0 : 0.4 }}
         className={cn(
           "mb-3 flex min-h-[4rem] flex-wrap gap-2 rounded-k-md border-2 border-dashed p-3",
           checked
@@ -539,36 +621,48 @@ function MontarBancoPasso({
         {escolhidos.length === 0 && (
           <p className="text-sm text-k-ink-subtle">Toca nas palavras para montar…</p>
         )}
-        {escolhidos.map((id) => (
-          <button
-            key={id}
-            type="button"
-            disabled={checked}
-            onClick={() => toggle(id)}
-            className="inline-flex min-h-12 items-center rounded-k-sm border-2 border-k-line bg-k-surface px-3 text-sm font-extrabold text-k-ink shadow-k-rest focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:shadow-none"
-          >
-            {banco.find((b) => b.id === id)!.palavra}
-          </button>
-        ))}
-      </div>
+        <AnimatePresence initial={false}>
+          {escolhidos.map((id) => (
+            <motion.button
+              key={id}
+              layout={!reduce}
+              type="button"
+              disabled={checked}
+              onClick={() => toggle(id)}
+              initial={reduce ? false : { opacity: 0, scale: 0.7, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7, y: 8 }}
+              transition={
+                reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 24 }
+              }
+              whileTap={reduce || checked ? undefined : { scale: 0.94 }}
+              className="inline-flex min-h-12 items-center rounded-k-sm border-2 border-k-line bg-k-surface px-3 text-sm font-extrabold text-k-ink shadow-k-rest focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:shadow-none"
+            >
+              {banco.find((b) => b.id === id)!.palavra}
+            </motion.button>
+          ))}
+        </AnimatePresence>
+      </motion.div>
       <div className="mb-2 flex flex-wrap gap-2">
         {banco.map((b) => {
           const usado = escolhidos.includes(b.id);
           return (
-            <button
+            <motion.button
               key={b.id}
               type="button"
               disabled={usado || checked}
               onClick={() => toggle(b.id)}
+              whileTap={usado || checked || reduce ? undefined : { scale: 0.94, y: 2 }}
+              whileHover={usado || checked || reduce ? undefined : { y: -2 }}
               className={cn(
-                "inline-flex min-h-12 items-center rounded-k-sm border-2 px-3 text-sm font-extrabold transition-[background-color,box-shadow,transform] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none",
+                "inline-flex min-h-12 items-center rounded-k-sm border-2 px-3 text-sm font-extrabold transition-[background-color,box-shadow] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none",
                 usado
                   ? "border-k-line bg-k-sunken text-k-ink-subtle shadow-none"
-                  : "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+                  : "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper",
               )}
             >
               {b.palavra}
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -679,30 +773,40 @@ export const FalarPasso = ({
         </OuvirLink>
       </Card>
 
-      <motion.button
-        type="button"
-        onClick={handleClique}
-        disabled={aAvaliar}
-        aria-label={gravando ? "Parar gravação" : "Gravar pronúncia"}
-        whileTap={reduce ? undefined : { scale: 0.94 }}
-        animate={gravando && !reduce ? { scale: [1, 1.06, 1] } : { scale: 1 }}
-        transition={gravando && !reduce ? { duration: 1.2, repeat: Infinity } : undefined}
-        className={cn(
-          "grid h-24 w-24 place-items-center rounded-k-pill transition-colors duration-kbase ease-[var(--k-ease-standard)] disabled:opacity-60",
-          "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
-          gravando
-            ? "bg-k-red-600 text-white shadow-[0_6px_0_hsl(var(--k-red-700))]"
-            : "bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]",
+      <div className="relative grid place-items-center">
+        {gravando && !reduce && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-k-pill border-4 border-k-red-600"
+            animate={{ scale: [1, 1.35], opacity: [0.55, 0] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut" }}
+          />
         )}
-      >
-        {aAvaliar ? (
-          <Loader2 className="h-9 w-9 animate-spin motion-reduce:animate-none" aria-hidden />
-        ) : gravando ? (
-          <Square className="h-9 w-9" aria-hidden />
-        ) : (
-          <Mic className="h-10 w-10" aria-hidden />
-        )}
-      </motion.button>
+        <motion.button
+          type="button"
+          onClick={handleClique}
+          disabled={aAvaliar}
+          aria-label={gravando ? "Parar gravação" : "Gravar pronúncia"}
+          whileTap={reduce ? undefined : { scale: 0.94, y: 3 }}
+          animate={gravando && !reduce ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+          transition={gravando && !reduce ? { duration: 1.2, repeat: Infinity } : undefined}
+          className={cn(
+            "grid h-24 w-24 place-items-center rounded-k-pill transition-colors duration-kbase ease-[var(--k-ease-standard)] disabled:opacity-60",
+            "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+            gravando
+              ? "bg-k-red-600 text-white shadow-[0_6px_0_hsl(var(--k-red-700))]"
+              : "bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))]",
+          )}
+        >
+          {aAvaliar ? (
+            <Loader2 className="h-9 w-9 animate-spin motion-reduce:animate-none" aria-hidden />
+          ) : gravando ? (
+            <Square className="h-9 w-9" aria-hidden />
+          ) : (
+            <Mic className="h-10 w-10" aria-hidden />
+          )}
+        </motion.button>
+      </div>
 
       {match !== null && (
         <motion.div
@@ -1099,6 +1203,7 @@ export const PreencherLacunaPasso = ({
 }) => {
   const [sel, setSel] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const reduce = useReducedMotion() ?? false;
   const partes = passo.frase.split("___");
 
   return (
@@ -1112,9 +1217,17 @@ export const PreencherLacunaPasso = ({
               &nbsp;&nbsp;&nbsp;
             </span>
           ) : (
-            <span className="mx-1 inline-block rounded-k-sm border-2 border-k-red-600 bg-k-red-50 px-2 font-extrabold text-k-red-700">
+            <motion.span
+              key={sel}
+              initial={reduce ? false : { opacity: 0, scale: 0.7, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={
+                reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 20 }
+              }
+              className="mx-1 inline-block rounded-k-sm border-2 border-k-red-600 bg-k-red-50 px-2 font-extrabold text-k-red-700"
+            >
               {passo.opcoes[sel]}
-            </span>
+            </motion.span>
           )}
           {partes[1]}
         </p>
@@ -1229,6 +1342,7 @@ export const PreencherLetrasPasso = ({
   onResolved: (certo: boolean) => void;
 }) => {
   const chars = useMemo(() => [...passo.mascara], [passo.mascara]);
+  const reduce = useReducedMotion() ?? false;
   const numBlanks = passo.letras.length;
   const [values, setValues] = useState<string[]>(() => Array(numBlanks).fill(""));
   const [checked, setChecked] = useState(false);
@@ -1285,30 +1399,44 @@ export const PreencherLetrasPasso = ({
               checked && normalizar(v) !== normalizar(passo.letras[idx] ?? "");
             const showOk = checked && !showWrong;
             return (
-              <input
+              <motion.span
                 key={i}
-                ref={(el) => {
-                  inputRefs.current[idx] = el;
-                }}
-                value={v}
-                disabled={checked}
-                onChange={(e) => setLetra(idx, e.target.value)}
-                onKeyDown={(e) => handleKey(idx, e)}
-                maxLength={1}
-                inputMode="text"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-label={`Letra ${idx + 1}`}
-                className={cn(
-                  "k-h2 h-12 w-12 rounded-k-sm border-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
-                  showOk
-                    ? "border-k-green-500 bg-k-green-50 text-k-green-800"
+                className="inline-flex"
+                animate={
+                  reduce
+                    ? undefined
                     : showWrong
-                      ? "border-k-red-600 bg-k-red-50 text-k-red-700"
-                      : "border-k-line bg-k-surface text-k-ink shadow-k-rest",
-                )}
-              />
+                      ? { x: [0, -6, 6, -4, 4, 0] }
+                      : showOk
+                        ? { scale: [1, 1.14, 1], x: 0 }
+                        : { x: 0, scale: 1 }
+                }
+                transition={{ duration: reduce ? 0 : 0.4 }}
+              >
+                <input
+                  ref={(el) => {
+                    inputRefs.current[idx] = el;
+                  }}
+                  value={v}
+                  disabled={checked}
+                  onChange={(e) => setLetra(idx, e.target.value)}
+                  onKeyDown={(e) => handleKey(idx, e)}
+                  maxLength={1}
+                  inputMode="text"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-label={`Letra ${idx + 1}`}
+                  className={cn(
+                    "k-h2 h-12 w-12 rounded-k-sm border-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+                    showOk
+                      ? "border-k-green-500 bg-k-green-50 text-k-green-800"
+                      : showWrong
+                        ? "border-k-red-600 bg-k-red-50 text-k-red-700"
+                        : "border-k-line bg-k-surface text-k-ink shadow-k-rest",
+                  )}
+                />
+              </motion.span>
             );
           }
           if (/\s/.test(c)) return <span key={i} className="w-2" />;

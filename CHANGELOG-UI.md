@@ -366,3 +366,12 @@ Not changed on Home
 
 - `LojaScreen` and the loja components moved to tokens: paper shell `max-w-3xl`, sticky token header, 48 dp back/mochila buttons, token tabs (category colour as a dot), `Button` primitives in all dialogs, token premium cards (`k-brown-700` with `k-surface` text), `k-*` type scale, focus rings and `useReducedMotion`.
 - Item card buy button uses `k-green-500`/`k-green-800` (AA), not white on the item hue. Legacy `bg-card`, raw hex, `rgba()` and `hsl(15 90% 50%)` gradients are gone. Copy, prices, purchase flow and routes did not change.
+
+## Lesson — game animation (done)
+
+- `LessonScreen`: each step enters with a spring fade-up. The completion screen plays the achievement sound and fires confetti (same pattern as `HistoriaFimScreen`), the green tick pops in over a pulsing ring, the title, score cards and button rise in one by one, and XP and precision count up.
+- `PassoComponents`: answer options press down like 3D buttons; a right answer or a matched pair pulses and a wrong pick shakes; the tick, cross or hint icon pops in. The feedback slot slides up without moving the CTA.
+- Word bank: chosen words pop into the sentence tray, reorder with layout, and the tray shakes on a wrong sentence and pulses on a right one. Bank tiles lift on hover and press on tap.
+- `AprenderPasso` cards, dialogue bubbles (staggered), the selected gap word and the missing-letter inputs (pulse when right, shake when wrong) animate the same way.
+- Audio button presses down; the record button shows an expanding ring while it listens. `PalavraTocavel` words press slightly on tap.
+- Every motion checks `useReducedMotion`. Confetti colours stay as a plain hex array because the canvas needs plain colour values. Copy, rewards, lives, streak and step logic did not change.

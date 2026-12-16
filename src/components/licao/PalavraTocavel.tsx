@@ -28,17 +28,18 @@ const PalavraTocavel = ({ umbundu, texto, ptFallback, className = "" }: Props) =
 
   return (
     <span className="relative inline-block">
-      <button
+      <motion.button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           setAberto((v) => !v);
         }}
+        whileTap={reduce ? undefined : { scale: 0.94, y: 1 }}
         className={`rounded-k-sm font-extrabold underline decoration-dotted underline-offset-4 decoration-k-red-600 transition-colors hover:decoration-k-red-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none ${className}`}
         style={{ color: "inherit" }}
       >
         {texto ?? umbundu}
-      </button>
+      </motion.button>
 
       <AnimatePresence>
         {aberto && (
