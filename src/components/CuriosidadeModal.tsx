@@ -2,7 +2,7 @@
  * CuriosidadeModal — modal fullscreen estilo Airbnb/Apple Music.
  */
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { X, Quote } from "lucide-react";
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
 import { useMissoes } from "@/hooks/useMissoes";
@@ -14,7 +14,6 @@ interface Props {
 }
 
 const CuriosidadeModal = ({ item, onClose }: Props) => {
-  const reduce = useReducedMotion() ?? false;
   const cat = CATEGORIAS[item.categoria];
   const color = `hsl(var(${cat.token}))`;
   const { registrarAcao, desbloquearConquista } = useMissoes();
@@ -50,15 +49,15 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 overflow-y-auto bg-k-paper"
+      className="fixed inset-0 z-50 bg-background overflow-y-auto"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduce ? 0 : 0.2 }}
+      transition={{ duration: 0.2 }}
     >
       {/* Hero */}
       <motion.div
-        layoutId={reduce ? undefined : `cur-hero-${item.id}`}
+        layoutId={`cur-hero-${item.id}`}
         className="relative w-full"
         style={{
           height: 320,
@@ -69,38 +68,43 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
           <img
             src={item.imagem}
             alt={item.titulo}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover"
           />
         )}
         <div
-          aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, hsl(var(--k-scrim) / 0.2) 0%, transparent 40%, hsl(var(--k-scrim) / 0.75) 100%)",
+              "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 40%, rgba(0,0,0,0.7) 100%)",
           }}
         />
 
         {/* Close */}
         <button
-          type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute left-4 top-4 grid h-12 w-12 place-items-center rounded-k-pill bg-k-scrim/35 text-k-surface backdrop-blur transition-colors hover:bg-k-scrim/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
+          className="absolute top-4 left-4 w-10 h-10 rounded-full flex items-center justify-center text-white transition-transform active:scale-90"
+          style={{
+            background: "rgba(255,255,255,0.2)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+          }}
         >
-          <X className="h-5 w-5" aria-hidden />
+          <X className="w-5 h-5" />
         </button>
 
         {/* Title block */}
-        <div className="absolute bottom-5 left-5 right-5 text-k-surface">
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-k-pill bg-k-surface px-3 py-1.5 k-overline text-k-ink">
-            <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-k-pill" style={{ background: color }} />
+        <div className="absolute bottom-5 left-5 right-5 text-white">
+          <span
+            className="inline-block px-3 py-1 rounded-full text-[10px] font-extrabold tracking-widest uppercase mb-2"
+            style={{ background: color, color: "#fff" }}
+          >
             {cat.label}
           </span>
-          <h1 className="k-h1 leading-tight">
+          <h1 className="text-3xl font-extrabold leading-tight drop-shadow-md">
             {item.titulo}
           </h1>
-          <p className="k-body-sm mt-1 text-k-surface/95">
+          <p className="text-sm font-bold opacity-95 mt-1 drop-shadow">
             {item.subtitulo}
           </p>
         </div>
@@ -108,31 +112,45 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
 
       {/* Content */}
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: reduce ? 0 : 0.12, duration: reduce ? 0 : 0.3 }}
-        className="mx-auto max-w-2xl px-4 pb-24 pt-8 sm:px-6"
+        transition={{ delay: 0.15, duration: 0.3 }}
+        className="px-6 py-8 max-w-2xl mx-auto pb-24"
       >
-        <p className="k-body mb-8 leading-relaxed text-k-ink">
+        <p className="text-base text-foreground leading-relaxed font-medium mb-8">
           {item.resumo}
         </p>
 
         {item.sections.map((s) => (
           <section key={s.heading} className="mb-7">
-            <h2 className="k-overline mb-2 flex items-center gap-2 text-k-ink-muted">
-              <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-k-pill" style={{ background: color }} />
+            <h2
+              className="text-xs font-extrabold tracking-widest uppercase mb-2"
+              style={{ color }}
+            >
               {s.heading}
             </h2>
-            <p className="k-body leading-relaxed text-k-ink">
+            <p className="text-[15px] text-foreground leading-relaxed">
               {s.body}
             </p>
           </section>
         ))}
 
         {item.destaque && (
-          <div className="mt-8 flex items-start gap-3 rounded-k-lg border border-k-line bg-k-brown-50 p-5">
-            <Quote className="mt-0.5 h-5 w-5 flex-shrink-0 text-k-brown-700" aria-hidden />
-            <p className="k-body font-extrabold italic leading-snug text-k-ink">
+          <div
+            className="mt-8 p-5 rounded-3xl flex items-start gap-3"
+            style={{
+              background: `hsl(var(${cat.token}) / 0.1)`,
+              border: `2px solid hsl(var(${cat.token}) / 0.3)`,
+            }}
+          >
+            <Quote
+              className="w-5 h-5 flex-shrink-0 mt-0.5"
+              style={{ color }}
+            />
+            <p
+              className="text-base font-extrabold italic leading-snug"
+              style={{ color }}
+            >
               {item.destaque}
             </p>
           </div>

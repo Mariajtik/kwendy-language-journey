@@ -24,7 +24,7 @@ const HistoriasScreen = () => {
     <motion.div
       className="app-shell app-shell--wide k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
@@ -48,11 +48,24 @@ const HistoriasScreen = () => {
                 if (acessivel) nav(`/historias/${h.id}`);
                 else nav("/loja");
               }}
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0 : 0.32, delay: reduce ? 0 : i * 0.06 }}
-              whileTap={reduce ? undefined : { scale: 0.98 }}
-              className="relative overflow-hidden rounded-k-lg text-left transition-transform duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:opacity-70"
+              initial={reduce ? false : { opacity: 0, y: 24, rotate: i % 2 === 0 ? -1.5 : 1.5 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 240, damping: 20, delay: i * 0.07 }
+              }
+              whileHover={
+                reduce
+                  ? undefined
+                  : { y: -3, boxShadow: `0 8px 0 hsl(${h.corEscura})` }
+              }
+              whileTap={
+                reduce
+                  ? undefined
+                  : { y: 3, scale: 0.985, boxShadow: `0 1px 0 hsl(${h.corEscura})` }
+              }
+              className="group relative overflow-hidden rounded-k-lg text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:opacity-70"
               style={{
                 background: `linear-gradient(135deg, hsl(${h.cor}) 0%, hsl(${h.corEscura}) 100%)`,
                 boxShadow: `0 5px 0 hsl(${h.corEscura})`,
@@ -63,7 +76,7 @@ const HistoriasScreen = () => {
                   <img
                     src={h.imagem}
                     alt={h.titulo}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
                     style={{ filter: acessivel ? "none" : "grayscale(0.8)" }}
                   />
                 </div>

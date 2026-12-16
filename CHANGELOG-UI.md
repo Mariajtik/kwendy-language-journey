@@ -349,10 +349,18 @@ Not changed on Home
 - `HistoriasScreen` moved to the paper shell (`max-w-3xl`, two columns on `sm+`), `k-h1`/`k-h3`/`k-caption` type, 48 dp targets, focus ring and `useReducedMotion` on the stagger and tap.
 - Story card gradients and 3D edges still use the per-story `cor` values from `src/data/historias.ts` (data-driven HSL). Overlays and text use `k-surface` and `k-scrim`. Data, prices, routes and copy did not change.
 
-## Curiosidades (done)
+## Curiosidades (old visual restored)
 
-- `CuriosidadesScreen`, `CuriosidadeCard` and `CuriosidadeModal` moved to tokens: paper shell `max-w-3xl`, token search field and filter chips (48 dp; category colour is a dot, active chip is `k-ink`/`k-paper` for AA), token card, "Saber mais" red pill, modal hero and quote block in `k-brown-50`.
-- Category tints still come from `CATEGORIAS[].token` (data-driven). Modal close button is 48 dp. Motion respects `useReducedMotion`. Logic, read-count and copy did not change.
+- `CuriosidadesScreen`, `CuriosidadeCard` and `CuriosidadeModal` are back to the visual before the token pass: full-width grid up to 3 columns, category-coloured chips, photo cards with the colour badge, coloured "Saber mais" pill and the original modal. The user prefers this look.
+- Logic, read-count and copy did not change.
+
+## Histórias — game animation (done)
+
+- `HistoriasScreen`: cards enter with a spring and a small tilt, lift on hover and press down like a 3D game button; the photo zooms on hover. Reduced motion removes all of it.
+- `HistoriaDetalheScreen`: hero photo zooms out on open, title, chips, synopsis, reward and the "Começar a ler" button rise in one by one; the button lifts on hover and drops on press.
+- `HistoriaLeituraScreen`: chapters turn like a page (slide and 3D tilt, direction follows Anterior/Próximo), paragraphs fade up in order, the progress bar springs forward, the vocabulary panel pops in with staggered word rows, and the footer buttons press down.
+- `HistoriaFimScreen`: quiz options press down; the right answer pulses and a wrong pick shakes; the tick or cross pops in; a question progress bar slides; the reward screen plays the achievement sound, fires confetti, pulses the trophy, counts XP and diamonds up, and drops the reward cards in one by one.
+- All motion checks `useReducedMotion`. Confetti colours stay as a plain hex array because the canvas needs plain colour values. Copy, rewards, routes and quiz logic did not change.
 
 ## Loja (done)
 
