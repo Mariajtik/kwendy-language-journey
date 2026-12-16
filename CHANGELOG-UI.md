@@ -419,3 +419,14 @@ Not changed on Home
 - `ConquistaModal` and `RecompensaModal`: real lucide icons replace the ✓ glyph and the party emoji; category chip text uses the deeper hue for AA.
 - `MissoesScreen`: removed the ✓ glyph from the reward title.
 - No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.
+
+## Auth flows — polish (done)
+
+- `SignupFlow`: the country list uses ISO code tiles in `PickerSheet` (no flag emoji), `PickerSheet` option type changed from `flag` to `iso`. Reduced motion disables the step slide and the success pop. Default avatar choices have a 48 dp target and a focus ring. Copy, steps and logic did not change.
+- `AuthOtpScreen`: token-only layout, 48 dp back and retry buttons, token OTP inputs, `Button` for confirm, error card with tokens and reduced motion.
+- `VerifyEmailScreen`: token-only layout, 48 dp back button, `Button` for resend and confirm, token OTP slots and reduced motion.
+- `ForgotPasswordScreen` and `ResetPasswordScreen`: token-only layout, 48 dp back buttons, `Button` for the main actions, green success plate and reduced motion.
+- `AuthCallbackScreen`: token-only layout, icon plate for the spinner, `motion-reduce` spinner and reduced motion.
+- `PasswordInput`: token colours for the strength meter, deeper text colours for AA, 48 dp show/hide button with focus ring.
+- `SocialAuthButtons`: token 3D buttons, 48 dp targets, focus rings and `motion-reduce` spinner. Brand logo SVGs keep their colours.
+- No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.

@@ -8,12 +8,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Loader2, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrCreateDeviceId } from "@/lib/deviceTrust";
 import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/kwendi/Button";
+import { cn } from "@/lib/utils";
 
 type Purpose = "login" | "password_change" | "email_change" | "account_delete";
 
@@ -52,6 +54,7 @@ function translateError(code: string): string {
 const AuthOtpScreen = () => {
   const nav = useNavigate();
   const loc = useLocation();
+  const reduce = useReducedMotion() ?? false;
   const { user, signOut } = useAuth();
   const state = (loc.state ?? {}) as LocationState;
   const purpose: Purpose = state.purpose ?? "login";
@@ -196,60 +199,63 @@ const AuthOtpScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--form flex flex-col px-6 py-6"
+      className="k-paper-grain app-shell app-shell--form flex flex-col px-5 py-6"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.3 }}
     >
       <button
+        type="button"
         onClick={() => nav(-1)}
-        className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-4"
         aria-label="Voltar"
+        className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-ink transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
       >
-        <ArrowLeft className="w-5 h-5" />
+        <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
       </button>
 
-      <div className="flex-1 flex flex-col items-center justify-center text-center max-w-sm mx-auto w-full">
-        <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
-          style={{ background: "hsl(var(--primary) / 0.12)" }}
-        >
-          <Mail className="w-8 h-8 text-primary" />
-        </div>
-        <h1 className="text-2xl font-extrabold mb-2">{titles[purpose]}</h1>
+      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center text-center">
+        <span className="mb-6 grid h-16 w-16 place-items-center rounded-k-md border-2 border-k-line bg-k-red-50 text-k-red-700 shadow-k-rest">
+          <Mail className="h-8 w-8" strokeWidth={2.5} aria-hidden />
+        </span>
+        <h1 className="k-h1 mb-2 text-k-ink">{titles[purpose]}</h1>
         {initialSendState === "sending" && (
-          <p className="text-sm text-muted-foreground mb-6 flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> A enviar código para{" "}
-            <span className="font-semibold">{email}</span>…
+          <p className="k-body-sm mb-6 flex items-center gap-2 text-k-ink-muted">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> A enviar código para{" "}
+            <span className="font-extrabold text-k-ink">{email}</span>…
           </p>
         )}
         {initialSendState === "sent" && (
-          <p className="text-sm text-muted-foreground mb-6">
+          <p className="k-body-sm mb-6 text-k-ink-muted">
             Enviámos um código de 6 dígitos para{" "}
-            <span className="font-semibold">{email}</span>.
+            <span className="font-extrabold text-k-ink">{email}</span>.
           </p>
         )}
         {initialSendState === "error" && (
-          <div className="w-full mb-6 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-left">
-            <p className="text-sm text-destructive font-semibold mb-2">Falha ao enviar o código</p>
-            <p className="text-xs text-muted-foreground mb-3">{initialError}</p>
+          <div className="mb-6 w-full rounded-k-md border-2 border-k-red-500 bg-k-red-50 p-4 text-left">
+            <p className="k-body-sm mb-1 font-extrabold text-k-red-700">Falha ao enviar o código</p>
+            <p className="k-caption mb-2 text-k-ink-muted">{initialError}</p>
             <button
+              type="button"
               onClick={() => void sendCode(true)}
-              className="inline-flex items-center gap-2 text-sm font-bold text-primary"
+              className="inline-flex min-h-12 items-center gap-2 rounded-k-sm px-1 k-body-sm font-extrabold text-k-red-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
-              <RefreshCw className="w-4 h-4" /> Tentar novamente
+              <RefreshCw className="h-4 w-4" strokeWidth={2.5} aria-hidden /> Tentar novamente
             </button>
           </div>
         )}
 
-        <div className="flex gap-2 mb-6" onPaste={(e) => {
-          const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-          if (text.length === 6) {
-            e.preventDefault();
-            setCode(text.split(""));
-            inputs.current[5]?.focus();
-          }
-        }}>
+        <div
+          className="mb-6 flex gap-2"
+          onPaste={(e) => {
+            const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+            if (text.length === 6) {
+              e.preventDefault();
+              setCode(text.split(""));
+              inputs.current[5]?.focus();
+            }
+          }}
+        >
           {code.map((d, i) => (
             <input
               key={i}
@@ -257,29 +263,36 @@ const AuthOtpScreen = () => {
               inputMode="numeric"
               maxLength={1}
               value={d}
+              aria-label={`Dígito ${i + 1}`}
               onChange={(e) => setDigit(i, e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Backspace" && !code[i] && i > 0) inputs.current[i - 1]?.focus();
               }}
               disabled={busy || initialSendState !== "sent"}
-              className="w-11 h-14 text-center text-xl font-bold rounded-xl border-2 border-border bg-background focus:border-primary focus:outline-none disabled:opacity-60"
+              className={cn(
+                "h-14 w-11 rounded-k-md border-2 border-k-line bg-k-surface text-center text-xl font-extrabold text-k-ink",
+                "transition-colors duration-kfast focus:border-k-red-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700",
+                "disabled:bg-k-sunken disabled:text-k-ink-subtle",
+              )}
             />
           ))}
         </div>
 
-        <button
+        <Button
+          block
+          size="lg"
           onClick={submit}
-          disabled={busy || codeStr.length !== 6 || initialSendState !== "sent"}
-          className="w-full h-12 rounded-xl font-bold text-white disabled:opacity-50 flex items-center justify-center"
-          style={{ background: "hsl(var(--primary))" }}
+          loading={busy}
+          disabled={codeStr.length !== 6 || initialSendState !== "sent"}
         >
-          {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : "Confirmar"}
-        </button>
+          Confirmar
+        </Button>
 
         <button
+          type="button"
           onClick={() => void sendCode(false)}
           disabled={resending || cooldown > 0 || initialSendState === "sending"}
-          className="mt-4 text-sm text-primary font-semibold disabled:opacity-50"
+          className="k-body-sm mt-3 grid min-h-12 place-items-center rounded-k-sm px-2 font-extrabold text-k-red-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 disabled:opacity-50 disabled:hover:no-underline"
         >
           {resending
             ? "A enviar..."

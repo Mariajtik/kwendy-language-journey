@@ -10,7 +10,17 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type PickerOption = { value: string; label: string; flag?: string };
+export type PickerOption = { value: string; label: string; iso?: string };
+
+/** Small ISO-code tile (for example "PT"). No emoji. */
+const IsoTile = ({ iso }: { iso: string }) => (
+  <span
+    className="inline-flex h-6 min-w-8 flex-shrink-0 items-center justify-center rounded-k-sm border border-k-line bg-k-paper px-1 k-overline text-k-ink-muted"
+    aria-hidden
+  >
+    {iso}
+  </span>
+);
 
 export const PickerSheet = ({
   title,
@@ -59,9 +69,14 @@ export const PickerSheet = ({
             selected ? "text-k-ink" : "text-k-ink-subtle",
           )}
         >
-          <span className="truncate">
-            {selected ? `${selected.flag ? `${selected.flag} ` : ""}${selected.label}` : placeholder}
-          </span>
+          {selected ? (
+            <span className="flex min-w-0 items-center gap-2">
+              {selected.iso && <IsoTile iso={selected.iso} />}
+              <span className="truncate">{selected.label}</span>
+            </span>
+          ) : (
+            <span className="truncate">{placeholder}</span>
+          )}
           <ChevronDown className="h-5 w-5 flex-shrink-0 text-k-ink-muted" aria-hidden />
         </button>
       </DialogPrimitive.Trigger>
@@ -117,9 +132,9 @@ export const PickerSheet = ({
                         : "text-k-ink hover:bg-k-sunken",
                     )}
                   >
-                    <span className="k-body truncate">
-                      {option.flag ? `${option.flag} ` : ""}
-                      {option.label}
+                    <span className="flex min-w-0 items-center gap-2">
+                      {option.iso && <IsoTile iso={option.iso} />}
+                      <span className="k-body truncate">{option.label}</span>
                     </span>
                     {isSelected && <Check className="h-5 w-5 flex-shrink-0" strokeWidth={3} aria-hidden />}
                   </button>

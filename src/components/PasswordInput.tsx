@@ -30,12 +30,8 @@ export function getPasswordStrength(pwd: string): 0 | 1 | 2 | 3 {
 }
 
 const LABELS = ["", "Fraca", "Média", "Forte"];
-const COLORS = [
-  "transparent",
-  "hsl(var(--destructive))",
-  "hsl(var(--kwendi-yellow))",
-  "hsl(var(--kwendi-green))",
-];
+const BAR = ["bg-k-sunken", "bg-k-red-500", "bg-k-yellow-500", "bg-k-green-500"];
+const TEXT = ["", "text-k-red-700", "text-k-yellow-800", "text-k-green-700"];
 
 const PasswordInput = ({
   value,
@@ -51,7 +47,7 @@ const PasswordInput = ({
     <div className={`w-full ${className}`}>
       <div className="relative">
         <input
-          className="input-duo pr-12"
+          className="input-duo pr-14"
           type={visible ? "text" : "password"}
           placeholder={placeholder}
           value={value}
@@ -60,31 +56,31 @@ const PasswordInput = ({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"
           aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+          aria-pressed={visible}
+          className="absolute right-0 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-k-sm text-k-ink-muted transition-colors duration-kfast hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
         >
-          {visible ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          {visible ? (
+            <EyeOff className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          ) : (
+            <Eye className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          )}
         </button>
       </div>
 
       {showStrength && value.length > 0 && (
         <div className="mt-2 flex items-center gap-2">
-          <div className="flex-1 flex gap-1">
+          <div className="flex flex-1 gap-1">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-1.5 flex-1 rounded-full transition-colors"
-                style={{
-                  background:
-                    strength >= i ? COLORS[strength] : "hsl(var(--muted))",
-                }}
+                className={`h-1.5 flex-1 rounded-k-pill transition-colors duration-kfast motion-reduce:transition-none ${
+                  strength >= i ? BAR[strength] : "bg-k-sunken"
+                }`}
               />
             ))}
           </div>
-          <span
-            className="text-xs font-bold w-12 text-right"
-            style={{ color: COLORS[strength] }}
-          >
+          <span className={`k-caption w-14 text-right ${TEXT[strength]}`}>
             {LABELS[strength]}
           </span>
         </div>

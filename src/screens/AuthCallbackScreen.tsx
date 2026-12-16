@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/assets/logo.jpg";
@@ -11,6 +11,7 @@ import { isDeviceTrusted } from "@/lib/deviceTrust";
 const AuthCallbackScreen = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const reduce = useReducedMotion() ?? false;
   const [message, setMessage] = useState("A concluir login...");
 
   useEffect(() => {
@@ -76,14 +77,21 @@ const AuthCallbackScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
+      className="k-paper-grain app-shell app-shell--form flex flex-col items-center justify-center px-5"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.3 }}
     >
-      <img src={logo} alt="Kwendi" className="w-20 rounded-xl shadow mb-6" />
-      <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
-      <h1 className="text-xl font-extrabold text-foreground text-center">{message}</h1>
+      <img
+        src={logo}
+        alt="Kwendi"
+        className="mb-6 h-20 w-20 rounded-k-md border-2 border-k-line object-cover shadow-k-rest"
+      />
+      <span className="mb-4 grid h-14 w-14 place-items-center rounded-k-md border-2 border-k-line bg-k-red-50 text-k-red-700 shadow-k-rest">
+        <Loader2 className="h-7 w-7 animate-spin motion-reduce:animate-none" strokeWidth={2.5} aria-hidden />
+      </span>
+      <h1 className="k-h2 text-center text-k-ink">{message}</h1>
     </motion.div>
   );
 };

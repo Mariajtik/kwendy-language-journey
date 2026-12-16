@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Check, Upload } from "lucide-react";
 import { toast } from "sonner";
 import logoImg from "@/assets/logo.jpg";
@@ -37,113 +37,113 @@ const PROVINCES = [
   "Moxico", "Moxico Leste", "Namibe", "Uíge", "Zaire",
 ];
 
-/** World countries with flag emojis (for the "Outro" option) */
-const COUNTRIES: { name: string; flag: string }[] = [
-  { name: "Afeganistão", flag: "🇦🇫" }, { name: "África do Sul", flag: "🇿🇦" },
-  { name: "Albânia", flag: "🇦🇱" }, { name: "Alemanha", flag: "🇩🇪" },
-  { name: "Andorra", flag: "🇦🇩" }, { name: "Angola", flag: "🇦🇴" },
-  { name: "Antígua e Barbuda", flag: "🇦🇬" }, { name: "Arábia Saudita", flag: "🇸🇦" },
-  { name: "Argélia", flag: "🇩🇿" }, { name: "Argentina", flag: "🇦🇷" },
-  { name: "Arménia", flag: "🇦🇲" }, { name: "Austrália", flag: "🇦🇺" },
-  { name: "Áustria", flag: "🇦🇹" }, { name: "Azerbaijão", flag: "🇦🇿" },
-  { name: "Bahamas", flag: "🇧🇸" }, { name: "Bangladesh", flag: "🇧🇩" },
-  { name: "Barbados", flag: "🇧🇧" }, { name: "Barém", flag: "🇧🇭" },
-  { name: "Bélgica", flag: "🇧🇪" }, { name: "Belize", flag: "🇧🇿" },
-  { name: "Benim", flag: "🇧🇯" }, { name: "Bielorrússia", flag: "🇧🇾" },
-  { name: "Bolívia", flag: "🇧🇴" }, { name: "Bósnia e Herzegovina", flag: "🇧🇦" },
-  { name: "Botsuana", flag: "🇧🇼" }, { name: "Brasil", flag: "🇧🇷" },
-  { name: "Brunei", flag: "🇧🇳" }, { name: "Bulgária", flag: "🇧🇬" },
-  { name: "Burquina Faso", flag: "🇧🇫" }, { name: "Burundi", flag: "🇧🇮" },
-  { name: "Butão", flag: "🇧🇹" }, { name: "Cabo Verde", flag: "🇨🇻" },
-  { name: "Camarões", flag: "🇨🇲" }, { name: "Camboja", flag: "🇰🇭" },
-  { name: "Canadá", flag: "🇨🇦" }, { name: "Catar", flag: "🇶🇦" },
-  { name: "Cazaquistão", flag: "🇰🇿" }, { name: "Chade", flag: "🇹🇩" },
-  { name: "Chile", flag: "🇨🇱" }, { name: "China", flag: "🇨🇳" },
-  { name: "Chipre", flag: "🇨🇾" }, { name: "Colômbia", flag: "🇨🇴" },
-  { name: "Comores", flag: "🇰🇲" }, { name: "Congo", flag: "🇨🇬" },
-  { name: "Coreia do Norte", flag: "🇰🇵" }, { name: "Coreia do Sul", flag: "🇰🇷" },
-  { name: "Costa do Marfim", flag: "🇨🇮" }, { name: "Costa Rica", flag: "🇨🇷" },
-  { name: "Croácia", flag: "🇭🇷" }, { name: "Cuba", flag: "🇨🇺" },
-  { name: "Dinamarca", flag: "🇩🇰" }, { name: "Djibuti", flag: "🇩🇯" },
-  { name: "Dominica", flag: "🇩🇲" }, { name: "Egito", flag: "🇪🇬" },
-  { name: "El Salvador", flag: "🇸🇻" }, { name: "Emirados Árabes Unidos", flag: "🇦🇪" },
-  { name: "Equador", flag: "🇪🇨" }, { name: "Eritreia", flag: "🇪🇷" },
-  { name: "Eslováquia", flag: "🇸🇰" }, { name: "Eslovénia", flag: "🇸🇮" },
-  { name: "Espanha", flag: "🇪🇸" }, { name: "Estados Unidos", flag: "🇺🇸" },
-  { name: "Estónia", flag: "🇪🇪" }, { name: "Essuatíni", flag: "🇸🇿" },
-  { name: "Etiópia", flag: "🇪🇹" }, { name: "Fiji", flag: "🇫🇯" },
-  { name: "Filipinas", flag: "🇵🇭" }, { name: "Finlândia", flag: "🇫🇮" },
-  { name: "França", flag: "🇫🇷" }, { name: "Gabão", flag: "🇬🇦" },
-  { name: "Gâmbia", flag: "🇬🇲" }, { name: "Gana", flag: "🇬🇭" },
-  { name: "Geórgia", flag: "🇬🇪" }, { name: "Granada", flag: "🇬🇩" },
-  { name: "Grécia", flag: "🇬🇷" }, { name: "Guatemala", flag: "🇬🇹" },
-  { name: "Guiana", flag: "🇬🇾" }, { name: "Guiné", flag: "🇬🇳" },
-  { name: "Guiné Equatorial", flag: "🇬🇶" }, { name: "Guiné-Bissau", flag: "🇬🇼" },
-  { name: "Haiti", flag: "🇭🇹" }, { name: "Holanda", flag: "🇳🇱" },
-  { name: "Honduras", flag: "🇭🇳" }, { name: "Hungria", flag: "🇭🇺" },
-  { name: "Iémen", flag: "🇾🇪" }, { name: "Ilhas Marshall", flag: "🇲🇭" },
-  { name: "Ilhas Salomão", flag: "🇸🇧" }, { name: "Índia", flag: "🇮🇳" },
-  { name: "Indonésia", flag: "🇮🇩" }, { name: "Irão", flag: "🇮🇷" },
-  { name: "Iraque", flag: "🇮🇶" }, { name: "Irlanda", flag: "🇮🇪" },
-  { name: "Islândia", flag: "🇮🇸" }, { name: "Israel", flag: "🇮🇱" },
-  { name: "Itália", flag: "🇮🇹" }, { name: "Jamaica", flag: "🇯🇲" },
-  { name: "Japão", flag: "🇯🇵" }, { name: "Jordânia", flag: "🇯🇴" },
-  { name: "Kuwait", flag: "🇰🇼" }, { name: "Laos", flag: "🇱🇦" },
-  { name: "Lesoto", flag: "🇱🇸" }, { name: "Letónia", flag: "🇱🇻" },
-  { name: "Líbano", flag: "🇱🇧" }, { name: "Libéria", flag: "🇱🇷" },
-  { name: "Líbia", flag: "🇱🇾" }, { name: "Liechtenstein", flag: "🇱🇮" },
-  { name: "Lituânia", flag: "🇱🇹" }, { name: "Luxemburgo", flag: "🇱🇺" },
-  { name: "Macedónia do Norte", flag: "🇲🇰" }, { name: "Madagáscar", flag: "🇲🇬" },
-  { name: "Malásia", flag: "🇲🇾" }, { name: "Malawi", flag: "🇲🇼" },
-  { name: "Maldivas", flag: "🇲🇻" }, { name: "Mali", flag: "🇲🇱" },
-  { name: "Malta", flag: "🇲🇹" }, { name: "Marrocos", flag: "🇲🇦" },
-  { name: "Maurícia", flag: "🇲🇺" }, { name: "Mauritânia", flag: "🇲🇷" },
-  { name: "México", flag: "🇲🇽" }, { name: "Mianmar", flag: "🇲🇲" },
-  { name: "Micronésia", flag: "🇫🇲" }, { name: "Moçambique", flag: "🇲🇿" },
-  { name: "Moldávia", flag: "🇲🇩" }, { name: "Mónaco", flag: "🇲🇨" },
-  { name: "Mongólia", flag: "🇲🇳" }, { name: "Monténégro", flag: "🇲🇪" },
-  { name: "Namíbia", flag: "🇳🇦" }, { name: "Nauru", flag: "🇳🇷" },
-  { name: "Nepal", flag: "🇳🇵" }, { name: "Nicarágua", flag: "🇳🇮" },
-  { name: "Níger", flag: "🇳🇪" }, { name: "Nigéria", flag: "🇳🇬" },
-  { name: "Noruega", flag: "🇳🇴" }, { name: "Nova Zelândia", flag: "🇳🇿" },
-  { name: "Omã", flag: "🇴🇲" }, { name: "Palau", flag: "🇵🇼" },
-  { name: "Panamá", flag: "🇵🇦" }, { name: "Papua-Nova Guiné", flag: "🇵🇬" },
-  { name: "Paquistão", flag: "🇵🇰" }, { name: "Paraguai", flag: "🇵🇾" },
-  { name: "Peru", flag: "🇵🇪" }, { name: "Polónia", flag: "🇵🇱" },
-  { name: "Portugal", flag: "🇵🇹" }, { name: "Quénia", flag: "🇰🇪" },
-  { name: "Quirguistão", flag: "🇰🇬" }, { name: "Quiribati", flag: "🇰🇮" },
-  { name: "Reino Unido", flag: "🇬🇧" }, { name: "República Centro-Africana", flag: "🇨🇫" },
-  { name: "República Checa", flag: "🇨🇿" }, { name: "República Democrática do Congo", flag: "🇨🇩" },
-  { name: "República Dominicana", flag: "🇩🇴" }, { name: "Roménia", flag: "🇷🇴" },
-  { name: "Ruanda", flag: "🇷🇼" }, { name: "Rússia", flag: "🇷🇺" },
-  { name: "Samoa", flag: "🇼🇸" }, { name: "Santa Lúcia", flag: "🇱🇨" },
-  { name: "São Cristóvão e Neves", flag: "🇰🇳" }, { name: "São Marino", flag: "🇸🇲" },
-  { name: "São Tomé e Príncipe", flag: "🇸🇹" }, { name: "São Vicente e Granadinas", flag: "🇻🇨" },
-  { name: "Seicheles", flag: "🇸🇨" }, { name: "Senegal", flag: "🇸🇳" },
-  { name: "Serra Leoa", flag: "🇸🇱" }, { name: "Sérvia", flag: "🇷🇸" },
-  { name: "Singapura", flag: "🇸🇬" }, { name: "Síria", flag: "🇸🇾" },
-  { name: "Somália", flag: "🇸🇴" }, { name: "Sri Lanka", flag: "🇱🇰" },
-  { name: "Sudão", flag: "🇸🇩" }, { name: "Sudão do Sul", flag: "🇸🇸" },
-  { name: "Suécia", flag: "🇸🇪" }, { name: "Suíça", flag: "🇨🇭" },
-  { name: "Suriname", flag: "🇸🇷" }, { name: "Tailândia", flag: "🇹🇭" },
-  { name: "Taiwan", flag: "🇹🇼" }, { name: "Tajiquistão", flag: "🇹🇯" },
-  { name: "Tanzânia", flag: "🇹🇿" }, { name: "Timor-Leste", flag: "🇹🇱" },
-  { name: "Togo", flag: "🇹🇬" }, { name: "Tonga", flag: "🇹🇴" },
-  { name: "Trindade e Tobago", flag: "🇹🇹" }, { name: "Tunísia", flag: "🇹🇳" },
-  { name: "Turcomenistão", flag: "🇹🇲" }, { name: "Turquia", flag: "🇹🇷" },
-  { name: "Tuvalu", flag: "🇹🇻" }, { name: "Ucrânia", flag: "🇺🇦" },
-  { name: "Uganda", flag: "🇺🇬" }, { name: "Uruguai", flag: "🇺🇾" },
-  { name: "Usbequistão", flag: "🇺🇿" }, { name: "Vanuatu", flag: "🇻🇺" },
-  { name: "Vaticano", flag: "🇻🇦" }, { name: "Venezuela", flag: "🇻🇪" },
-  { name: "Vietname", flag: "🇻🇳" }, { name: "Zâmbia", flag: "🇿🇲" },
-  { name: "Zimbabué", flag: "🇿🇼" },
+/** World countries with ISO codes (for the "Outro" option) */
+const COUNTRIES: { name: string; iso: string }[] = [
+  { name: "Afeganistão", iso: "AF" }, { name: "África do Sul", iso: "ZA" },
+  { name: "Albânia", iso: "AL" }, { name: "Alemanha", iso: "DE" },
+  { name: "Andorra", iso: "AD" }, { name: "Angola", iso: "AO" },
+  { name: "Antígua e Barbuda", iso: "AG" }, { name: "Arábia Saudita", iso: "SA" },
+  { name: "Argélia", iso: "DZ" }, { name: "Argentina", iso: "AR" },
+  { name: "Arménia", iso: "AM" }, { name: "Austrália", iso: "AU" },
+  { name: "Áustria", iso: "AT" }, { name: "Azerbaijão", iso: "AZ" },
+  { name: "Bahamas", iso: "BS" }, { name: "Bangladesh", iso: "BD" },
+  { name: "Barbados", iso: "BB" }, { name: "Barém", iso: "BH" },
+  { name: "Bélgica", iso: "BE" }, { name: "Belize", iso: "BZ" },
+  { name: "Benim", iso: "BJ" }, { name: "Bielorrússia", iso: "BY" },
+  { name: "Bolívia", iso: "BO" }, { name: "Bósnia e Herzegovina", iso: "BA" },
+  { name: "Botsuana", iso: "BW" }, { name: "Brasil", iso: "BR" },
+  { name: "Brunei", iso: "BN" }, { name: "Bulgária", iso: "BG" },
+  { name: "Burquina Faso", iso: "BF" }, { name: "Burundi", iso: "BI" },
+  { name: "Butão", iso: "BT" }, { name: "Cabo Verde", iso: "CV" },
+  { name: "Camarões", iso: "CM" }, { name: "Camboja", iso: "KH" },
+  { name: "Canadá", iso: "CA" }, { name: "Catar", iso: "QA" },
+  { name: "Cazaquistão", iso: "KZ" }, { name: "Chade", iso: "TD" },
+  { name: "Chile", iso: "CL" }, { name: "China", iso: "CN" },
+  { name: "Chipre", iso: "CY" }, { name: "Colômbia", iso: "CO" },
+  { name: "Comores", iso: "KM" }, { name: "Congo", iso: "CG" },
+  { name: "Coreia do Norte", iso: "KP" }, { name: "Coreia do Sul", iso: "KR" },
+  { name: "Costa do Marfim", iso: "CI" }, { name: "Costa Rica", iso: "CR" },
+  { name: "Croácia", iso: "HR" }, { name: "Cuba", iso: "CU" },
+  { name: "Dinamarca", iso: "DK" }, { name: "Djibuti", iso: "DJ" },
+  { name: "Dominica", iso: "DM" }, { name: "Egito", iso: "EG" },
+  { name: "El Salvador", iso: "SV" }, { name: "Emirados Árabes Unidos", iso: "AE" },
+  { name: "Equador", iso: "EC" }, { name: "Eritreia", iso: "ER" },
+  { name: "Eslováquia", iso: "SK" }, { name: "Eslovénia", iso: "SI" },
+  { name: "Espanha", iso: "ES" }, { name: "Estados Unidos", iso: "US" },
+  { name: "Estónia", iso: "EE" }, { name: "Essuatíni", iso: "SZ" },
+  { name: "Etiópia", iso: "ET" }, { name: "Fiji", iso: "FJ" },
+  { name: "Filipinas", iso: "PH" }, { name: "Finlândia", iso: "FI" },
+  { name: "França", iso: "FR" }, { name: "Gabão", iso: "GA" },
+  { name: "Gâmbia", iso: "GM" }, { name: "Gana", iso: "GH" },
+  { name: "Geórgia", iso: "GE" }, { name: "Granada", iso: "GD" },
+  { name: "Grécia", iso: "GR" }, { name: "Guatemala", iso: "GT" },
+  { name: "Guiana", iso: "GY" }, { name: "Guiné", iso: "GN" },
+  { name: "Guiné Equatorial", iso: "GQ" }, { name: "Guiné-Bissau", iso: "GW" },
+  { name: "Haiti", iso: "HT" }, { name: "Holanda", iso: "NL" },
+  { name: "Honduras", iso: "HN" }, { name: "Hungria", iso: "HU" },
+  { name: "Iémen", iso: "YE" }, { name: "Ilhas Marshall", iso: "MH" },
+  { name: "Ilhas Salomão", iso: "SB" }, { name: "Índia", iso: "IN" },
+  { name: "Indonésia", iso: "ID" }, { name: "Irão", iso: "IR" },
+  { name: "Iraque", iso: "IQ" }, { name: "Irlanda", iso: "IE" },
+  { name: "Islândia", iso: "IS" }, { name: "Israel", iso: "IL" },
+  { name: "Itália", iso: "IT" }, { name: "Jamaica", iso: "JM" },
+  { name: "Japão", iso: "JP" }, { name: "Jordânia", iso: "JO" },
+  { name: "Kuwait", iso: "KW" }, { name: "Laos", iso: "LA" },
+  { name: "Lesoto", iso: "LS" }, { name: "Letónia", iso: "LV" },
+  { name: "Líbano", iso: "LB" }, { name: "Libéria", iso: "LR" },
+  { name: "Líbia", iso: "LY" }, { name: "Liechtenstein", iso: "LI" },
+  { name: "Lituânia", iso: "LT" }, { name: "Luxemburgo", iso: "LU" },
+  { name: "Macedónia do Norte", iso: "MK" }, { name: "Madagáscar", iso: "MG" },
+  { name: "Malásia", iso: "MY" }, { name: "Malawi", iso: "MW" },
+  { name: "Maldivas", iso: "MV" }, { name: "Mali", iso: "ML" },
+  { name: "Malta", iso: "MT" }, { name: "Marrocos", iso: "MA" },
+  { name: "Maurícia", iso: "MU" }, { name: "Mauritânia", iso: "MR" },
+  { name: "México", iso: "MX" }, { name: "Mianmar", iso: "MM" },
+  { name: "Micronésia", iso: "FM" }, { name: "Moçambique", iso: "MZ" },
+  { name: "Moldávia", iso: "MD" }, { name: "Mónaco", iso: "MC" },
+  { name: "Mongólia", iso: "MN" }, { name: "Monténégro", iso: "ME" },
+  { name: "Namíbia", iso: "NA" }, { name: "Nauru", iso: "NR" },
+  { name: "Nepal", iso: "NP" }, { name: "Nicarágua", iso: "NI" },
+  { name: "Níger", iso: "NE" }, { name: "Nigéria", iso: "NG" },
+  { name: "Noruega", iso: "NO" }, { name: "Nova Zelândia", iso: "NZ" },
+  { name: "Omã", iso: "OM" }, { name: "Palau", iso: "PW" },
+  { name: "Panamá", iso: "PA" }, { name: "Papua-Nova Guiné", iso: "PG" },
+  { name: "Paquistão", iso: "PK" }, { name: "Paraguai", iso: "PY" },
+  { name: "Peru", iso: "PE" }, { name: "Polónia", iso: "PL" },
+  { name: "Portugal", iso: "PT" }, { name: "Quénia", iso: "KE" },
+  { name: "Quirguistão", iso: "KG" }, { name: "Quiribati", iso: "KI" },
+  { name: "Reino Unido", iso: "GB" }, { name: "República Centro-Africana", iso: "CF" },
+  { name: "República Checa", iso: "CZ" }, { name: "República Democrática do Congo", iso: "CD" },
+  { name: "República Dominicana", iso: "DO" }, { name: "Roménia", iso: "RO" },
+  { name: "Ruanda", iso: "RW" }, { name: "Rússia", iso: "RU" },
+  { name: "Samoa", iso: "WS" }, { name: "Santa Lúcia", iso: "LC" },
+  { name: "São Cristóvão e Neves", iso: "KN" }, { name: "São Marino", iso: "SM" },
+  { name: "São Tomé e Príncipe", iso: "ST" }, { name: "São Vicente e Granadinas", iso: "VC" },
+  { name: "Seicheles", iso: "SC" }, { name: "Senegal", iso: "SN" },
+  { name: "Serra Leoa", iso: "SL" }, { name: "Sérvia", iso: "RS" },
+  { name: "Singapura", iso: "SG" }, { name: "Síria", iso: "SY" },
+  { name: "Somália", iso: "SO" }, { name: "Sri Lanka", iso: "LK" },
+  { name: "Sudão", iso: "SD" }, { name: "Sudão do Sul", iso: "SS" },
+  { name: "Suécia", iso: "SE" }, { name: "Suíça", iso: "CH" },
+  { name: "Suriname", iso: "SR" }, { name: "Tailândia", iso: "TH" },
+  { name: "Taiwan", iso: "TW" }, { name: "Tajiquistão", iso: "TJ" },
+  { name: "Tanzânia", iso: "TZ" }, { name: "Timor-Leste", iso: "TL" },
+  { name: "Togo", iso: "TG" }, { name: "Tonga", iso: "TO" },
+  { name: "Trindade e Tobago", iso: "TT" }, { name: "Tunísia", iso: "TN" },
+  { name: "Turcomenistão", iso: "TM" }, { name: "Turquia", iso: "TR" },
+  { name: "Tuvalu", iso: "TV" }, { name: "Ucrânia", iso: "UA" },
+  { name: "Uganda", iso: "UG" }, { name: "Uruguai", iso: "UY" },
+  { name: "Usbequistão", iso: "UZ" }, { name: "Vanuatu", iso: "VU" },
+  { name: "Vaticano", iso: "VA" }, { name: "Venezuela", iso: "VE" },
+  { name: "Vietname", iso: "VN" }, { name: "Zâmbia", iso: "ZM" },
+  { name: "Zimbabué", iso: "ZW" },
 ];
 
 /** Country picker rows (built once, outside the render). */
 const PAISES_PICKER: PickerOption[] = COUNTRIES.map((c) => ({
   value: c.name,
   label: c.name,
-  flag: c.flag,
+  iso: c.iso,
 }));
 
 const FONTES_OUTRAS: PickerOption[] = [
@@ -178,6 +178,7 @@ const slideVariants = {
 
 const SignupFlow = () => {
   const navigate = useNavigate();
+  const reduce = useReducedMotion() ?? false;
   const { session } = useAuth();
   const isAuthed = !!session;
 
@@ -449,9 +450,9 @@ const SignupFlow = () => {
         style={{ minHeight: "100dvh" }}
       >
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
+          initial={reduce ? false : { scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+          transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
           className="flex w-full max-w-xs flex-col items-center text-center"
         >
           <span className="grid h-20 w-20 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
@@ -498,10 +499,10 @@ const SignupFlow = () => {
         <motion.div
           key={step}
           variants={slideVariants}
-          initial="enter"
+          initial={reduce ? false : "enter"}
           animate="center"
-          exit="exit"
-          transition={{ duration: 0.3 }}
+          exit={reduce ? { opacity: 0 } : "exit"}
+          transition={{ duration: reduce ? 0 : 0.3 }}
           className="flex-1 flex flex-col"
         >
           {/* Step 0: Username */}
@@ -551,7 +552,7 @@ const SignupFlow = () => {
                       key={opt.label}
                       type="button"
                       onClick={() => setPhoto(opt.src)}
-                      className="flex flex-col items-center gap-1"
+                      className="flex min-h-12 flex-col items-center gap-1 rounded-k-md p-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                       aria-label={opt.label}
                     >
                       <img
