@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronLeft, Play, Pause, Check, X, Trophy } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import { PERGUNTAS, type Pergunta } from "@/data/fronteirasPerguntas";
@@ -30,6 +30,7 @@ import Cronometro from "@/components/fronteiras/Cronometro";
 import CartaoCuriosidade from "@/components/fronteiras/CartaoCuriosidade";
 import CartaoResultado from "@/components/fronteiras/CartaoResultado";
 import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
+import { Button } from "@/components/kwendi/Button";
 
 const TRACK_URL = musicAsset.url;
 const TOTAL_POR_PARTIDA = 10;
@@ -95,6 +96,7 @@ const FronteirasJogoScreen = () => {
   const { desbloquearConquista } = useMissoes();
   const { carimbados, carimbar } = usePassaporte();
   const { autoPlayAudio } = useAcessibilidade();
+  const reduce = useReducedMotion() ?? false;
 
   /* ---------- Música de fundo ---------- */
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -310,33 +312,33 @@ const FronteirasJogoScreen = () => {
 
   /* ---------- Render ---------- */
   return (
-    <div className="app-shell app-shell--lesson relative min-h-[100dvh] overflow-hidden bg-background">
+    <div className="app-shell app-shell--lesson k-paper-grain relative min-h-[100dvh] overflow-hidden">
       {/* Header */}
       <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 pt-4">
         <button
           aria-label="Voltar"
           onClick={() => navigate("/para-alem-fronteiras")}
-          className="rounded-full bg-muted p-2 text-foreground hover:bg-muted/80 transition"
+          className="grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
         </button>
-        <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+        <span className="k-overline text-k-ink-muted">
           Para Além de Fronteiras
         </span>
-        <div className="w-9" />
+        <div className="w-12" />
       </div>
 
       {/* Botão dourado de play/pause */}
       <button
         onClick={toggleMusic}
         aria-label={isPlaying ? "Pausar música" : "Tocar música"}
-        className="absolute top-4 right-4 z-30 flex items-center justify-center w-12 h-12 rounded-full transition active:translate-y-0.5"
-        style={{ background: "hsl(45 90% 55%)", boxShadow: "0 4px 0 hsl(38 80% 38%)" }}
+        aria-pressed={isPlaying}
+        className="absolute right-4 top-4 z-30 grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800 shadow-[0_4px_0_hsl(var(--k-yellow-700))] transition-[transform,box-shadow] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0"
       >
         {isPlaying ? (
-          <Pause className="w-5 h-5 text-white fill-white" />
+          <Pause className="h-5 w-5 fill-current" aria-hidden />
         ) : (
-          <Play className="w-5 h-5 text-white fill-white translate-x-[1px]" />
+          <Play className="h-5 w-5 translate-x-[1px] fill-current" aria-hidden />
         )}
       </button>
 
@@ -344,26 +346,25 @@ const FronteirasJogoScreen = () => {
 
       {/* Barra de progresso */}
       {!terminou && (
-        <div className="mx-auto mt-4 w-full max-w-4xl px-6">
-          <div className="flex items-center justify-between text-xs font-bold text-muted-foreground mb-1">
-            <span>
+        <div className="mx-auto mt-4 w-full max-w-4xl px-5">
+          <div className="mb-1.5 flex items-center justify-between k-caption font-extrabold text-k-ink-muted">
+            <span className="k-num">
               {indice + 1}/{TOTAL_POR_PARTIDA}
             </span>
             <span className="flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <Check className="w-3.5 h-3.5 text-green-500" /> {acertos}
+              <span className="flex items-center gap-1 text-k-green-700">
+                <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> <span className="k-num">{acertos}</span>
               </span>
               <span className="flex items-center gap-1">
-                <KwendiIcon name="chamaAcesa" className="w-4 h-4" /> {streak}
+                <KwendiIcon name="chamaAcesa" className="h-4 w-4" /> <span className="k-num">{streak}</span>
               </span>
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+          <div className="h-4 w-full overflow-hidden rounded-k-pill border-2 border-k-line bg-k-sunken">
             <motion.div
-              className="h-full rounded-full"
-              style={{ background: "hsl(var(--kwendi-blue))" }}
+              className="h-full rounded-k-pill bg-k-green-500"
               animate={{ width: `${progresso}%` }}
-              transition={{ duration: 0.4 }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 20 }}
             />
           </div>
           <div className="mt-2">
@@ -382,10 +383,10 @@ const FronteirasJogoScreen = () => {
           {!terminou ? (
             <motion.div
               key={perguntaAtual.id}
-              initial={{ opacity: 0, x: 30 }}
+              initial={reduce ? false : { opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
-              transition={{ duration: 0.25 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, x: -30 }}
+              transition={{ duration: reduce ? 0 : 0.25 }}
             >
               {/* Mapa vivo com pin do país da pergunta */}
               <div className="relative mb-4">
@@ -396,14 +397,11 @@ const FronteirasJogoScreen = () => {
                 />
               </div>
 
-              <div
-                className="rounded-3xl px-5 py-5 mb-5 text-white shadow-[0_6px_0_hsl(var(--kwendi-blue-dark,210_70%_30%))]"
-                style={{ background: "hsl(var(--kwendi-blue))" }}
-              >
-                <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-80">
+              <div className="mb-5 rounded-k-lg border-2 border-k-line bg-k-blue-50 px-5 py-5 text-k-ink shadow-[0_5px_0_hsl(var(--k-blue-500))]">
+                <span className="k-overline text-k-blue-700">
                   {perguntaAtual.categoria}
                 </span>
-                <h2 className="mt-1 text-lg font-black leading-snug">
+                <h2 className="k-h3 mt-1 leading-snug text-k-ink">
                   {perguntaAtual.enunciado}
                 </h2>
               </div>
@@ -414,38 +412,70 @@ const FronteirasJogoScreen = () => {
                   const isEscolhida = escolha === i;
                   const mostrarResultado = escolha != null;
 
-                  let stateClass = "bg-card text-foreground border-border";
-                  let shadow = "0 4px 0 hsl(0 0% 80%)";
+                  let stateClass =
+                    "border-k-line bg-k-surface text-k-ink shadow-[0_4px_0_hsl(var(--k-line))] hover:bg-k-paper";
                   if (mostrarResultado && certo) {
-                    stateClass = "bg-green-500 text-white border-green-700";
-                    shadow = "0 4px 0 hsl(142 70% 30%)";
+                    stateClass =
+                      "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]";
                   } else if (mostrarResultado && isEscolhida && !certo) {
-                    stateClass = "bg-red-500 text-white border-red-700";
-                    shadow = "0 4px 0 hsl(0 70% 30%)";
+                    stateClass =
+                      "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_4px_0_hsl(var(--k-red-700))]";
                   } else if (mostrarResultado) {
-                    stateClass = "bg-muted text-muted-foreground border-border opacity-70";
+                    stateClass = "border-k-line bg-k-sunken text-k-ink-subtle shadow-none";
                   }
 
+                  const animacao = reduce
+                    ? undefined
+                    : mostrarResultado && certo
+                      ? { scale: [1, 1.03, 1], x: 0 }
+                      : mostrarResultado && isEscolhida && !certo
+                        ? { x: [0, -8, 8, -6, 6, 0], scale: 1 }
+                        : { x: 0, scale: 1 };
+
                   return (
-                    <button
+                    <motion.button
                       key={i}
+                      type="button"
                       disabled={escolha != null}
                       onClick={() => handleEscolher(i)}
-                      className={`flex items-center justify-between rounded-2xl border-2 px-4 py-3.5 text-left font-bold transition active:translate-y-0.5 ${stateClass}`}
-                      style={{ boxShadow: shadow }}
+                      whileTap={escolha != null || reduce ? undefined : { scale: 0.98, y: 3 }}
+                      animate={animacao}
+                      transition={{ duration: reduce ? 0 : 0.4 }}
+                      className={`flex min-h-[3.5rem] items-center justify-between gap-3 rounded-k-md border-2 px-4 py-3.5 text-left text-base font-extrabold transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:cursor-default motion-reduce:transition-none ${stateClass}`}
                     >
                       <span>{op}</span>
-                      {mostrarResultado && certo && <Check className="w-5 h-5" />}
-                      {mostrarResultado && isEscolhida && !certo && <X className="w-5 h-5" />}
-                    </button>
+                      {mostrarResultado && certo && (
+                        <motion.span
+                          initial={reduce ? false : { scale: 0, rotate: -20 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }}
+                          className="inline-flex shrink-0"
+                          aria-hidden
+                        >
+                          <Check className="h-5 w-5" strokeWidth={3} />
+                        </motion.span>
+                      )}
+                      {mostrarResultado && isEscolhida && !certo && (
+                        <motion.span
+                          initial={reduce ? false : { scale: 0, rotate: -20 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }}
+                          className="inline-flex shrink-0"
+                          aria-hidden
+                        >
+                          <X className="h-5 w-5" strokeWidth={3} />
+                        </motion.span>
+                      )}
+                    </motion.button>
                   );
                 })}
               </div>
 
               {escolha != null && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={reduce ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  transition={reduce ? { duration: 0 } : undefined}
                   className="mt-5"
                 >
                   <CartaoCuriosidade
@@ -454,55 +484,57 @@ const FronteirasJogoScreen = () => {
                     respostaCorreta={perguntaAtual.opcoes[perguntaAtual.respostaCorreta]}
                     explicacao={perguntaAtual.explicacao}
                   />
-                  <button
-                    onClick={proxima}
-                    className="btn-duo btn-duo-blue mt-4 w-full"
-                  >
-                    {indice + 1 >= perguntas.length ? "Ver resultados" : "Continuar"}
-                  </button>
+                  <div className="mt-4">
+                    <Button
+                      block
+                      size="lg"
+                      variant={escolha === perguntaAtual.respostaCorreta ? "green" : "primary"}
+                      onClick={proxima}
+                    >
+                      {indice + 1 >= perguntas.length ? "Ver resultados" : "Continuar"}
+                    </Button>
+                  </div>
                 </motion.div>
               )}
             </motion.div>
           ) : (
             <motion.div
               key="resultados"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={reduce ? false : { opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }}
               className="pt-6"
             >
               <div className="text-center">
-                <div
-                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
-                  style={{ background: "hsl(45 90% 55%)", boxShadow: "0 5px 0 hsl(38 80% 38%)" }}
-                >
-                  <Trophy className="w-10 h-10 text-white" />
+                <div className="mx-auto grid h-20 w-20 place-items-center rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800 shadow-[0_5px_0_hsl(var(--k-yellow-700))]">
+                  <Trophy className="h-10 w-10" strokeWidth={2.5} aria-hidden />
                 </div>
-                <h2 className="mt-4 text-2xl font-black text-foreground">
+                <h2 className="k-h2 mt-4 text-k-ink">
                   Partida concluída!
                 </h2>
-                <p className="mt-1 text-sm font-semibold text-muted-foreground">
+                <p className="k-body mt-1 text-k-ink-muted">
                   Acertaste {acertos} de {TOTAL_POR_PARTIDA} perguntas
                 </p>
               </div>
 
               <div className="mt-6 grid grid-cols-3 gap-3">
-                <div className="rounded-2xl bg-muted px-3 py-3 text-center">
-                  <p className="text-[10px] font-extrabold uppercase text-muted-foreground">XP</p>
-                  <p className="text-xl font-black text-foreground">+{xpGanho}</p>
+                <div className="rounded-k-lg border-2 border-k-line bg-k-surface px-3 py-3 text-center shadow-[0_3px_0_hsl(var(--k-line))]">
+                  <p className="k-overline text-k-ink-subtle">XP</p>
+                  <p className="k-h3 k-num mt-1 text-k-ink">+{xpGanho}</p>
                 </div>
-                <div className="rounded-2xl bg-muted px-3 py-3 text-center">
-                  <p className="text-[10px] font-extrabold uppercase text-muted-foreground">Diamantes</p>
-                  <p className="text-xl font-black text-foreground">+{diaGanho}</p>
+                <div className="rounded-k-lg border-2 border-k-line bg-k-surface px-3 py-3 text-center shadow-[0_3px_0_hsl(var(--k-line))]">
+                  <p className="k-overline text-k-ink-subtle">Diamantes</p>
+                  <p className="k-h3 k-num mt-1 text-k-ink">+{diaGanho}</p>
                 </div>
-                <div className="rounded-2xl bg-muted px-3 py-3 text-center">
-                  <p className="text-[10px] font-extrabold uppercase text-muted-foreground">Streak</p>
-                  <p className="text-xl font-black text-foreground">{melhorStreak}</p>
+                <div className="rounded-k-lg border-2 border-k-line bg-k-surface px-3 py-3 text-center shadow-[0_3px_0_hsl(var(--k-line))]">
+                  <p className="k-overline text-k-ink-subtle">Streak</p>
+                  <p className="k-h3 k-num mt-1 text-k-ink">{melhorStreak}</p>
                 </div>
               </div>
 
               {novasConquistas.length > 0 && (
                 <div className="mt-6">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
+                  <p className="k-overline mb-2 text-k-ink-subtle">
                     Conquistas desbloqueadas
                   </p>
                   <div className="flex flex-col gap-2">
@@ -511,13 +543,14 @@ const FronteirasJogoScreen = () => {
                       return (
                         <div
                           key={c.id}
-                          className="flex items-center gap-3 rounded-2xl px-4 py-3 text-white"
-                          style={{ background: "hsl(45 90% 50%)", boxShadow: "0 4px 0 hsl(38 80% 35%)" }}
+                          className="flex items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-yellow-50 px-4 py-3 text-k-ink shadow-[0_4px_0_hsl(var(--k-yellow-500))]"
                         >
-                          <Icone className="w-6 h-6 shrink-0" />
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-yellow-700 shadow-[0_3px_0_hsl(var(--k-line))]" aria-hidden>
+                            <Icone className="h-6 w-6" strokeWidth={2.5} />
+                          </span>
                           <div>
-                            <p className="font-black text-sm">{c.titulo}</p>
-                            <p className="text-xs opacity-90">{c.descricao}</p>
+                            <p className="k-body-sm font-extrabold">{c.titulo}</p>
+                            <p className="k-caption text-k-ink-muted">{c.descricao}</p>
                           </div>
                         </div>
                       );
@@ -529,7 +562,7 @@ const FronteirasJogoScreen = () => {
               {/* Passaporte: países visitados nesta partida */}
               {paisesAcertadosPartida.length > 0 && (
                 <div className="mt-6">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">
+                  <p className="k-overline mb-2 text-k-ink-subtle">
                     Passaporte carimbado
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -539,19 +572,21 @@ const FronteirasJogoScreen = () => {
                       return (
                         <motion.div
                           key={iso}
-                          initial={{ scale: 0, rotate: 30 }}
-                          animate={{ scale: 1, rotate: -6 }}
-                          transition={{ delay: idx * 0.12, type: "spring", stiffness: 320, damping: 12 }}
+                          initial={reduce ? false : { scale: 0, rotate: 30 }}
+                          animate={{ scale: 1, rotate: reduce ? 0 : -6 }}
+                          transition={reduce ? { duration: 0 } : { delay: idx * 0.12, type: "spring", stiffness: 320, damping: 12 }}
                           onAnimationStart={() => sons.carimbo()}
-                          className="flex items-center gap-1 rounded-full border-2 border-dashed border-foreground/40 px-3 py-1 text-sm font-black text-foreground bg-background/60"
+                          className="flex items-center gap-1.5 rounded-k-pill border-2 border-dashed border-k-line-strong bg-k-surface px-2.5 py-1 text-k-ink shadow-[0_2px_0_hsl(var(--k-line))]"
                         >
-                          <span>{p.emoji}</span>
-                          <span>{p.nome}</span>
+                          <span className="rounded-k-sm bg-k-sunken px-1.5 py-0.5 k-caption font-extrabold tracking-wider text-k-ink">
+                            {p.iso}
+                          </span>
+                          <span className="k-caption font-extrabold">{p.nome}</span>
                         </motion.div>
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-xs font-semibold text-muted-foreground">
+                  <p className="k-caption mt-2 font-bold text-k-ink-muted">
                     Total no passaporte: {Object.keys(carimbados).length}/54
                   </p>
                 </div>
@@ -566,15 +601,12 @@ const FronteirasJogoScreen = () => {
               />
 
               <div className="mt-8 flex flex-col gap-3">
-                <button onClick={jogarNovamente} className="btn-duo btn-duo-blue w-full">
+                <Button block size="lg" variant="green" onClick={jogarNovamente}>
                   Jogar novamente
-                </button>
-                <button
-                  onClick={() => navigate("/home")}
-                  className="rounded-2xl border-2 border-border bg-card px-5 py-3 font-bold text-foreground"
-                >
+                </Button>
+                <Button block size="lg" variant="secondary" onClick={() => navigate("/home")}>
                   Voltar à Home
-                </button>
+                </Button>
               </div>
             </motion.div>
           )}

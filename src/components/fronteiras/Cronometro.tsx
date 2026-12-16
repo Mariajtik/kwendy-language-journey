@@ -1,6 +1,7 @@
 /**
  * Cronómetro dramático — 12s por pergunta.
- * Verde → laranja → vermelho e chama `onTimeout` quando esgota.
+ * Verde → amarelo → vermelho e chama `onTimeout` quando esgota.
+ * Usa tokens Kwendi e respeita movimento reduzido.
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -47,21 +48,28 @@ const Cronometro = ({ active, durationMs = 12000, onTimeout, onTick }: Props) =>
   }, [active, durationMs, onTimeout, onTick]);
 
   const cor =
-    pct > 60 ? "142 70% 45%" : pct > 30 ? "35 90% 55%" : "0 75% 55%";
+    pct > 60
+      ? "hsl(var(--k-green-500))"
+      : pct > 30
+        ? "hsl(var(--k-yellow-500))"
+        : "hsl(var(--k-red-500))";
   const pulsar = pct < 30 && pct > 0;
 
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+    <div className="h-1.5 w-full overflow-hidden rounded-k-pill bg-k-sunken">
       <div
-        className={pulsar ? "h-full rounded-full animate-pulse" : "h-full rounded-full"}
+        className={
+          pulsar
+            ? "h-full rounded-k-pill animate-pulse motion-reduce:animate-none"
+            : "h-full rounded-k-pill"
+        }
         style={{
           width: `${pct}%`,
-          background: `hsl(${cor})`,
+          background: cor,
           transition: "background-color 0.3s",
         }}
       />
     </div>
   );
 };
-
 export default Cronometro;

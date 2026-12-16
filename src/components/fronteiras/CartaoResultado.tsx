@@ -312,7 +312,7 @@ const CartaoResultado = ({ acertos, total, streak, paisesAcertados }: Props) => 
           await nav.share({
             files: [file],
             title: "Kwendi · Para Além de Fronteiras",
-            text: `Acertei ${acertos}/${total} no quiz Kwendi! 🌍`,
+            text: `Acertei ${acertos}/${total} no quiz Kwendi!`,
           });
           return;
         } catch { /* utilizador cancelou */ }
@@ -320,7 +320,7 @@ const CartaoResultado = ({ acertos, total, streak, paisesAcertados }: Props) => 
       // Fallback: WhatsApp com texto
       const url = "https://kwendi.xyz";
       const msg = encodeURIComponent(
-        `Acertei ${acertos}/${total} no quiz "Para Além de Fronteiras" da Kwendi! 🌍 ${url}`,
+        `Acertei ${acertos}/${total} no quiz "Para Além de Fronteiras" da Kwendi! ${url}`,
       );
       window.open(`https://wa.me/?text=${msg}`, "_blank");
     }, "image/png");
@@ -338,9 +338,12 @@ const CartaoResultado = ({ acertos, total, streak, paisesAcertados }: Props) => 
     await navigator.clipboard.writeText(`${text} ${url}`).catch(() => {});
   };
 
+  const BTN_RESULTADO =
+    "flex min-h-12 flex-col items-center justify-center gap-1 rounded-k-md border-2 px-2 py-3 k-caption font-extrabold transition-[transform,box-shadow,background-color] duration-kfast hover:brightness-[0.98] active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:translate-y-0";
+
   return (
     <div className="mt-6">
-      <div className="overflow-hidden rounded-3xl border-2 border-border bg-muted/40">
+      <div className="overflow-hidden rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))]">
         {dataUrl ? (
           <img src={dataUrl} alt="Cartão de resultado" className="h-auto w-full" />
         ) : null}
@@ -349,32 +352,24 @@ const CartaoResultado = ({ acertos, total, streak, paisesAcertados }: Props) => 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <button
           onClick={baixar}
-          className="flex flex-col items-center gap-1 rounded-2xl bg-card border-2 border-border px-3 py-3 text-xs font-black text-foreground active:translate-y-0.5"
-          style={{ boxShadow: "0 3px 0 hsl(0 0% 80%)" }}
+          disabled={!dataUrl}
+          className={`${BTN_RESULTADO} border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))]`}
         >
-          <Download className="h-5 w-5" />
+          <Download className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           Baixar
         </button>
         <button
           onClick={partilhar}
-          className="flex flex-col items-center gap-1 rounded-2xl px-3 py-3 text-xs font-black text-white active:translate-y-0.5"
-          style={{
-            background: "hsl(142 65% 42%)",
-            boxShadow: "0 3px 0 hsl(142 70% 28%)",
-          }}
+          className={`${BTN_RESULTADO} border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))]`}
         >
-          <Share2 className="h-5 w-5" />
+          <Share2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           WhatsApp
         </button>
         <button
           onClick={partilharComunidade}
-          className="flex flex-col items-center gap-1 rounded-2xl px-3 py-3 text-xs font-black text-white active:translate-y-0.5"
-          style={{
-            background: "hsl(215 65% 45%)",
-            boxShadow: "0 3px 0 hsl(215 65% 28%)",
-          }}
+          className={`${BTN_RESULTADO} border-k-blue-700 bg-k-blue-500 text-k-blue-700 shadow-[0_3px_0_hsl(var(--k-blue-700))]`}
         >
-          <Users className="h-5 w-5" />
+          <Users className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           Comunidade
         </button>
       </div>

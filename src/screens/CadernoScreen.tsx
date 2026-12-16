@@ -7,9 +7,11 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Volume2, BookmarkCheck, NotebookPen, GraduationCap, RotateCcw } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import { Button } from "@/components/kwendi/Button";
 import { DICIONARIO, type EntradaDic } from "@/data/dicionario";
 import { useProgresso } from "@/hooks/useProgresso";
 import { CURRICULO } from "@/data/curriculo";
@@ -26,12 +28,16 @@ const TABS: { id: Tab; label: string; Icon: typeof NotebookPen }[] = [
   { id: "rever", label: "Rever", Icon: RotateCcw },
 ];
 
+const BTN_ICONE =
+  "grid h-12 w-12 shrink-0 place-items-center rounded-k-md transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:transition-none motion-reduce:active:translate-y-0";
+
 const falar = (texto: string) => {
   void falarKwendi(texto, { contexto: "vocab" });
 };
 
 const CadernoScreen = () => {
   const nav = useNavigate();
+  const reduce = useReducedMotion() ?? false;
   const [tab, setTab] = useState<Tab>("guardadas");
   const { estado } = useProgresso();
 
@@ -48,7 +54,7 @@ const CadernoScreen = () => {
 
   const guardadas: EntradaDic[] = useMemo(
     () => DICIONARIO.filter((d) => favoritos.includes(d.id)),
-    [favoritos]
+    [favoritos],
   );
 
   /** Secções concluídas → títulos como "palavras aprendidas" */
@@ -74,67 +80,76 @@ const CadernoScreen = () => {
     }
   }, []);
 
+  const anim = reduce
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } }
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0 },
+        transition: { duration: 0.2 },
+      };
+
   return (
     <motion.div
-      className="app-shell relative bg-background"
+      className="app-shell k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      <div className="sticky top-0 z-20 px-4 pt-4 pb-3 bg-background/95 backdrop-blur border-b border-border">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="sticky top-0 z-20 border-b-2 border-k-line bg-k-paper/90 px-4 pb-3 pt-4 backdrop-blur">
+        <div className="mb-3 flex items-center gap-3">
           <button
+            type="button"
             onClick={() => nav(-1)}
             aria-label="Voltar"
-            className="w-10 h-10 rounded-xl border-2 border-border bg-card grid place-items-center"
+            className={`${BTN_ICONE} border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper`}
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </button>
-          <div className="flex items-center gap-2">
-            <NotebookPen className="w-5 h-5" style={{ color: "hsl(160 60% 35%)" }} />
-            <div>
-              <h1 className="text-xl font-extrabold text-foreground leading-none">Caderno</h1>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                O teu vocabulário, sempre à mão.
-              </p>
-            </div>
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-green-50 text-k-green-700 shadow-[0_3px_0_hsl(var(--k-line))]">
+            <NotebookPen className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <h1 className="k-h2 truncate text-k-ink">Caderno</h1>
+            <p className="k-caption text-k-ink-muted">O teu vocabulário, sempre à mão.</p>
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {TABS.map((t) => {
             const ativo = tab === t.id;
             return (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => setTab(t.id)}
-                className="flex-1 rounded-full py-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5"
-                style={{
-                  background: ativo ? "hsl(160 60% 35%)" : "hsl(var(--card))",
-                  color: ativo ? "#fff" : "hsl(var(--muted-foreground))",
-                  border: `2px solid ${ativo ? "hsl(160 60% 35%)" : "hsl(var(--border))"}`,
-                  boxShadow: ativo ? "0 3px 0 hsl(160 60% 25%)" : undefined,
-                }}
+                aria-pressed={ativo}
+                className={`inline-flex min-h-12 items-center justify-center gap-1.5 rounded-k-pill border-2 px-2 k-caption font-extrabold transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+                  ativo
+                    ? "border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))]"
+                    : "border-k-line bg-k-surface text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
+                }`}
               >
-                <t.Icon className="w-3.5 h-3.5" /> {t.label}
+                <t.Icon
+                  className="hidden h-4 w-4 shrink-0 min-[360px]:block"
+                  strokeWidth={2.5}
+                  aria-hidden
+                />
+                {t.label}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="px-4 py-4 pb-28">
+      <div className="px-4 pb-28 pt-4">
         <AnimatePresence mode="wait">
           {tab === "guardadas" && (
-            <motion.div
-              key="g"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="space-y-3"
-            >
+            <motion.div key="g" {...anim} className="space-y-3">
               {guardadas.length === 0 ? (
                 <EmptyState
+                  Icon={BookmarkCheck}
                   titulo="Ainda nada guardado."
                   desc="Marca palavras como favoritas no Dicionário para as veres aqui."
                   cta="Abrir Dicionário"
@@ -144,28 +159,27 @@ const CadernoScreen = () => {
                 guardadas.map((e) => (
                   <div
                     key={e.id}
-                    className="rounded-2xl border-2 border-border bg-card p-3 flex items-center gap-3"
-                    style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+                    className="flex items-center gap-2 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_3px_0_hsl(var(--k-line))]"
                   >
-                    <div className="flex-1 min-w-0">
-                      <p className="font-extrabold text-foreground leading-tight">{e.umbundu}</p>
-                      <p className="text-sm text-muted-foreground leading-tight">{e.pt}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="k-body font-extrabold leading-tight text-k-ink">{e.umbundu}</p>
+                      <p className="k-body-sm leading-tight text-k-ink-muted">{e.pt}</p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => falar(e.umbundu)}
                       aria-label="Ouvir"
-                      className="w-10 h-10 rounded-xl grid place-items-center"
-                      style={{ background: "hsl(202 100% 74% / 0.2)", color: "hsl(202 80% 45%)" }}
+                      className={`${BTN_ICONE} bg-k-blue-50 text-k-blue-700 hover:bg-k-surface`}
                     >
-                      <Volume2 className="w-5 h-5" />
+                      <Volume2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setFavoritos((p) => p.filter((x) => x !== e.id))}
                       aria-label="Remover"
-                      className="w-10 h-10 rounded-xl grid place-items-center"
-                      style={{ background: "hsl(45 96% 53% / 0.25)", color: "hsl(40 90% 35%)" }}
+                      className={`${BTN_ICONE} border-2 border-k-yellow-500 bg-k-yellow-50 text-k-yellow-700`}
                     >
-                      <BookmarkCheck className="w-5 h-5" />
+                      <BookmarkCheck className="h-5 w-5" strokeWidth={2.5} aria-hidden />
                     </button>
                   </div>
                 ))
@@ -174,15 +188,10 @@ const CadernoScreen = () => {
           )}
 
           {tab === "aprendidas" && (
-            <motion.div
-              key="a"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="space-y-3"
-            >
+            <motion.div key="a" {...anim} className="space-y-3">
               {aprendidas.length === 0 ? (
                 <EmptyState
+                  Icon={GraduationCap}
                   titulo="Ainda nenhuma lição concluída."
                   desc="Termina secções no Início para acumulares conhecimento aqui."
                   cta="Ir para Início"
@@ -192,13 +201,10 @@ const CadernoScreen = () => {
                 aprendidas.map((a) => (
                   <div
                     key={a.id}
-                    className="rounded-2xl border-2 border-border bg-card p-3"
-                    style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+                    className="rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_3px_0_hsl(var(--k-line))]"
                   >
-                    <p className="text-[10px] font-extrabold tracking-widest text-muted-foreground">
-                      {a.modulo}
-                    </p>
-                    <p className="font-extrabold text-foreground mt-0.5">{a.titulo}</p>
+                    <p className="k-overline text-k-ink-subtle">{a.modulo}</p>
+                    <p className="k-body mt-0.5 font-extrabold text-k-ink">{a.titulo}</p>
                   </div>
                 ))
               )}
@@ -206,21 +212,19 @@ const CadernoScreen = () => {
           )}
 
           {tab === "rever" && (
-            <motion.div
-              key="r"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-            >
+            <motion.div key="r" {...anim}>
               {rever.length === 0 ? (
                 <EmptyState
+                  Icon={RotateCcw}
                   titulo="Sem palavras para rever."
                   desc="Quando errares numa lição, a palavra aparece aqui para treinares."
                   cta="Treinar uma lição"
                   onCta={() => nav("/home")}
                 />
               ) : (
-                <p className="text-sm text-foreground">{rever.length} palavras para rever.</p>
+                <div className="rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_3px_0_hsl(var(--k-line))]">
+                  <p className="k-body-sm text-k-ink">{rever.length} palavras para rever.</p>
+                </div>
               )}
             </motion.div>
           )}
@@ -233,26 +237,27 @@ const CadernoScreen = () => {
 };
 
 const EmptyState = ({
+  Icon,
   titulo,
   desc,
   cta,
   onCta,
 }: {
+  Icon: LucideIcon;
   titulo: string;
   desc: string;
   cta: string;
   onCta: () => void;
 }) => (
-  <div className="rounded-2xl border-2 border-dashed border-border p-6 text-center">
-    <p className="text-sm font-extrabold text-foreground">{titulo}</p>
-    <p className="text-xs text-muted-foreground mt-1 mb-4">{desc}</p>
-    <button
-      onClick={onCta}
-      className="rounded-xl px-4 py-2 font-extrabold text-white text-sm"
-      style={{ background: "hsl(160 60% 35%)", boxShadow: "0 3px 0 hsl(160 60% 25%)" }}
-    >
+  <div className="rounded-k-lg border-2 border-dashed border-k-line bg-k-surface p-6 text-center">
+    <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-k-pill border-2 border-k-line bg-k-green-50 text-k-green-700">
+      <Icon className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+    </div>
+    <p className="k-h3 text-k-ink">{titulo}</p>
+    <p className="k-body-sm mb-4 mt-1 text-k-ink-muted">{desc}</p>
+    <Button variant="green" onClick={onCta}>
       {cta}
-    </button>
+    </Button>
   </div>
 );
 

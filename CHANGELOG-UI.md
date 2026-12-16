@@ -400,3 +400,12 @@ Not changed on Home
 - Word bank: larger tray, chunky word tiles with 3D edges. Gap-fill uses a card for the sentence and colours the filled gap blue, green or red with the state. Letter-fill tiles are bigger (56 px).
 - `LessonScreen`: thicker progress track with a border, hearts in a bordered surface pill, chunky accessibility and XP chips, and the completion cards and button match the new 3D style.
 - All colours use the Kwendi tokens and keep AA contrast. Copy, rewards, lives, streak and step logic did not change.
+
+## Dicionário, Caderno, Fronteiras, Nivelamento, Secao — token pass (done)
+
+- `DicionarioScreen` and `AvaliadorPronuncia`: tokens only, 48 dp round buttons for back, clear, mic, audio, favourite and pronunciation. Mic is green, listening is red; speaker and pronunciation buttons are blue; favourite is yellow. Empty state uses the `Button` with `Sparkles`. Reduced motion is respected.
+- `CadernoScreen`: 48 dp 3D tabs (green when active), 3D icon plate in the header, token list cards with 48 dp audio and remove buttons, text at 12 px or more. Empty states use an icon plate and a green `Button`.
+- `Fronteiras` (start, intro, game): tokens only, 48 dp 3D header and music buttons, green `Button` for the main actions. The game now uses a blue question card, lesson-style option states (white, green, red, dimmed) with press, pulse and shake, token result cards and yellow achievement cards. Passport chips show the ISO code instead of the flag emoji. `CartaoCuriosidade` uses lucide `Check`, `X` and `MapPin` with the ISO code, no emoji. `MapaAfricaViva` uses `MapPin` and no flag emoji, and does not zoom or pulse with reduced motion. `Confetes` does not fire, and `Cronometro` does not pulse, with reduced motion. `CartaoResultado` buttons use tokens and the share text has no globe emoji. Canvas drawing colours stay as plain values.
+- `NivelamentoScreen`: no raw white background. The header uses the shared `ProgressBar` (green, bordered track), a token level chip and a numeric clock. Shortcut buttons are 48 dp pills with `MicOff` and `VolumeX`.
+- `SecaoScreen`: token shells, 48 dp 3D back button, token tint per section and 3D icon plate. Alphabet tiles have 3D edges (green when heard, blue when active) and 12 px reading labels. Phonetics cards use `corIcone` for the title and icon colour; the quote card is brown with light text.
+- No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.

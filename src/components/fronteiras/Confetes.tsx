@@ -1,8 +1,10 @@
 /**
  * Confetes leves em canvas, com cores da bandeira do país acertado.
  * Sem dependências externas — apenas requestAnimationFrame.
+ * Não dispara com movimento reduzido.
  */
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
 
 interface Props {
   active: boolean;
@@ -15,11 +17,12 @@ interface Particle {
 }
 
 const Confetes = ({ active, colors, onDone }: Props) => {
+  const reduce = useReducedMotion() ?? false;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || reduce) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -75,13 +78,14 @@ const Confetes = ({ active, colors, onDone }: Props) => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [active, colors, onDone]);
+  }, [active, colors, onDone, reduce]);
 
-  if (!active) return null;
+  if (!active || reduce) return null;
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden
       className="pointer-events-none absolute inset-0 z-40 h-full w-full"
     />
   );

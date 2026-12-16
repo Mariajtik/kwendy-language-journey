@@ -2,8 +2,10 @@
  * Cartão único (sem flip) com as cores da bandeira do país.
  * Mostra o estado (acerto/erro), a resposta correta, a explicação
  * e a curiosidade — tudo coerente numa hierarquia clara.
+ * Tokens de tipografia ≥12px, ícones reais, movimento reduzido.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, X, MapPin } from "lucide-react";
 import type { PaisAfrica } from "@/data/paisesAfrica";
 
 interface Props {
@@ -19,18 +21,18 @@ const CartaoCuriosidade = ({
   respostaCorreta,
   explicacao,
 }: Props) => {
-  const chipBg = acertou ? "hsl(142 70% 42% / 0.9)" : "hsl(0 0% 100% / 0.18)";
-  const chipLabel = acertou ? "✓ Acertaste" : "Resposta correta";
+  const reduce = useReducedMotion() ?? false;
+  const chipBg = acertou ? "hsl(var(--k-green-700) / 0.95)" : "hsl(var(--k-scrim) / 0.45)";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative w-full overflow-hidden rounded-3xl text-white"
+      transition={reduce ? { duration: 0 } : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="relative w-full overflow-hidden rounded-k-lg border-2 border-k-line text-k-surface"
       style={{
         background: `linear-gradient(135deg, hsl(${pais.bandeira[0]}), hsl(${pais.bandeira[1]}) 55%, hsl(${pais.bandeira[2]}))`,
-        boxShadow: "0 6px 0 hsl(0 0% 0% / 0.18)",
+        boxShadow: "0 5px 0 hsl(var(--k-scrim) / 0.35)",
       }}
     >
       {/* Camada de contraste — garante leitura mesmo em bandeiras claras (Argélia, CV…) */}
@@ -39,7 +41,7 @@ const CartaoCuriosidade = ({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, hsl(0 0% 0% / 0.55) 0%, hsl(0 0% 0% / 0.32) 45%, hsl(0 0% 0% / 0.55) 100%)",
+            "linear-gradient(180deg, hsl(var(--k-scrim) / 0.55) 0%, hsl(var(--k-scrim) / 0.32) 45%, hsl(var(--k-scrim) / 0.55) 100%)",
         }}
       />
       {/* Brilho decorativo */}
@@ -52,26 +54,32 @@ const CartaoCuriosidade = ({
       <div className="relative px-5 py-4" style={{ textShadow: "0 1px 2px hsl(0 0% 0% / 0.55)" }}>
         <div className="flex items-center justify-between gap-2">
           <span
-            className="rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white"
+            className="inline-flex items-center gap-1.5 rounded-k-pill px-2.5 py-1 k-caption font-extrabold uppercase tracking-wider text-k-surface"
             style={{ background: chipBg }}
           >
-            {chipLabel}
+            {acertou ? (
+              <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
+            ) : (
+              <X className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
+            )}
+            {acertou ? "Acertaste" : "Resposta correta"}
           </span>
-          <span className="text-lg drop-shadow" aria-hidden>
-            {pais.emoji}
+          <span className="inline-flex items-center gap-1.5 rounded-k-pill border-2 border-k-surface/35 bg-k-scrim/40 px-2 py-1 k-caption font-extrabold tracking-wider text-k-surface">
+            <MapPin className="h-3.5 w-3.5" aria-hidden />
+            {pais.iso}
           </span>
         </div>
 
-        <p className="mt-2 text-base font-black leading-snug drop-shadow">
+        <p className="k-body mt-2 font-extrabold leading-snug drop-shadow">
           {respostaCorreta}
         </p>
 
         {explicacao && (
-          <div className="mt-3 border-t border-white/25 pt-2">
-            <p className="text-[10px] font-extrabold uppercase tracking-widest opacity-95">
+          <div className="mt-3 border-t-2 border-k-surface/25 pt-2">
+            <p className="k-overline text-k-surface/90">
               Curiosidade · {pais.nome}
             </p>
-            <p className="mt-1 text-[13px] font-semibold leading-relaxed">
+            <p className="k-body-sm mt-1 leading-relaxed text-k-surface">
               {explicacao}
             </p>
           </div>

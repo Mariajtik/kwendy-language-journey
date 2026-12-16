@@ -11,11 +11,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import { Volume2, VolumeX } from "lucide-react";
 import fronteirasAsset from "@/assets/fronteiras.mp4.asset.json";
 import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
+import { Button } from "@/components/kwendi/Button";
 
 type Slide = { bold?: string; text: string };
 const SLIDES: Slide[] = [
@@ -46,6 +47,7 @@ const FLAG = "kwendi_seen_fronteiras_intro";
 
 const FronteirasIntroScreen = () => {
   const navigate = useNavigate();
+  const reduce = useReducedMotion() ?? false;
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const { autoPlayAudio } = useAcessibilidade();
@@ -55,13 +57,13 @@ const FronteirasIntroScreen = () => {
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
-    if (paused || finished) return;
+    if (paused || finished || reduce) return;
     const t = setTimeout(() => {
       if (index < SLIDES.length - 1) setIndex(index + 1);
       else setFinished(true);
     }, SLIDE_DURATION);
     return () => clearTimeout(t);
-  }, [index, paused, finished]);
+  }, [index, paused, finished, reduce]);
 
   useEffect(() => {
     videoRef.current?.play().catch(() => undefined);
@@ -103,9 +105,7 @@ const FronteirasIntroScreen = () => {
       onPointerDown={() => videoRef.current?.play().catch(() => undefined)}
       style={{ minHeight: "100dvh" }}
     >
-      <div
-        className="fronteiras-intro-frame relative mx-auto h-[100dvh] w-full overflow-hidden"
-      >
+      <div className="fronteiras-intro-frame relative mx-auto h-[100dvh] w-full overflow-hidden">
         <video
           ref={videoRef}
           src={fronteirasAsset.url}
@@ -116,7 +116,7 @@ const FronteirasIntroScreen = () => {
           playsInline
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-foreground/30" />
+        <div className="absolute inset-0 bg-k-scrim/30" />
 
         <div
           className="absolute inset-0"
@@ -125,12 +125,12 @@ const FronteirasIntroScreen = () => {
         />
 
         {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-4 pt-4">
-          <div className="flex flex-1 gap-1 mr-3">
+        <div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-4 pt-4">
+          <div className="mr-3 flex flex-1 gap-1">
             {SLIDES.map((_, i) => (
-              <div key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
+              <div key={i} className="h-1 flex-1 overflow-hidden rounded-k-pill bg-k-surface/30">
                 <div
-                  className="h-full bg-white transition-all"
+                  className="h-full bg-k-surface transition-all motion-reduce:transition-none"
                   style={{
                     width:
                       i < index ? "100%" : i === index && !finished ? "60%" : i === index && finished ? "100%" : "0%",
@@ -140,14 +140,16 @@ const FronteirasIntroScreen = () => {
             ))}
           </div>
           <button
+            type="button"
             onClick={handleSkip}
-            className="rounded-full bg-primary-foreground/20 px-4 py-1.5 text-xs font-extrabold uppercase text-primary-foreground backdrop-blur transition hover:bg-primary-foreground/30"
+            className="inline-flex min-h-12 items-center rounded-k-pill border-2 border-k-surface/30 bg-k-scrim/40 px-4 k-caption font-extrabold uppercase tracking-wide text-k-surface backdrop-blur transition-colors hover:bg-k-scrim/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
           >
             Pular
           </button>
         </div>
 
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             const v = videoRef.current;
@@ -159,56 +161,53 @@ const FronteirasIntroScreen = () => {
             }
           }}
           aria-label={muted ? "Ativar som" : "Desativar som"}
-          className="absolute top-14 right-4 z-20 rounded-full bg-primary-foreground/20 p-2.5 text-primary-foreground backdrop-blur transition hover:bg-primary-foreground/30"
+          aria-pressed={!muted}
+          className="absolute right-4 top-20 z-20 grid h-12 w-12 place-items-center rounded-k-pill border-2 border-k-surface/30 bg-k-scrim/40 text-k-surface backdrop-blur transition-colors hover:bg-k-scrim/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
         >
-          {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          {muted ? (
+            <VolumeX className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          ) : (
+            <Volume2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          )}
         </button>
 
         {/* Bottom card */}
-        <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-8 pointer-events-none">
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 p-4 pb-8">
           <AnimatePresence mode="wait">
             {!finished ? (
               <motion.div
                 key={`slide-${index}`}
-                initial={{ opacity: 0, y: 16 }}
+                initial={reduce ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="mx-auto max-w-xl rounded-2xl bg-secondary/90 px-5 py-5 text-secondary-foreground shadow-lg backdrop-blur"
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={{ duration: reduce ? 0 : 0.55, ease: "easeOut" }}
+                className="mx-auto max-w-xl rounded-k-lg border-2 border-k-line bg-k-paper/95 px-5 py-5 text-k-ink shadow-k-overlay backdrop-blur"
               >
                 {current.bold && (
-                  <p className="text-2xl leading-tight mb-1 font-semibold">
-                    <span className="font-black">{current.bold}</span>
+                  <p className="k-h2 mb-1 leading-tight">
+                    <span className="font-extrabold">{current.bold}</span>
                   </p>
                 )}
-                <p className="text-base font-semibold leading-relaxed">{current.text}</p>
+                <p className="k-body font-bold leading-relaxed">{current.text}</p>
               </motion.div>
             ) : (
               <motion.div
                 key="cta"
-                initial={{ opacity: 0, y: 20 }}
+                initial={reduce ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: reduce ? 0 : 0.6 }}
                 className="pointer-events-auto flex flex-col items-center"
               >
-                <button
-                  className="btn-duo btn-duo-blue mx-auto max-w-xs flex items-center justify-center gap-2"
+                <Button
+                  size="lg"
+                  variant="green"
+                  className="w-full max-w-xs"
+                  loading={loading}
                   onClick={handleGo}
-                  disabled={loading}
                 >
-                  {loading ? (
-                    <>
-                      <span
-                        className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-                        aria-hidden
-                      />
-                      Vamos!
-                    </>
-                  ) : (
-                    "Vamos?"
-                  )}
-                </button>
+                  Vamos?
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>

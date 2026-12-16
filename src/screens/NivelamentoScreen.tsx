@@ -7,8 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { X, Clock } from "lucide-react";
+import { X, Clock, MicOff, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import {
   AprenderPasso,
@@ -25,6 +24,7 @@ import {
   EscutaMontarPasso,
   PreencherLetrasPasso,
 } from "@/components/licao/PassoComponents";
+import { ProgressBar } from "@/components/kwendi/ProgressBar";
 import {
   MotorAdaptativo,
   nivelInicialDeclarado,
@@ -34,6 +34,9 @@ import {
 import type { ItemNivelamento } from "@/data/nivelamento/banco";
 
 const DURACAO_MIN = 5;
+
+const CHIP =
+  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-4 text-sm font-extrabold text-k-ink-muted shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,color] duration-kfast hover:text-k-ink active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:active:translate-y-0";
 
 const NivelamentoScreen = () => {
   const navigate = useNavigate();
@@ -158,68 +161,78 @@ const NivelamentoScreen = () => {
   };
 
   return (
-    <div className="app-shell flex flex-col px-5 py-4" style={{ minHeight: "100dvh", background: "#fff" }}>
-      {/* Header: sair + progresso + cronómetro */}
-      <div className="flex items-center gap-3 mb-4">
-        <button aria-label="Sair" onClick={sair} className="p-1">
-          <X className="w-6 h-6 text-muted-foreground" />
+    <div
+      className="app-shell app-shell--lesson k-paper-grain flex flex-col px-5 py-4"
+      style={{ minHeight: "100dvh" }}
+    >
+      {/* Header: sair + progresso + nível + cronómetro */}
+      <div className="mb-4 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Sair"
+          onClick={sair}
+          className="-ml-1 grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-subtle transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+        >
+          <X className="h-6 w-6" strokeWidth={2.5} aria-hidden />
         </button>
-        <div className="flex-1 h-3 rounded-full" style={{ background: "hsl(var(--muted))" }}>
-          <motion.div
-            className="h-full rounded-full"
-            style={{ background: "hsl(var(--primary))" }}
-            animate={{ width: `${progresso}%` }}
-            transition={{ duration: 0.3 }}
-          />
-        </div>
+        <ProgressBar
+          value={progresso}
+          tone="green"
+          label={`Teste de nivelamento: ${Math.round(progresso)}%`}
+          className="flex-1"
+          trackClassName="h-4 border-2 border-k-line"
+        />
         <div
-          className="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
-          style={{ background: "hsl(var(--primary) / 0.12)", color: "hsl(var(--primary))" }}
+          className="flex shrink-0 items-center rounded-k-pill border-2 border-k-blue-500 bg-k-blue-50 px-2.5 py-1 k-caption font-extrabold text-k-blue-700"
           aria-label={`Nível actual: ${motor.nivelAtual}`}
         >
           {motor.nivelAtual}
         </div>
-        <div className="flex items-center gap-1 text-xs font-extrabold text-muted-foreground tabular-nums">
-          <Clock className="w-4 h-4" />
+        <div className="flex shrink-0 items-center gap-1 k-num text-sm font-extrabold text-k-ink-muted">
+          <Clock className="h-4 w-4 text-k-ink-subtle" aria-hidden />
           {mm}:{ss}
         </div>
       </div>
 
       {/* Banner explicativo (só na 1ª questão) */}
       {feitas === 0 && (
-        <div
-          className="rounded-2xl border-2 border-border bg-card p-3 mb-3 text-xs text-muted-foreground"
-          style={{ boxShadow: "0 2px 0 hsl(var(--border))" }}
-        >
-          <strong className="text-foreground">Teste adaptativo</strong> · {MIN_PERGUNTAS}–{MAX_PERGUNTAS} questões
-          · escala CEFR A1–C2 · ≤{DURACAO_MIN} min. Sobe de nível a cada acerto.
+        <div className="mb-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 k-body-sm text-k-ink-muted shadow-[0_3px_0_hsl(var(--k-line))]">
+          <strong className="text-k-ink">Teste adaptativo</strong> · {MIN_PERGUNTAS}–{MAX_PERGUNTAS}{" "}
+          questões · escala CEFR A1–C2 · ≤{DURACAO_MIN} min. Sobe de nível a cada acerto.
         </div>
       )}
 
-      <div className="flex-1 flex flex-col">{renderPasso()}</div>
+      <div className="flex flex-1 flex-col">{renderPasso()}</div>
 
       {/* Atalhos "não posso falar/ouvir" */}
-      {(passo.tipo === "falar" || passo.tipo === "escuta_escolha" || passo.tipo === "escuta_escrever" || passo.tipo === "escuta_montar") && (
-        <div className="mt-3 flex justify-center gap-4 text-[11px] font-bold">
+      {(passo.tipo === "falar" ||
+        passo.tipo === "escuta_escolha" ||
+        passo.tipo === "escuta_escrever" ||
+        passo.tipo === "escuta_montar") && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           {passo.tipo === "falar" && !semFala && (
             <button
+              type="button"
               onClick={() => {
                 setSemFala(true);
                 toast.info("Exercícios de fala vão virar escrita neste teste.");
               }}
-              className="text-muted-foreground underline"
+              className={CHIP}
             >
+              <MicOff className="h-4 w-4" aria-hidden />
               Não posso falar agora
             </button>
           )}
           {passo.tipo !== "falar" && !semEscuta && (
             <button
+              type="button"
               onClick={() => {
                 setSemEscuta(true);
                 toast.info("Exercícios de escuta vão virar escrita neste teste.");
               }}
-              className="text-muted-foreground underline"
+              className={CHIP}
             >
+              <VolumeX className="h-4 w-4" aria-hidden />
               Não posso ouvir agora
             </button>
           )}

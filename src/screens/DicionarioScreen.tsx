@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   Search,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import AvaliadorPronuncia from "@/components/AvaliadorPronuncia";
+import { Button } from "@/components/kwendi/Button";
 import { DICIONARIO, pesquisar, type EntradaDic } from "@/data/dicionario";
 import { bumpStat, STATS } from "@/lib/stats";
 import { toast } from "sonner";
@@ -27,6 +28,9 @@ import { falarKwendi } from "@/lib/kwendiVoice";
 
 const FAV_KEY = "kwendi.caderno.guardadas";
 const LEGACY_FAV_KEY = "kwendi.dicionario.favoritos";
+
+const BTN_ICONE =
+  "grid h-12 w-12 shrink-0 place-items-center rounded-k-md transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 /** Type lightweight para Web Speech API */
 type SR = {
@@ -43,6 +47,7 @@ type SR = {
 const DicionarioScreen = () => {
   const nav = useNavigate();
   const { t } = useTranslation();
+  const reduce = useReducedMotion() ?? false;
   const [query, setQuery] = useState("");
   const [favoritos, setFavoritos] = useState<string[]>(() => {
     try {
@@ -142,99 +147,91 @@ const DicionarioScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide relative bg-background"
+      className="app-shell app-shell--wide k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduce ? 0 : 0.2 }}
     >
-      <div className="sticky top-0 z-20 mx-auto w-full max-w-6xl px-4 pt-4 pb-3 bg-background/95 backdrop-blur border-b border-border">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="sticky top-0 z-20 mx-auto w-full max-w-3xl border-b-2 border-k-line bg-k-paper/90 px-4 pb-3 pt-4 backdrop-blur sm:px-5">
+        <div className="mb-3 flex items-center gap-3">
           <button
+            type="button"
             onClick={() => nav(-1)}
             aria-label={t("comum.voltar")}
-            className="w-10 h-10 rounded-xl border-2 border-border bg-card grid place-items-center"
+            className={`${BTN_ICONE} border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper`}
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </button>
-          <div>
-            <h1 className="text-xl font-extrabold text-foreground leading-none">{t("dicionario.titulo")}</h1>
-            <p className="text-[11px] text-muted-foreground mt-1">
-              {t("dicionario.subtitulo")}
-            </p>
+          <div className="min-w-0">
+            <h1 className="k-h2 truncate text-k-ink">{t("dicionario.titulo")}</h1>
+            <p className="k-caption text-k-ink-muted">{t("dicionario.subtitulo")}</p>
           </div>
         </div>
 
         {/* Search bar grande */}
-        <div
-          className="flex items-center gap-2 rounded-2xl border-2 border-border bg-card px-3 py-3"
-          style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
-        >
-          <Search className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+        <div className="flex items-center gap-2 rounded-k-lg border-2 border-k-line bg-k-surface px-3 py-2 shadow-[0_4px_0_hsl(var(--k-line))]">
+          <Search className="h-5 w-5 flex-shrink-0 text-k-ink-subtle" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("dicionario.placeholder")}
-            className="flex-1 bg-transparent outline-none text-base font-semibold placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 bg-transparent text-base font-bold text-k-ink outline-none placeholder:text-k-ink-subtle"
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery("")}
               aria-label={t("comum.fechar")}
-              className="w-7 h-7 rounded-lg grid place-items-center text-muted-foreground"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill text-k-ink-subtle transition-colors hover:bg-k-sunken hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
-              <X className="w-4 h-4" />
+              <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
             </button>
           )}
           <button
+            type="button"
             onClick={escutando ? pararVoz : iniciarVoz}
             aria-label={t("dicionario.praticar")}
-            className="w-10 h-10 rounded-xl grid place-items-center text-white flex-shrink-0"
-            style={{
-              background: escutando ? "hsl(var(--primary))" : "hsl(160 60% 35%)",
-              boxShadow: escutando
-                ? "0 3px 0 hsl(var(--kwendi-red-dark))"
-                : "0 3px 0 hsl(160 60% 25%)",
-            }}
+            className={`grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border-2 transition-[transform,box-shadow,background-color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:active:translate-y-0 ${
+              escutando
+                ? "border-k-red-700 bg-k-red-600 text-k-surface shadow-[0_3px_0_hsl(var(--k-red-700))]"
+                : "border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))]"
+            }`}
           >
-            <Mic className={`w-5 h-5 ${escutando ? "animate-pulse" : ""}`} />
+            <Mic
+              className={`h-5 w-5 ${escutando ? "animate-pulse motion-reduce:animate-none" : ""}`}
+              aria-hidden
+            />
           </button>
         </div>
       </div>
 
       {/* Resultados */}
-      <div className="mx-auto w-full max-w-6xl px-4 py-4 pb-28 space-y-3">
+      <div className="mx-auto w-full max-w-3xl space-y-3 px-4 pb-28 pt-4 sm:px-5">
         {query.trim() && resultados.length === 0 && (
-          <div className="rounded-2xl border-2 border-dashed border-border p-4 text-center">
-            <p className="text-sm font-bold text-foreground">
+          <div className="rounded-k-lg border-2 border-dashed border-k-line bg-k-surface p-5 text-center">
+            <p className="k-body font-extrabold text-k-ink">
               {t("dicionario.semResultados")} “{query}”
             </p>
-            <p className="text-xs text-muted-foreground mt-1 mb-3">
+            <p className="k-body-sm mb-4 mt-1 text-k-ink-muted">
               {t("dicionario.iaSugerir")}
             </p>
-            <button
-              onClick={pedirIA}
-              className="rounded-xl px-4 py-2 font-extrabold text-white text-sm inline-flex items-center gap-2"
-              style={{
-                background: "hsl(280 70% 55%)",
-                boxShadow: "0 3px 0 hsl(280 70% 40%)",
-              }}
-            >
-              <Sparkles className="w-4 h-4" /> {t("dicionario.pedirIa")}
-            </button>
+            <Button onClick={pedirIA}>
+              <Sparkles className="h-4 w-4" aria-hidden /> {t("dicionario.pedirIa")}
+            </Button>
             {iaResposta && (
-              <p className="text-sm text-foreground mt-3 italic">{iaResposta}</p>
+              <p className="k-body-sm mt-4 italic text-k-ink-muted">{iaResposta}</p>
             )}
           </div>
         )}
 
         {!query.trim() && (
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground">
-              {t("dicionario.explorar")}
-            </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="k-overline text-k-ink-subtle">{t("dicionario.explorar")}</p>
             <button
+              type="button"
               onClick={() => nav("/secao/caderno")}
-              className="text-[11px] font-extrabold text-foreground/70 underline"
+              className="inline-flex min-h-12 items-center rounded-k-sm px-2 k-body-sm font-extrabold text-k-blue-700 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
               {t("dicionario.verCaderno")}
             </button>
@@ -247,40 +244,42 @@ const DicionarioScreen = () => {
             return (
               <motion.div
                 key={e.id}
-                layout
-                initial={{ opacity: 0, y: 6 }}
+                layout={!reduce}
+                initial={reduce ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="rounded-2xl border-2 border-border bg-card p-3 flex items-center gap-3"
-                style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 26 }}
+                className="flex items-center gap-2 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_3px_0_hsl(var(--k-line))]"
               >
-                <div className="flex-1 min-w-0">
-                  <p className="font-extrabold text-foreground leading-tight">
-                    {e.umbundu}
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-tight">
-                    {e.pt}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <p className="k-body font-extrabold leading-tight text-k-ink">{e.umbundu}</p>
+                  <p className="k-body-sm leading-tight text-k-ink-muted">{e.pt}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => falar(e.umbundu)}
                   aria-label={t("dicionario.ouvir")}
-                  className="w-10 h-10 rounded-xl grid place-items-center"
-                  style={{ background: "hsl(202 100% 74% / 0.2)", color: "hsl(202 80% 45%)" }}
+                  className={`${BTN_ICONE} bg-k-blue-50 text-k-blue-700 hover:bg-k-surface`}
                 >
-                  <Volume2 className="w-5 h-5" />
+                  <Volume2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
                 </button>
                 <AvaliadorPronuncia alvo={e.umbundu} compact />
                 <button
+                  type="button"
                   onClick={() => toggleFav(e.id)}
                   aria-label={fav ? t("dicionario.removida") : t("dicionario.guardada")}
-                  className="w-10 h-10 rounded-xl grid place-items-center"
-                  style={{
-                    background: fav ? "hsl(45 96% 53% / 0.25)" : "hsl(var(--muted))",
-                    color: fav ? "hsl(40 90% 35%)" : "hsl(var(--muted-foreground))",
-                  }}
+                  aria-pressed={fav}
+                  className={`${BTN_ICONE} ${
+                    fav
+                      ? "border-2 border-k-yellow-500 bg-k-yellow-50 text-k-yellow-700"
+                      : "bg-k-sunken text-k-ink-subtle hover:bg-k-line hover:text-k-ink"
+                  }`}
                 >
-                  {fav ? <BookmarkCheck className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
+                  {fav ? (
+                    <BookmarkCheck className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+                  ) : (
+                    <Bookmark className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+                  )}
                 </button>
               </motion.div>
             );
