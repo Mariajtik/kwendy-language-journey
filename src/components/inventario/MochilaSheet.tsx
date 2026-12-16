@@ -1,12 +1,16 @@
 /**
  * MochilaSheet — bottom sheet com o inventário do jogador.
  * Power-ups ativos, desbloqueios e atalho para a Loja.
+ * Usa tokens, ícones reais dos itens e o mesmo estilo de jogo da Loja.
  */
-import { AnimatePresence, motion } from "framer-motion";
-import { Backpack, ShoppingBag, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Backpack, Heart, ShoppingBag, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/kwendi/Button";
+import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import { useInventario } from "@/hooks/useInventario";
 import { useSaldo } from "@/hooks/useSaldo";
+import { corIcone } from "@/lib/lojaCor";
 import { ITENS_LOJA, getItem, type ItemId } from "@/data/loja";
 
 interface Props {
@@ -32,6 +36,7 @@ function formatExp(min: number | null): string | null {
 
 const MochilaSheet = ({ aberto, onFechar }: Props) => {
   const nav = useNavigate();
+  const reduce = useReducedMotion() ?? false;
   const { inventario, tempoRestante } = useInventario();
   const { saldo } = useSaldo();
 
@@ -55,66 +60,68 @@ const MochilaSheet = ({ aberto, onFechar }: Props) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: reduce ? 0 : 0.18 }}
           onClick={onFechar}
-          className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-k-scrim/60 backdrop-blur-sm sm:items-center sm:p-4"
         >
           <motion.div
-            initial={{ y: 80 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mochila-titulo"
+            initial={reduce ? false : { y: 80 }}
             animate={{ y: 0 }}
-            exit={{ y: 100 }}
+            exit={reduce ? { opacity: 0 } : { y: 100 }}
+            transition={
+              reduce ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 28 }
+            }
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-card rounded-t-3xl sm:rounded-3xl border-2 border-border p-5 max-h-[80dvh] overflow-y-auto"
+            className="max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-t-k-lg border-2 border-k-line bg-k-surface p-5 shadow-k-overlay sm:rounded-k-lg"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-extrabold text-foreground flex items-center gap-2">
-                <Backpack className="w-5 h-5" style={{ color: "hsl(160 60% 35%)" }} />
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2
+                id="mochila-titulo"
+                className="flex items-center gap-2 k-h2 text-k-ink"
+              >
+                <Backpack className="h-6 w-6 text-k-green-700" aria-hidden />
                 Mochila
               </h2>
               <button
+                type="button"
                 onClick={onFechar}
                 aria-label="Fechar"
-                className="w-9 h-9 rounded-xl border-2 border-border grid place-items-center"
+                className="grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:active:translate-y-0"
               >
-                <X className="w-4 h-4" />
+                <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
               </button>
             </div>
 
             {vazio ? (
-              <div className="text-center py-8">
-                <Backpack
-                  className="w-12 h-12 mx-auto mb-2"
-                  style={{ color: "hsl(160 60% 35%)" }}
-                />
-                <p className="text-sm text-muted-foreground mb-4">
+              <div className="py-8 text-center">
+                <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-k-pill border-2 border-k-line bg-k-sunken text-k-green-700">
+                  <Backpack className="h-8 w-8" aria-hidden />
+                </div>
+                <p className="k-body-sm mb-4 text-k-ink-muted">
                   A tua mochila está vazia. Visita a loja!
                 </p>
               </div>
             ) : (
               <>
-                <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-2">
-                  POR USAR
-                </p>
-                <div className="space-y-2 mb-4">
+                <p className="mb-2 k-overline text-k-ink-subtle">POR USAR</p>
+                <div className="mb-4 space-y-2">
                   {saldo.vidasExtra > 0 && (
-                    <div className="flex items-center gap-3 rounded-2xl border-2 border-border p-3">
-                      <div
-                        className="w-10 h-10 rounded-xl grid place-items-center text-xl"
-                        style={{ background: "hsl(5 84% 55% / 0.15)" }}
-                      >
-                        ❤️
+                    <div className="flex items-center gap-3 rounded-k-md border-2 border-k-line bg-k-surface p-3">
+                      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md bg-k-red-50 text-k-red-700">
+                        <Heart className="h-6 w-6" strokeWidth={2.5} aria-hidden />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-extrabold text-sm text-foreground leading-tight">
+                      <div className="min-w-0 flex-1">
+                        <p className="k-body-sm font-extrabold leading-tight text-k-ink">
                           Vidas extra
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="k-caption text-k-ink-muted">
                           consumidas antes das tuas vidas normais
                         </p>
                       </div>
-                      <span
-                        className="font-extrabold text-sm tabular-nums px-2 py-1 rounded-lg"
-                        style={{ background: "hsl(5 84% 55% / 0.18)", color: "hsl(5 84% 45%)" }}
-                      >
+                      <span className="rounded-k-sm bg-k-red-50 px-2 py-1 k-num text-sm font-extrabold text-k-red-700">
                         ×{saldo.vidasExtra}
                       </span>
                     </div>
@@ -122,31 +129,31 @@ const MochilaSheet = ({ aberto, onFechar }: Props) => {
                   {linhas.map(({ item, qtd, restante }) => (
                     <div
                       key={item!.id}
-                      className="flex items-center gap-3 rounded-2xl border-2 border-border p-3"
+                      className="flex items-center gap-3 rounded-k-md border-2 border-k-line bg-k-surface p-3"
                     >
                       <div
-                        className="w-10 h-10 rounded-xl grid place-items-center text-xl"
-                        style={{ background: `hsl(${item!.cor} / 0.15)` }}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md"
+                        style={{ background: `hsl(${item!.cor} / 0.16)` }}
                       >
-                        {item!.emoji}
+                        <ItemLojaIcone item={item!} tamanho="sm" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-extrabold text-sm text-foreground leading-tight">
+                      <div className="min-w-0 flex-1">
+                        <p className="k-body-sm font-extrabold leading-tight text-k-ink">
                           {item!.nome}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="k-caption text-k-ink-muted">
                           {restante !== null && restante > 0
                             ? `ativo · ${formatExp(restante)?.replace("Expira em ", "")}`
                             : restante === 0
-                            ? "expirado"
-                            : "pronto a usar"}
+                              ? "expirado"
+                              : "pronto a usar"}
                         </p>
                       </div>
                       <span
-                        className="font-extrabold text-sm tabular-nums px-2 py-1 rounded-lg"
+                        className="rounded-k-sm px-2 py-1 k-num text-sm font-extrabold"
                         style={{
-                          background: `hsl(${item!.cor} / 0.18)`,
-                          color: `hsl(${item!.cor})`,
+                          background: `hsl(${item!.cor} / 0.16)`,
+                          color: corIcone(item!.cor),
                         }}
                       >
                         ×{qtd}
@@ -157,22 +164,20 @@ const MochilaSheet = ({ aberto, onFechar }: Props) => {
 
                 {desbloqueios.length > 0 && (
                   <>
-                    <p className="text-[11px] font-extrabold tracking-widest text-muted-foreground mb-2">
-                      COLEÇÃO
-                    </p>
-                    <div className="space-y-2 mb-4">
+                    <p className="mb-2 k-overline text-k-ink-subtle">COLEÇÃO</p>
+                    <div className="mb-4 space-y-2">
                       {desbloqueios.map((d) => (
                         <div
                           key={d!.id}
-                          className="flex items-center gap-3 rounded-2xl border-2 border-border p-3"
+                          className="flex items-center gap-3 rounded-k-md border-2 border-k-line bg-k-surface p-3"
                         >
                           <div
-                            className="w-10 h-10 rounded-xl grid place-items-center text-xl"
-                            style={{ background: `hsl(${d!.cor} / 0.15)` }}
+                            className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md"
+                            style={{ background: `hsl(${d!.cor} / 0.16)` }}
                           >
-                            {d!.emoji ?? "✓"}
+                            <ItemLojaIcone item={d!} tamanho="sm" />
                           </div>
-                          <p className="flex-1 font-extrabold text-sm text-foreground leading-tight">
+                          <p className="k-body-sm flex-1 font-extrabold leading-tight text-k-ink">
                             {d!.nome}
                           </p>
                         </div>
@@ -183,19 +188,15 @@ const MochilaSheet = ({ aberto, onFechar }: Props) => {
               </>
             )}
 
-            <button
+            <Button
+              block
               onClick={() => {
                 onFechar();
                 nav("/loja");
               }}
-              className="w-full rounded-2xl py-3 font-extrabold text-white flex items-center justify-center gap-2"
-              style={{
-                background: "hsl(var(--primary))",
-                boxShadow: "0 3px 0 hsl(var(--kwendi-red-dark))",
-              }}
             >
-              <ShoppingBag className="w-4 h-4" /> Abrir loja
-            </button>
+              <ShoppingBag className="h-4 w-4" aria-hidden /> Abrir loja
+            </Button>
           </motion.div>
         </motion.div>
       )}

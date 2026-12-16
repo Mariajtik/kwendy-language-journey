@@ -5,6 +5,7 @@
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import { Button } from "@/components/kwendi/Button";
+import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import { botaoPorContraste } from "@/lib/lojaCor";
 import type { ItemLoja } from "@/data/loja";
 
@@ -50,13 +51,7 @@ const ConfirmarCompraModal = ({ item, saldoAtual, onConfirmar, onCancelar }: Pro
                   background: `linear-gradient(135deg, hsl(${item.cor} / 0.2), hsl(${item.cor} / 0.06))`,
                 }}
               >
-                {item.imagem ? (
-                  <img src={item.imagem} alt="" className="h-12 w-12 object-contain" />
-                ) : (
-                  <span className="text-3xl" aria-hidden>
-                    {item.emoji}
-                  </span>
-                )}
+                <ItemLojaIcone item={item} tamanho="sm" />
               </div>
               <div className="min-w-0 flex-1">
                 <h3 id="confirmar-compra-titulo" className="k-h3 text-k-ink">

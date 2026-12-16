@@ -1,12 +1,19 @@
 /**
  * CompraSucessoModal — confirmação visual de compra.
+ * Som de conquista, vibração e confetti, como nas outras celebrações do app.
  */
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
+import confetti from "canvas-confetti";
 import { Sparkles } from "lucide-react";
+import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import { botaoPorContraste } from "@/lib/lojaCor";
+import { haptics } from "@/lib/haptics";
 import type { ItemLoja } from "@/data/loja";
 import { playAchievement } from "@/lib/streakFx";
+
+/* Confetti colours match the Kwendi palette tokens. */
+const CONFETTI_CORES = ["#FF4D4D", "#FBBD12", "#86D05D", "#78D0FF"];
 
 interface Props {
   item: ItemLoja | null;
@@ -18,7 +25,17 @@ const CompraSucessoModal = ({ item, onFechar }: Props) => {
   const botao = item ? botaoPorContraste(item.cor) : null;
 
   useEffect(() => {
-    if (item) playAchievement();
+    if (!item) return;
+    playAchievement();
+    haptics.success();
+    if (reduce) return;
+    confetti({
+      particleCount: 90,
+      spread: 75,
+      origin: { y: 0.6 },
+      colors: CONFETTI_CORES,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.id ?? null]);
 
   return (
@@ -48,18 +65,10 @@ const CompraSucessoModal = ({ item, onFechar }: Props) => {
             <motion.div
               animate={reduce ? undefined : { y: [0, -8, 0] }}
               transition={reduce ? undefined : { repeat: Infinity, duration: 1.6 }}
-              className="mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-k-lg border-2 border-k-line"
-              style={{
-                background: `linear-gradient(135deg, hsl(${item.cor} / 0.2), hsl(${item.cor} / 0.06))`,
-              }}
+              className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface"
+              style={{ boxShadow: `0 5px 0 hsl(${item.cor} / 0.45)` }}
             >
-              {item.imagem ? (
-                <img src={item.imagem} alt="" className="h-20 w-20 object-contain" />
-              ) : (
-                <span className="text-6xl" aria-hidden>
-                  {item.emoji}
-                </span>
-              )}
+              <ItemLojaIcone item={item} tamanho="lg" />
             </motion.div>
             <div className="mb-1 flex items-center justify-center gap-1.5 k-caption font-extrabold text-k-red-700">
               <Sparkles className="h-4 w-4" aria-hidden /> Compra concluída

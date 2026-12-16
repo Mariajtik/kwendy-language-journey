@@ -88,19 +88,17 @@ const PremiumSwitchCard = () => {
       <div className={`relative p-5 transition-colors duration-kbase ${forte}`}>
         {/* Faixa de promoção */}
         <div
-          className={`mb-3 inline-flex items-center gap-1.5 rounded-k-pill border px-3 py-1.5 k-overline backdrop-blur ${painel} ${borda}`}
+          className={`mb-4 inline-flex items-center gap-1.5 rounded-k-pill border px-3 py-1.5 k-overline backdrop-blur ${painel} ${borda}`}
         >
           <Sparkles className="h-4 w-4" aria-hidden />
           Grátis em degustação · tempo indeterminado
         </div>
 
-        <div className="mb-4 flex items-center gap-3">
-          <div
-            className={`grid h-14 w-14 place-items-center rounded-k-md border backdrop-blur ${painel} ${borda}`}
-          >
-            <Crown className="h-8 w-8" fill="currentColor" strokeWidth={2} aria-hidden />
+        <div className="mb-5 flex items-center gap-3">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-red-600 shadow-[0_4px_0_hsl(var(--k-scrim))]">
+            <Crown className="h-9 w-9" fill="currentColor" strokeWidth={2} aria-hidden />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="k-h2 leading-tight">Pacote Premium</h2>
             <p className={`k-caption leading-tight ${suave}`}>
               Ativa e desativa a qualquer momento.
@@ -114,7 +112,7 @@ const PremiumSwitchCard = () => {
           onClick={toggle}
           role="switch"
           aria-checked={ativo}
-          className={`mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-k-md border p-4 text-left backdrop-blur transition-[background-color,border-color] duration-kfast hover:brightness-[0.98] ${painel} ${borda} ${foco}`}
+          className={`mb-5 flex min-h-12 w-full items-center justify-between gap-3 rounded-k-md border-2 p-4 text-left backdrop-blur transition-[background-color,border-color] duration-kfast hover:brightness-[0.98] ${painel} ${borda} ${foco}`}
         >
           <span className="text-left">
             <span className={`block k-overline ${suave}`}>
@@ -128,16 +126,16 @@ const PremiumSwitchCard = () => {
           </span>
           <span
             aria-hidden
-            className={`relative h-8 w-14 flex-shrink-0 rounded-k-pill border-2 transition-colors duration-kfast ${
+            className={`relative h-9 w-16 flex-shrink-0 rounded-k-pill border-2 transition-colors duration-kfast ${
               ativo ? "border-k-red-600 bg-k-surface" : "border-k-surface/40 bg-k-scrim/40"
             }`}
           >
             <motion.span
-              className={`absolute left-1 top-1 h-5 w-5 rounded-k-pill ${
+              className={`absolute left-1 top-1 h-6 w-6 rounded-k-pill ${
                 ativo ? "bg-k-red-600" : "bg-k-surface"
               }`}
               initial={false}
-              animate={{ x: ativo ? 24 : 0 }}
+              animate={{ x: ativo ? 28 : 0 }}
               transition={
                 reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }
               }
@@ -147,11 +145,16 @@ const PremiumSwitchCard = () => {
 
         {/* Benefícios ativos */}
         <p className={`mb-2 k-overline ${suave}`}>O que fica ativo</p>
-        <ul className="mb-4 space-y-2">
+        <ul className="mb-5 space-y-2">
           {BENEFICIOS_ATIVOS.map((b) => (
-            <li key={b.txt} className="flex items-start gap-2 k-body-sm leading-snug">
-              <b.Icone className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-              <span>{b.txt}</span>
+            <li key={b.txt} className="flex items-start gap-2.5 k-body-sm leading-snug">
+              <span
+                className={`mt-px grid h-7 w-7 shrink-0 place-items-center rounded-k-sm border ${painel} ${borda}`}
+                aria-hidden
+              >
+                <b.Icone className="h-4 w-4" strokeWidth={2.5} />
+              </span>
+              <span className="pt-0.5">{b.txt}</span>
             </li>
           ))}
         </ul>
@@ -161,7 +164,7 @@ const PremiumSwitchCard = () => {
           <button
             type="button"
             onClick={() => navigate("/kwendi-ia")}
-            className={`mb-4 flex min-h-12 w-full items-center gap-3 rounded-k-md border p-3 text-left backdrop-blur transition-colors duration-kfast hover:brightness-[0.98] ${painel} ${borda} ${foco}`}
+            className={`mb-4 flex min-h-12 w-full items-center gap-3 rounded-k-md border-2 p-3 text-left backdrop-blur transition-colors duration-kfast hover:brightness-[0.98] ${painel} ${borda} ${foco}`}
           >
             <MessageCircle className="h-5 w-5 shrink-0" aria-hidden />
             <span className="flex-1 text-left">
@@ -173,7 +176,7 @@ const PremiumSwitchCard = () => {
         )}
 
         {/* Em breve */}
-        <div className={`rounded-k-md border p-3 ${painelFraco} ${borda}`}>
+        <div className={`rounded-k-md border-2 p-3 ${painelFraco} ${borda}`}>
           <p className={`mb-1.5 k-overline ${suave}`}>Em breve</p>
           <ul className="space-y-1">
             {EM_BREVE.map((t) => (

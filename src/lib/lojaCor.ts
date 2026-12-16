@@ -49,6 +49,12 @@ function contraste(a: number, b: number): number {
   return (claro + 0.05) / (escuro + 0.05);
 }
 
+/** Deep shade of an item or category colour, for icons and small text on light tints. */
+export function corIcone(cor: string): string {
+  const { h, s } = parseHsl(cor);
+  return `hsl(${h} ${s}% 30%)`;
+}
+
 /** True when surface (white) text is the readable choice on this fill. */
 export function usarTextoClaro(cor: string): boolean {
   return contraste(L_SURFACE, luminancia(parseHsl(cor))) >= MIN_CONTRASTE;

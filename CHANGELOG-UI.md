@@ -372,6 +372,16 @@ Not changed on Home
 - Modals restored to the old rounded, thick-border sheets and cards. Confirm and success buttons use the item colour with AA text. Focus rings, `role="dialog"`, `aria-modal`, Escape-safe backdrop and `useReducedMotion` are on every modal; all buttons are at least 48 dp. `PremiumInteresseModal` uses the same orange gradient with dark ink text.
 - Tokens only: no raw hex, no legacy classes, no 10/11 px text. Copy, prices, purchase flow and routes did not change.
 
+## Loja + Mochila — game polish, no emoji (done)
+
+- New `ItemLojaIcone`: chests keep their artwork; every other item gets one lucide icon (Flame, Zap, Lightbulb, Heart, Puzzle, Waves, Turtle, Music, Sparkles) in a deep shade of the item hue (`corIcone` in `src/lib/lojaCor.ts`). No item emoji is rendered in the Loja, its modals or the Mochila.
+- `LojaScreen`: tabs now carry a real icon (Zap, Gift, BookOpen, Crown) next to the label and keep the category-colour fill with AA text. Header buttons and balance keep the 3D edge.
+- `ItemLojaCard`: game-style tile — an illustration or a 3D white icon plate on a tinted, item-coloured border. Card lifts on hover, title is 16 px bold, description 14 px, and the price button is 16 px with an accessible label. `aria-label` spells out item and price.
+- `PremiumSwitchCard`: the crown sits in a white 3D badge. The switch is bigger (64 x 36 track, 24 px spring knob). Each benefit has an icon tile; on the orange state the tiles use a light surface, on brown they use a translucent surface.
+- `CompraSucessoModal`: confetti, achievement sound and haptic vibration on purchase, and the item icon sits in a circular 3D badge in the item colour.
+- `MochilaSheet` moved to tokens and the same icon set: no ❤️ emoji or item emoji, 48 dp close button, deeper count colours for AA, `Button` for "Abrir loja", `role="dialog"` and `useReducedMotion`.
+- Copy, prices, purchase flow and routes did not change.
+
 ## Lesson — game animation (done)
 
 - `LessonScreen`: each step enters with a spring fade-up. The completion screen plays the achievement sound and fires confetti (same pattern as `HistoriaFimScreen`), the green tick pops in over a pulsing ring, the title, score cards and button rise in one by one, and XP and precision count up.

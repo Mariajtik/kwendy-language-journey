@@ -1,11 +1,20 @@
 /**
  * LojaScreen — Loja Kwendi.
  * 3 tabs: Power-ups, Baús, Cultura. Compras via useLoja.
- * Visual: brilho quente no topo, cartões 3D e tabs nas cores das categorias.
+ * Visual de jogo: brilho quente no topo, header 3D, tabs com ícone e cor da
+ * categoria, cartões com prato de ícone e botões 3D.
  */
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Backpack } from "lucide-react";
+import {
+  ArrowLeft,
+  Backpack,
+  BookOpen,
+  Crown,
+  Gift,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
@@ -22,6 +31,13 @@ import { toast } from "sonner";
 
 const BTN_3D =
   "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
+
+const ICONE_TAB: Record<CategoriaLoja, LucideIcon> = {
+  powerup: Zap,
+  bau: Gift,
+  cultura: BookOpen,
+  premium: Crown,
+};
 
 const LojaScreen = () => {
   const nav = useNavigate();
@@ -111,18 +127,19 @@ const LojaScreen = () => {
             </div>
           </div>
 
-          {/* Tabs — coloured fills from the old Loja, AA text via helper */}
+          {/* Tabs — ícone real + cor da categoria; texto AA via helper */}
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             {CATEGORIAS.map((c) => {
               const ativo = tab === c.id;
               const claro = usarTextoClaro(c.cor);
+              const Icone = ICONE_TAB[c.id];
               return (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => setTab(c.id)}
                   aria-pressed={ativo}
-                  className={`inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-k-pill border-2 px-2.5 k-caption transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-k-pill border-2 px-3 k-caption transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     ativo
                       ? "font-extrabold"
                       : "border-k-line bg-k-surface font-extrabold text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
@@ -138,6 +155,7 @@ const LojaScreen = () => {
                       : undefined
                   }
                 >
+                  <Icone className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
                   {c.nome}
                 </button>
               );
