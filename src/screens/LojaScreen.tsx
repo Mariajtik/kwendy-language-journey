@@ -1,6 +1,7 @@
 /**
  * LojaScreen — Loja Kwendi.
  * 3 tabs: Power-ups, Baús, Cultura. Compras via useLoja.
+ * Visual: brilho quente no topo, cartões 3D e tabs nas cores das categorias.
  */
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -15,8 +16,12 @@ import SaldoInsuficienteModal from "@/components/loja/SaldoInsuficienteModal";
 import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemLoja } from "@/data/loja";
 import { useLoja } from "@/hooks/useLoja";
+import { usarTextoClaro } from "@/lib/lojaCor";
 import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
 import { toast } from "sonner";
+
+const BTN_3D =
+  "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const LojaScreen = () => {
   const nav = useNavigate();
@@ -56,20 +61,24 @@ const LojaScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide k-paper-grain relative"
-      style={{ minHeight: "100dvh" }}
+      className="app-shell app-shell--wide relative"
+      style={{
+        minHeight: "100dvh",
+        background:
+          "radial-gradient(120% 55% at 50% -10%, hsl(var(--k-yellow-500) / 0.26), transparent 65%), hsl(var(--k-paper))",
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
+      <div className="sticky top-0 z-20 border-b-2 border-k-line bg-k-paper/90 backdrop-blur">
         <div className="mx-auto w-full max-w-3xl px-4 pb-3 pt-4 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => nav(-1)}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-ink transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+              className={`${BTN_3D} text-k-ink`}
               aria-label={t("comum.voltar", "Voltar")}
             >
               <ArrowLeft className="h-5 w-5" aria-hidden />
@@ -85,44 +94,50 @@ const LojaScreen = () => {
               onClick={() => setMochilaAberta(true)}
               whileTap={reduce ? undefined : { scale: 0.94 }}
               aria-label={t("loja.abrirMochila", "Abrir mochila")}
-              className="relative grid h-12 w-12 shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-green-700 transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+              className={`${BTN_3D} relative text-k-green-700`}
             >
               <Backpack className="h-5 w-5" aria-hidden />
               {totalMochila > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-k-pill bg-k-green-700 px-1 k-caption text-k-surface">
+                <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-k-pill border-2 border-k-paper bg-k-green-700 px-1 k-caption text-k-surface">
                   {totalMochila}
                 </span>
               )}
             </motion.button>
-            <div className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-pill border border-k-line bg-k-surface px-3">
+            <div className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 shadow-[0_3px_0_hsl(var(--k-line))]">
               <DiamanteNegro className="h-4 w-4" aria-hidden />
-              <span className="k-num text-sm text-k-ink">
+              <span className="k-num text-sm font-extrabold text-k-ink">
                 {saldo.diamantes.toLocaleString()}
               </span>
             </div>
           </div>
 
-          {/* Tabs */}
+          {/* Tabs — coloured fills from the old Loja, AA text via helper */}
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             {CATEGORIAS.map((c) => {
               const ativo = tab === c.id;
+              const claro = usarTextoClaro(c.cor);
               return (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => setTab(c.id)}
                   aria-pressed={ativo}
-                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-k-pill border-2 px-3 k-caption transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 ${
+                  className={`inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-k-pill border-2 px-2.5 k-caption transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     ativo
-                      ? "border-k-ink bg-k-ink text-k-paper"
-                      : "border-k-line bg-k-surface text-k-ink hover:bg-k-sunken"
+                      ? "font-extrabold"
+                      : "border-k-line bg-k-surface font-extrabold text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
                   }`}
+                  style={
+                    ativo
+                      ? {
+                          background: `hsl(${c.cor})`,
+                          borderColor: `hsl(${c.cor})`,
+                          color: claro ? "hsl(var(--k-surface))" : "hsl(var(--k-ink))",
+                          boxShadow: `0 3px 0 hsl(${c.cor} / 0.5)`,
+                        }
+                      : undefined
+                  }
                 >
-                  <span
-                    aria-hidden
-                    className="inline-block h-2.5 w-2.5 rounded-k-pill"
-                    style={{ background: `hsl(${c.cor})` }}
-                  />
                   {c.nome}
                 </button>
               );
@@ -145,10 +160,11 @@ const LojaScreen = () => {
             {tab === "premium" ? (
               <PremiumSwitchCard />
             ) : (
-              itens.map((it) => (
+              itens.map((it, i) => (
                 <ItemLojaCard
                   key={it.id}
                   item={it}
+                  indice={i}
                   desbloqueado={
                     it.categoria === "cultura" && inventario.desbloqueios.includes(it.id)
                   }

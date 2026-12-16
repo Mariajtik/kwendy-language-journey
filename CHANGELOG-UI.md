@@ -362,10 +362,15 @@ Not changed on Home
 - `HistoriaFimScreen`: quiz options press down; the right answer pulses and a wrong pick shakes; the tick or cross pops in; a question progress bar slides; the reward screen plays the achievement sound, fires confetti, pulses the trophy, counts XP and diamonds up, and drops the reward cards in one by one.
 - All motion checks `useReducedMotion`. Confetti colours stay as a plain hex array because the canvas needs plain colour values. Copy, rewards, routes and quiz logic did not change.
 
-## Loja (done)
+## Loja — old visual restored and improved (done)
 
-- `LojaScreen` and the loja components moved to tokens: paper shell `max-w-3xl`, sticky token header, 48 dp back/mochila buttons, token tabs (category colour as a dot), `Button` primitives in all dialogs, token premium cards (`k-brown-700` with `k-surface` text), `k-*` type scale, focus rings and `useReducedMotion`.
-- Item card buy button uses `k-green-500`/`k-green-800` (AA), not white on the item hue. Legacy `bg-card`, raw hex, `rgba()` and `hsl(15 90% 50%)` gradients are gone. Copy, prices, purchase flow and routes did not change.
+- The old Loja look is back: warm golden glow at the top, sticky header with 3D border buttons, tabs filled with the category colour, and item cards with a coloured 3D edge, a tinted image tile and a button in the item colour.
+- `LojaScreen`: old header and tabs restored with tokens and 48 dp targets. Tab labels pick a light or dark colour from a contrast helper (`src/lib/lojaCor.ts`), so yellow and orange tabs get dark ink and purple and red get white (all ≥ 4.5:1). Back, bag and balance use the chunky 3D style.
+- `ItemLojaCard`: old 3D card, tinted tile and coloured buy button. `botaoPorContraste` keeps the item hue and nudges lightness only when needed so the label always reaches AA. Cards enter with a small spring stagger. Disabled "Já tens" stays on sunken tokens.
+- `PremiumSwitchCard`: **off = brown** (`k-brown-700`, light text, dark edge). **On = the old orange gradient** with dark ink text (all stops ≥ 4.5:1). The gradient fades in and the switch knob springs across. This is the one real change from the old card, whose white text failed on the yellow end of the gradient.
+- `PremiumPackCard`, `PremiumSwitchCard`, `PremiumInteresseModal` and `SaldoInsuficienteModal`: emoji used as UI icons are gone (AUDIT F12). Benefits and notes now use lucide icons (Heart, Zap, Flame, Lightbulb, Music, Camera, Crown, AlertTriangle, Info and others). The 😅 in the insufficient-balance dialog became the diamond icon tile.
+- Modals restored to the old rounded, thick-border sheets and cards. Confirm and success buttons use the item colour with AA text. Focus rings, `role="dialog"`, `aria-modal`, Escape-safe backdrop and `useReducedMotion` are on every modal; all buttons are at least 48 dp. `PremiumInteresseModal` uses the same orange gradient with dark ink text.
+- Tokens only: no raw hex, no legacy classes, no 10/11 px text. Copy, prices, purchase flow and routes did not change.
 
 ## Lesson — game animation (done)
 

@@ -1,51 +1,66 @@
 /**
- * ItemLojaCard — card com imagem/emoji, nome, descrição,
- * preço em diamantes e CTA de compra.
+ * ItemLojaCard — card 3D arredondado com imagem/emoji, nome, descrição,
+ * preço em diamantes e CTA de compra. A cor do item dá a sombra 3D, o fundo
+ * do ícone e o botão; helpers de contraste mantêm o texto AA.
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
+import { botaoPorContraste } from "@/lib/lojaCor";
 import type { ItemLoja } from "@/data/loja";
 
 interface Props {
   item: ItemLoja;
   desbloqueado?: boolean;
   onComprar: () => void;
+  /** Posição na grelha, para a entrada em cascata. */
+  indice?: number;
 }
 
-const ItemLojaCard = ({ item, desbloqueado, onComprar }: Props) => {
+const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
   const reduce = useReducedMotion() ?? false;
+  const botao = botaoPorContraste(item.cor);
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex flex-col rounded-k-lg border border-k-line bg-k-surface p-3 shadow-k-rest sm:p-4"
+      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 300, damping: 24, delay: indice * 0.05 }
+      }
+      className="flex flex-col rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:p-4"
+      style={{ boxShadow: `0 5px 0 hsl(${item.cor} / 0.4)` }}
     >
       <div
         className="mb-3 flex h-24 w-full items-center justify-center overflow-hidden rounded-k-md"
-        style={{ background: `hsl(${item.cor} / 0.14)` }}
+        style={{
+          background: `linear-gradient(135deg, hsl(${item.cor} / 0.2), hsl(${item.cor} / 0.06))`,
+        }}
       >
         {item.imagem ? (
           <img src={item.imagem} alt={item.nome} className="h-20 w-20 object-contain" />
         ) : (
-          <span className="text-5xl" aria-hidden>{item.emoji}</span>
+          <span className="text-5xl" aria-hidden>
+            {item.emoji}
+          </span>
         )}
       </div>
 
-      <h3 className="k-body-sm leading-tight text-k-ink">{item.nome}</h3>
-      <p className="k-caption mt-1 flex-1 leading-snug text-k-ink-muted">
-        {item.descricao}
-      </p>
+      <h3 className="k-body-sm font-extrabold leading-tight text-k-ink">{item.nome}</h3>
+      <p className="k-caption mt-1 flex-1 leading-snug text-k-ink-muted">{item.descricao}</p>
 
-      <button
+      <motion.button
         type="button"
         onClick={onComprar}
         disabled={desbloqueado}
-        className={`mt-3 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-k-md px-2 k-body-sm uppercase tracking-wide transition-[transform,box-shadow,background-color] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 ${
+        whileTap={desbloqueado || reduce ? undefined : { scale: 0.97, y: 2 }}
+        className={`mt-3 inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-k-md px-2 text-sm font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none ${
           desbloqueado
-            ? "cursor-default bg-k-sunken text-k-ink-muted"
-            : "bg-k-green-500 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))] hover:brightness-[0.97] active:translate-y-1 active:shadow-none motion-reduce:active:translate-y-0"
+            ? "bg-k-sunken text-k-ink-muted"
+            : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"
         }`}
+        style={desbloqueado ? undefined : botao}
       >
         {desbloqueado ? (
           <>
@@ -57,7 +72,7 @@ const ItemLojaCard = ({ item, desbloqueado, onComprar }: Props) => {
             <span className="k-num">{item.preco.toLocaleString()}</span>
           </>
         )}
-      </button>
+      </motion.button>
     </motion.div>
   );
 };
