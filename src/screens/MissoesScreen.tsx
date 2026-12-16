@@ -290,7 +290,7 @@ const MissoesScreen = () => {
 
       <RecompensaModal
         recompensa={recompensa?.r ?? null}
-        titulo={recompensa?.titulo ? `${recompensa.titulo} ✓` : "Recompensa!"}
+        titulo={recompensa?.titulo ?? "Recompensa!"}
         onClose={() => setRecompensa(null)}
       />
       <BauModal

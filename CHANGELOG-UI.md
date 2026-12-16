@@ -409,3 +409,13 @@ Not changed on Home
 - `NivelamentoScreen`: no raw white background. The header uses the shared `ProgressBar` (green, bordered track), a token level chip and a numeric clock. Shortcut buttons are 48 dp pills with `MicOff` and `VolumeX`.
 - `SecaoScreen`: token shells, 48 dp 3D back button, token tint per section and 3D icon plate. Alphabet tiles have 3D edges (green when heard, blue when active) and 12 px reading labels. Phonetics cards use `corIcone` for the title and icon colour; the quote card is brown with light text.
 - No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.
+
+## Resultado do nivelamento, Histórias (detalhe/leitura/fim), Missões — polish (done)
+
+- `ProcessingResultsScreen`: tokens only (no raw white background or raw SVG colours), icon-based CEFR badge, token category bars (green/red/blue), green `Button` for the main action and reduced motion for the scribble and result reveal. The trophy emoji was removed from the score text.
+- `HistoriaDetalheScreen`: token cover fade, 48 dp back button, token chips, card for the synopsis, token reward box and 12 px reference text.
+- `HistoriaLeituraScreen`: 48 dp close and vocabulary buttons, token progress track, token vocabulary card, 3D footer buttons (48 dp) and token typography.
+- `HistoriaFimScreen`: lesson-style quiz options with 3D edges and 3D states, icons on the right, token feedback banner, token curiosity chip, token reward cards with deeper story-hue text for AA, 48 dp 3D buttons and reduced motion on every animation. Canvas confetti colours stay as a plain hex array.
+- `ConquistaModal` and `RecompensaModal`: real lucide icons replace the ✓ glyph and the party emoji; category chip text uses the deeper hue for AA.
+- `MissoesScreen`: removed the ✓ glyph from the reward title.
+- No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.

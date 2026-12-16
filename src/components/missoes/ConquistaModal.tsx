@@ -2,7 +2,7 @@
  * ConquistaModal — detalhe da conquista com progresso e resgate.
  */
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { CATEGORIA_INFO } from "@/data/conquistas";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import KwendiIcon from "@/components/icons/KwendiIcon";
@@ -13,6 +13,7 @@ import { playAchievement } from "@/lib/streakFx";
 import { haptics } from "@/lib/haptics";
 import { Button } from "@/components/kwendi/Button";
 import { ProgressBar } from "@/components/kwendi/ProgressBar";
+import { corIcone } from "@/lib/lojaCor";
 
 interface Props {
   conquista: ConquistaView | null;
@@ -44,7 +45,7 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
           initial={reduce ? false : { scale: 0.85, y: 30 }}
           animate={{ scale: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { scale: 0.9, opacity: 0 }}
-          className="relative w-full max-w-xs rounded-k-lg border border-k-line bg-k-surface p-6 text-center shadow-k-raised"
+          className="relative w-full max-w-xs rounded-k-lg border-2 border-k-line bg-k-surface p-6 text-center shadow-k-raised"
           onClick={(e) => e.stopPropagation()}
         >
           <button
@@ -80,7 +81,7 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
                   className="inline-block rounded-k-pill px-2.5 py-1 k-overline"
                   style={{
                     background: `hsl(${cor} / 0.18)`,
-                    color: `hsl(${cor})`,
+                    color: corIcone(cor),
                   }}
                 >
                   {CATEGORIA_INFO[conquista.categoria].label}
@@ -127,8 +128,9 @@ const ConquistaModal = ({ conquista, onClose, onResgatar }: Props) => {
                   </Button>
                 )}
                 {conquista.resgatada && (
-                  <p className="mt-5 k-body-sm text-k-ink-muted">
-                    ✓ Recompensa resgatada
+                  <p className="mt-5 inline-flex items-center justify-center gap-1.5 k-body-sm text-k-ink-muted">
+                    <Check className="h-4 w-4 text-k-green-700" strokeWidth={3} aria-hidden />
+                    Recompensa resgatada
                   </p>
                 )}
               </>

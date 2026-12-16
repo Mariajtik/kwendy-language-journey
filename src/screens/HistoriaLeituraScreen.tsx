@@ -1,5 +1,6 @@
 /**
  * HistoriaLeituraScreen.tsx — leitura paginada, capítulo a capítulo.
+ * Tokens Kwendi, ícones reais e alvos de 48 dp.
  */
 import { useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -18,9 +19,14 @@ const HistoriaLeituraScreen = () => {
 
   if (!h || h.capitulos.length === 0) {
     return (
-      <div className="app-shell app-shell--reading p-8">
-        <p>História indisponível.</p>
-        <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
+      <div className="app-shell app-shell--reading k-paper-grain p-8">
+        <p className="k-body text-k-ink">História indisponível.</p>
+        <button
+          onClick={() => nav("/historias")}
+          className="mt-4 inline-flex min-h-12 items-center k-body-sm font-extrabold text-k-blue-700 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+        >
+          Voltar
+        </button>
       </div>
     );
   }
@@ -56,26 +62,26 @@ const HistoriaLeituraScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading relative bg-background flex flex-col"
+      className="app-shell app-shell--reading k-paper-grain relative flex flex-col"
       style={{ minHeight: "100dvh" }}
       initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       {/* Top bar */}
-      <div className="px-4 pt-4 flex items-center gap-3">
+      <div className="flex items-center gap-3 px-4 pt-4">
         <motion.button
           type="button"
           onClick={() => nav(`/historias/${h.id}`)}
-          whileTap={reduce ? undefined : { scale: 0.88 }}
-          className="w-9 h-9 rounded-full bg-muted flex items-center justify-center"
+          whileTap={reduce ? undefined : { scale: 0.92 }}
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-colors hover:bg-k-paper focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
           aria-label="Sair"
         >
-          <X className="w-5 h-5" />
+          <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
         </motion.button>
-        <div className="flex-1 h-3 rounded-full bg-muted overflow-hidden">
+        <div className="h-4 flex-1 overflow-hidden rounded-k-pill border-2 border-k-line bg-k-sunken">
           <motion.div
-            className="h-full rounded-full"
+            className="h-full rounded-k-pill"
             style={{ background: `hsl(${h.cor})` }}
             initial={false}
             animate={{ width: `${progress}%` }}
@@ -90,18 +96,22 @@ const HistoriaLeituraScreen = () => {
           <motion.button
             type="button"
             onClick={() => setShowVocab((v) => !v)}
-            whileTap={reduce ? undefined : { scale: 0.88, rotate: -8 }}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-white"
-            style={{ background: `hsl(${h.cor})` }}
+            whileTap={reduce ? undefined : { scale: 0.92 }}
+            aria-pressed={showVocab}
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-k-pill border-2 shadow-[0_3px_0_hsl(var(--k-line))] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper ${
+              showVocab
+                ? "border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800"
+                : "border-k-line bg-k-surface text-k-yellow-700 hover:bg-k-paper"
+            }`}
             aria-label="Vocabulário"
           >
-            <Languages className="w-5 h-5" />
+            <Languages className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </motion.button>
         )}
       </div>
 
       <div
-        className="mx-auto w-full max-w-3xl px-6 pt-6 pb-32 flex-1"
+        className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 pb-32 pt-6"
         style={{ perspective: 1200 }}
       >
         <motion.p
@@ -109,8 +119,7 @@ const HistoriaLeituraScreen = () => {
           initial={reduce ? false : { opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={reduce ? { duration: 0 } : { duration: 0.2 }}
-          className="text-xs font-bold uppercase tracking-wider"
-          style={{ color: `hsl(${h.cor})` }}
+          className="k-overline text-k-brown-700"
         >
           Capítulo {idx + 1} de {total}
         </motion.p>
@@ -129,7 +138,7 @@ const HistoriaLeituraScreen = () => {
             }
             style={{ transformStyle: "preserve-3d" }}
           >
-            <h2 className="text-2xl font-extrabold text-foreground mt-1 mb-5 leading-tight">
+            <h2 className="mb-5 mt-1 text-2xl font-extrabold leading-tight text-k-ink">
               {cap.titulo}
             </h2>
             <div className="space-y-4">
@@ -143,7 +152,7 @@ const HistoriaLeituraScreen = () => {
                       ? { duration: 0 }
                       : { duration: 0.3, delay: 0.08 + i * 0.06 }
                   }
-                  className="text-base leading-relaxed text-foreground/90"
+                  className="text-base leading-relaxed text-k-ink"
                 >
                   {p}
                 </motion.p>
@@ -159,12 +168,12 @@ const HistoriaLeituraScreen = () => {
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 300, damping: 24 }
                 }
-                className="mt-6 p-4 rounded-2xl border border-border bg-card"
+                className="mt-6 rounded-k-lg border-2 border-k-line bg-k-surface p-4 shadow-[0_3px_0_hsl(var(--k-line))]"
               >
-                <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: `hsl(${h.cor})` }}>
+                <p className="k-overline mb-3 text-k-brown-700">
                   Palavras em Umbundu
                 </p>
-                <ul className="divide-y divide-border">
+                <ul className="divide-y-2 divide-k-line">
                   {cap.vocabulario.map((v, i) => (
                     <motion.li
                       key={v.umbundu}
@@ -173,10 +182,10 @@ const HistoriaLeituraScreen = () => {
                       transition={
                         reduce ? { duration: 0 } : { duration: 0.22, delay: i * 0.04 }
                       }
-                      className="py-2 flex items-baseline justify-between gap-3"
+                      className="flex items-baseline justify-between gap-3 py-2"
                     >
-                      <span className="font-extrabold text-foreground">{v.umbundu}</span>
-                      <span className="text-sm text-muted-foreground text-right">{v.pt}</span>
+                      <span className="font-extrabold text-k-ink">{v.umbundu}</span>
+                      <span className="k-body-sm text-right text-k-ink-muted">{v.pt}</span>
                     </motion.li>
                   ))}
                 </ul>
@@ -187,15 +196,15 @@ const HistoriaLeituraScreen = () => {
       </div>
 
       {/* Bottom navigation */}
-      <div className="story-reader-footer fixed bottom-0 left-0 right-0 mx-auto flex gap-3 border-t border-border bg-background/95 p-4 backdrop-blur">
+      <div className="story-reader-footer fixed bottom-0 left-0 right-0 mx-auto flex gap-3 border-t-2 border-k-line bg-k-paper/95 p-4 backdrop-blur">
         <motion.button
           type="button"
           onClick={prev}
           disabled={idx === 0}
-          whileTap={reduce || idx === 0 ? undefined : { scale: 0.95 }}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold bg-muted text-foreground disabled:opacity-40"
+          whileTap={reduce || idx === 0 ? undefined : { scale: 0.97 }}
+          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-k-md border-2 border-k-line bg-k-surface px-4 py-3 font-extrabold text-k-ink shadow-[0_4px_0_hsl(var(--k-line))] transition-[transform,box-shadow] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 disabled:opacity-40 disabled:shadow-none motion-reduce:transition-none"
         >
-          <ArrowLeft className="w-4 h-4" /> Anterior
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden /> Anterior
         </motion.button>
         <motion.button
           type="button"
@@ -206,10 +215,10 @@ const HistoriaLeituraScreen = () => {
           whileTap={
             reduce ? undefined : { y: 4, boxShadow: `0 0 0 hsl(${h.corEscura})` }
           }
-          className="flex-[1.6] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-extrabold text-white"
+          className="inline-flex min-h-12 flex-[1.6] items-center justify-center gap-2 rounded-k-md px-4 py-3 font-extrabold text-k-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none"
           style={{ background: `hsl(${h.cor})`, boxShadow: `0 4px 0 hsl(${h.corEscura})` }}
         >
-          {idx === total - 1 ? "Concluir" : "Próximo"} <ArrowRight className="w-4 h-4" />
+          {idx === total - 1 ? "Concluir" : "Próximo"} <ArrowRight className="h-4 w-4" strokeWidth={2.5} aria-hidden />
         </motion.button>
       </div>
     </motion.div>

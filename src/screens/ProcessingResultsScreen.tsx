@@ -2,11 +2,12 @@
  * ProcessingResultsScreen.tsx
  * Tela pós-teste: Kwendi pensa 4s e revela o resumo CEFR + trilha.
  * A lógica de redirecionamento depende do (nível declarado × CEFR detectado).
+ * Tokens Kwendi, ícones reais e movimento reduzido.
  */
 
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import kwendiImg from "@/assets/characters/kwendi-cutout.png";
 import { setNivelamento } from "@/hooks/useNivelamento";
 import { setSaldo } from "@/hooks/useSaldo";
@@ -17,10 +18,12 @@ import {
   type Categoria,
   type Cefr,
 } from "@/data/nivelamento/banco";
+import { Button } from "@/components/kwendi/Button";
 
 const ProcessingResultsScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const reduce = useReducedMotion() ?? false;
   const state =
     (location.state as {
       level?: string;
@@ -92,7 +95,7 @@ const ProcessingResultsScreen = () => {
   /** Texto principal do resultado consoante (declarado × detectado). */
   const mensagemResultado = () => {
     if (!temResultado || !cefr) return null;
-    if (ancao) return <>Acertou tudo! Você executou uma proeza de poucos. 🏆</>;
+    if (ancao) return <>Acertou tudo! Você executou uma proeza de poucos.</>;
     if (forcarIniciante) {
       return (
         <>
@@ -135,29 +138,33 @@ const ProcessingResultsScreen = () => {
     <motion.path
       d={d}
       fill="none"
-      stroke="#1a1a1a"
+      stroke="hsl(var(--k-ink))"
       strokeWidth={2}
       strokeLinecap="round"
       strokeDasharray="60"
-      initial={{ strokeDashoffset: 60 }}
-      animate={{ strokeDashoffset: [60, 0, 0, -60] }}
-      transition={{
-        duration: 1.6,
-        times: [0, 0.4, 0.6, 1],
-        repeat: Infinity,
-        delay,
-        ease: "easeInOut",
-      }}
+      initial={{ strokeDashoffset: reduce ? 0 : 60 }}
+      animate={reduce ? { strokeDashoffset: 0 } : { strokeDashoffset: [60, 0, 0, -60] }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : {
+              duration: 1.6,
+              times: [0, 0.4, 0.6, 1],
+              repeat: Infinity,
+              delay,
+              ease: "easeInOut",
+            }
+      }
     />
   );
 
   return (
     <div
-      className="flex flex-col items-center px-6 py-10"
-      style={{ minHeight: "100dvh", background: "#ffffff" }}
+      className="app-shell app-shell--lesson k-paper-grain relative flex flex-col items-center px-6 py-10"
+      style={{ minHeight: "100dvh" }}
     >
       {/* Kwendi + nuvem de pensamento, com linha sob os pés */}
-      <div className="relative w-full flex flex-col items-center">
+      <div className="relative flex w-full flex-col items-center">
         <div className="relative" style={{ width: 220, height: 280 }}>
           {/* Nuvem de pensamento, posicionada acima/à esquerda da cabeça */}
           <svg
@@ -166,8 +173,8 @@ const ProcessingResultsScreen = () => {
             style={{ width: 150, height: 105, top: -30, left: -70 }}
           >
             {/* Bolhinhas conectando à cabeça */}
-            <circle cx="160" cy="120" r="5" fill="#ffffff" stroke="#1a1a1a" strokeWidth="2" />
-            <circle cx="145" cy="108" r="7" fill="#ffffff" stroke="#1a1a1a" strokeWidth="2" />
+            <circle cx="160" cy="120" r="5" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-ink))" strokeWidth="2" />
+            <circle cx="145" cy="108" r="7" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-ink))" strokeWidth="2" />
             {/* Nuvem principal */}
             <path
               d="M 70 90
@@ -178,15 +185,15 @@ const ProcessingResultsScreen = () => {
                  C 165 105, 140 110, 125 100
                  C 115 115, 85 110, 80 100
                  C 70 105, 60 100, 70 90 Z"
-              fill="#ffffff"
-              stroke="#1a1a1a"
+              fill="hsl(var(--k-surface))"
+              stroke="hsl(var(--k-ink))"
               strokeWidth="2.5"
             />
             <AnimatePresence mode="wait">
               {phase === "thinking" ? (
                 <motion.g
                   key="scribbles"
-                  initial={{ opacity: 0 }}
+                  initial={reduce ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                 >
@@ -202,10 +209,10 @@ const ProcessingResultsScreen = () => {
                   textAnchor="middle"
                   fontSize="56"
                   fontWeight="900"
-                  fill="hsl(5 84% 42%)"
-                  initial={{ scale: 0, opacity: 0 }}
+                  fill="hsl(var(--k-red-700))"
+                  initial={reduce ? false : { scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", duration: 0.6 }}
+                  transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.6 }}
                 >
                   !
                 </motion.text>
@@ -217,40 +224,40 @@ const ProcessingResultsScreen = () => {
           <img
             src={kwendiImg}
             alt="Kwendi"
-            className="absolute bottom-0 left-1/2 -translate-x-1/2 h-full w-auto object-contain"
+            className="absolute bottom-0 left-1/2 h-full w-auto -translate-x-1/2 object-contain"
           />
-          {/* Linha preta encostada nas botas (a Kwendi pisa nela) */}
+          {/* Linha encostada nas botas (a Kwendi pisa nela) */}
           <div
-            className="absolute left-1/2 -translate-x-1/2 h-px bg-black"
+            className="absolute left-1/2 h-px -translate-x-1/2 bg-k-ink"
             style={{ bottom: 24, width: "70%" }}
           />
         </div>
       </div>
 
       {/* Conteúdo dinâmico */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full max-w-sm mt-6 text-center">
+      <div className="mt-6 flex w-full max-w-sm flex-1 flex-col items-center justify-center text-center">
         <AnimatePresence mode="wait">
           {phase === "thinking" ? (
             <motion.p
               key="wait"
-              initial={{ opacity: 0, y: 10 }}
+              initial={reduce ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-base text-foreground font-bold"
+              transition={{ duration: reduce ? 0 : 0.6 }}
+              className="k-body font-extrabold text-k-ink"
             >
               Aguarde um pouco, está bem? Daqui a nada receberá os resultados!
             </motion.p>
           ) : (
             <motion.div
               key="results"
-              initial="hidden"
+              initial={reduce ? false : "hidden"}
               animate="visible"
               variants={{
                 hidden: {},
                 visible: { transition: { staggerChildren: 0.35 } },
               }}
-              className="flex flex-col items-center gap-4 w-full"
+              className="flex w-full flex-col items-center gap-4"
             >
               {/* Badge CEFR grande */}
               {temResultado && cefr && (
@@ -259,12 +266,7 @@ const ProcessingResultsScreen = () => {
                     hidden: { opacity: 0, scale: 0.7 },
                     visible: { opacity: 1, scale: 1, transition: { type: "spring", duration: 0.6 } },
                   }}
-                  className="rounded-full px-5 py-1.5 text-lg font-extrabold"
-                  style={{
-                    background: "hsl(var(--primary))",
-                    color: "hsl(var(--primary-foreground))",
-                    boxShadow: "0 3px 0 hsl(var(--primary) / 0.5)",
-                  }}
+                  className="rounded-k-pill border-2 border-k-blue-700 bg-k-blue-500 px-5 py-1.5 k-h3 text-k-blue-700 shadow-[0_4px_0_hsl(var(--k-blue-700))]"
                 >
                   {cefr}
                 </motion.div>
@@ -288,7 +290,7 @@ const ProcessingResultsScreen = () => {
                     hidden: { opacity: 0, y: 10 },
                     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
                   }}
-                  className="text-base text-foreground"
+                  className="k-body text-k-ink [&_strong]:font-extrabold"
                 >
                   {content}
                 </motion.p>
@@ -301,10 +303,9 @@ const ProcessingResultsScreen = () => {
                     hidden: { opacity: 0, y: 10 },
                     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
                   }}
-                  className="w-full rounded-2xl border-2 border-border bg-card p-3 text-left"
-                  style={{ boxShadow: "0 2px 0 hsl(var(--border))" }}
+                  className="w-full rounded-k-lg border-2 border-k-line bg-k-surface p-3 text-left shadow-[0_4px_0_hsl(var(--k-line))]"
                 >
-                  <p className="text-xs font-extrabold text-muted-foreground mb-2">
+                  <p className="k-overline mb-2 text-k-ink-subtle">
                     Desempenho por área
                   </p>
                   <div className="flex flex-col gap-1.5">
@@ -316,22 +317,22 @@ const ProcessingResultsScreen = () => {
                         const forte = pontosFortes.includes(c);
                         const fraco = pontosFracos.includes(c);
                         return (
-                          <div key={c} className="flex items-center gap-2 text-xs">
-                            <span className="flex-1 truncate">{CATEGORIAS_LABEL[c]}</span>
-                            <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div key={c} className="flex items-center gap-2 k-caption">
+                            <span className="flex-1 truncate text-k-ink">{CATEGORIAS_LABEL[c]}</span>
+                            <div className="h-2 w-20 overflow-hidden rounded-k-pill bg-k-sunken">
                               <div
-                                className="h-full rounded-full"
+                                className="h-full rounded-k-pill"
                                 style={{
                                   width: `${pct}%`,
                                   background: forte
-                                    ? "hsl(142 70% 45%)"
+                                    ? "hsl(var(--k-green-500))"
                                     : fraco
-                                    ? "hsl(5 84% 55%)"
-                                    : "hsl(var(--primary))",
+                                    ? "hsl(var(--k-red-500))"
+                                    : "hsl(var(--k-blue-500))",
                                 }}
                               />
                             </div>
-                            <span className="w-8 text-right tabular-nums font-bold text-muted-foreground">
+                            <span className="k-num w-8 text-right font-extrabold text-k-ink-muted">
                               {pct}%
                             </span>
                           </div>
@@ -341,16 +342,17 @@ const ProcessingResultsScreen = () => {
                 </motion.div>
               )}
 
-              <motion.button
+              <motion.div
                 variants={{
                   hidden: { opacity: 0, y: 10 },
                   visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
                 }}
-                onClick={aoContinuar}
-                className="btn-duo btn-duo-primary w-full mt-4"
+                className="mt-4 w-full"
               >
-                {rotuloBotao}
-              </motion.button>
+                <Button block size="lg" variant="green" onClick={aoContinuar}>
+                  {rotuloBotao}
+                </Button>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>

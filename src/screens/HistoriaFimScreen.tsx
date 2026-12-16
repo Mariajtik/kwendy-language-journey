@@ -1,5 +1,6 @@
 /**
  * HistoriaFimScreen.tsx — quiz + curiosidade + recompensa ao fim de uma história.
+ * Tokens Kwendi, opções estilo lição, ícones reais e movimento reduzido.
  */
 import { useEffect, useState } from "react";
 import { animate, motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -10,11 +11,15 @@ import { getHistoria } from "@/data/historias";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo } from "@/hooks/useSaldo";
 import { playAchievement } from "@/lib/streakFx";
+import { corIcone } from "@/lib/lojaCor";
 
 type Etapa = "quiz" | "curiosidade" | "recompensa";
 
 /* Confetti colours match the Kwendi palette tokens. */
 const CONFETTI_CORES = ["#FF4D4D", "#FBBD12", "#86D05D", "#78D0FF"];
+
+const BTN_HISTORIA =
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md px-6 py-4 font-extrabold text-k-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none";
 
 const CountUp = ({ to, reduce, delay = 0 }: { to: number; reduce: boolean; delay?: number }) => {
   const [val, setVal] = useState(reduce ? to : 0);
@@ -61,9 +66,14 @@ const HistoriaFimScreen = () => {
 
   if (!h || h.quiz.length === 0) {
     return (
-      <div className="app-shell app-shell--reading p-8">
-        <p>História indisponível.</p>
-        <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
+      <div className="app-shell app-shell--reading k-paper-grain p-8">
+        <p className="k-body text-k-ink">História indisponível.</p>
+        <button
+          onClick={() => nav("/historias")}
+          className="mt-4 inline-flex min-h-12 items-center k-body-sm font-extrabold text-k-blue-700 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+        >
+          Voltar
+        </button>
       </div>
     );
   }
@@ -103,7 +113,7 @@ const HistoriaFimScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading relative bg-background"
+      className="app-shell app-shell--reading k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
       initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -117,14 +127,14 @@ const HistoriaFimScreen = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -20 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
-            className="px-6 pt-10 pb-32"
+            className="px-6 pb-32 pt-10"
           >
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: `hsl(${h.cor})` }}>
+            <p className="k-overline text-k-brown-700">
               Pergunta {qIdx + 1} de {total}
             </p>
-            <div className="mt-2 mb-5 h-2.5 rounded-full bg-muted overflow-hidden">
+            <div className="mb-5 mt-2 h-4 overflow-hidden rounded-k-pill border-2 border-k-line bg-k-sunken">
               <motion.div
-                className="h-full rounded-full"
+                className="h-full rounded-k-pill"
                 style={{ background: `hsl(${h.cor})` }}
                 initial={false}
                 animate={{ width: `${((qIdx + 1) / total) * 100}%` }}
@@ -135,7 +145,7 @@ const HistoriaFimScreen = () => {
                 }
               />
             </div>
-            <h2 className="text-2xl font-extrabold text-foreground mb-6 leading-tight">
+            <h2 className="mb-6 text-2xl font-extrabold leading-tight text-k-ink">
               {q.pergunta}
             </h2>
 
@@ -144,30 +154,36 @@ const HistoriaFimScreen = () => {
                 const isSel = selecionada === i;
                 const isCorreta = i === q.correta;
                 const stateClass = !respondeu
-                  ? "bg-card border-border"
+                  ? "border-k-line bg-k-surface text-k-ink shadow-[0_4px_0_hsl(var(--k-line))]"
                   : isCorreta
-                  ? "bg-green-50 border-green-500 text-green-900"
+                  ? "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]"
                   : isSel
-                  ? "bg-red-50 border-red-500 text-red-900"
-                  : "bg-card border-border opacity-60";
+                  ? "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_4px_0_hsl(var(--k-red-700))]"
+                  : "border-k-line bg-k-sunken text-k-ink-subtle shadow-none";
                 return (
                   <motion.button
                     key={i}
                     type="button"
                     onClick={() => responder(i)}
                     disabled={respondeu}
-                    whileTap={!respondeu && !reduce ? { scale: 0.97, y: 2 } : undefined}
+                    whileTap={!respondeu && !reduce ? { scale: 0.98, y: 2 } : undefined}
                     animate={
                       !reduce && respondeu && isCorreta
-                        ? { scale: [1, 1.04, 1] }
+                        ? { scale: [1, 1.03, 1] }
                         : !reduce && respondeu && isSel && !isCorreta
                         ? { x: [0, -8, 8, -6, 6, 0] }
                         : { scale: 1, x: 0 }
                     }
                     transition={{ duration: 0.4 }}
-                    className={`text-left p-4 rounded-2xl border-2 font-bold transition-colors ${stateClass}`}
+                    className={`flex min-h-[3.5rem] items-center justify-between gap-3 rounded-k-md border-2 p-4 text-left font-extrabold transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:cursor-default motion-reduce:transition-none ${stateClass}`}
                   >
-                    {op}
+                    <span>{op}</span>
+                    {respondeu && isCorreta && (
+                      <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />
+                    )}
+                    {respondeu && isSel && !isCorreta && (
+                      <X className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden />
+                    )}
                   </motion.button>
                 );
               })}
@@ -178,8 +194,10 @@ const HistoriaFimScreen = () => {
                 initial={reduce ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22 }}
-                className={`mt-6 p-4 rounded-2xl flex items-center gap-3 ${
-                  acertou ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"
+                className={`mt-6 flex items-center gap-3 rounded-k-lg border-2 p-4 ${
+                  acertou
+                    ? "border-k-green-500 bg-k-green-50 text-k-green-800"
+                    : "border-k-red-600 bg-k-red-50 text-k-red-700"
                 }`}
               >
                 <motion.span
@@ -190,11 +208,16 @@ const HistoriaFimScreen = () => {
                       ? { duration: 0 }
                       : { type: "spring", stiffness: 420, damping: 16 }
                   }
-                  className="inline-flex"
+                  className="inline-flex shrink-0"
+                  aria-hidden
                 >
-                  {acertou ? <Check className="w-6 h-6" /> : <X className="w-6 h-6" />}
+                  {acertou ? (
+                    <Check className="h-6 w-6" strokeWidth={3} />
+                  ) : (
+                    <X className="h-6 w-6" strokeWidth={3} />
+                  )}
                 </motion.span>
-                <p className="font-extrabold">
+                <p className="k-body font-extrabold">
                   {acertou ? "Boa! Acertaste." : "Quase! A resposta certa estava destacada."}
                 </p>
               </motion.div>
@@ -212,7 +235,7 @@ const HistoriaFimScreen = () => {
                 whileTap={
                   reduce ? undefined : { y: 4, boxShadow: `0 0 0 hsl(${h.corEscura})` }
                 }
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-extrabold text-white"
+                className={`mt-6 ${BTN_HISTORIA}`}
                 style={{ background: `hsl(${h.cor})`, boxShadow: `0 4px 0 hsl(${h.corEscura})` }}
               >
                 {qIdx === total - 1 ? "Ver curiosidade" : "Próxima pergunta"}
@@ -235,7 +258,7 @@ const HistoriaFimScreen = () => {
                 <motion.img
                   src={h.curiosidade.imagem}
                   alt={h.curiosidade.titulo}
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover"
                   initial={reduce ? false : { scale: 1.08 }}
                   animate={{ scale: 1 }}
                   transition={
@@ -245,16 +268,13 @@ const HistoriaFimScreen = () => {
               </div>
             )}
             <div className="px-6 pt-6">
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold text-white"
-                style={{ background: `hsl(${h.cor})` }}
-              >
-                <Sparkles className="w-3.5 h-3.5" /> Curiosidade
+              <div className="inline-flex items-center gap-2 rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 px-3 py-1 k-caption font-extrabold uppercase tracking-wider text-k-yellow-700">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Curiosidade
               </div>
-              <h2 className="text-2xl font-extrabold text-foreground mt-3 leading-tight">
+              <h2 className="mt-3 text-2xl font-extrabold leading-tight text-k-ink">
                 {h.curiosidade.titulo}
               </h2>
-              <p className="text-base leading-relaxed text-foreground/90 mt-3">
+              <p className="mt-3 text-base leading-relaxed text-k-ink">
                 {h.curiosidade.texto}
               </p>
 
@@ -267,10 +287,10 @@ const HistoriaFimScreen = () => {
                 whileTap={
                   reduce ? undefined : { y: 4, boxShadow: `0 0 0 hsl(${h.corEscura})` }
                 }
-                className="mt-8 w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-extrabold text-white"
+                className={`mt-8 ${BTN_HISTORIA}`}
                 style={{ background: `hsl(${h.cor})`, boxShadow: `0 4px 0 hsl(${h.corEscura})` }}
               >
-                <Trophy className="w-5 h-5" /> Receber recompensa
+                <Trophy className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Receber recompensa
               </motion.button>
             </div>
           </motion.div>
@@ -282,13 +302,13 @@ const HistoriaFimScreen = () => {
             initial={reduce ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 22 }}
-            className="px-6 pt-16 pb-32 flex flex-col items-center text-center"
+            className="flex flex-col items-center px-6 pb-32 pt-16 text-center"
           >
             <div className="relative mb-6">
               {!reduce && (
                 <motion.span
                   aria-hidden
-                  className="absolute inset-0 rounded-full"
+                  className="absolute inset-0 rounded-k-pill"
                   style={{ background: `hsl(${h.cor} / 0.35)` }}
                   animate={{ scale: [1, 1.35, 1], opacity: [0.6, 0, 0.6] }}
                   transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
@@ -302,17 +322,17 @@ const HistoriaFimScreen = () => {
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 180, damping: 14, delay: 0.1 }
                 }
-                className="relative w-28 h-28 rounded-full flex items-center justify-center"
-                style={{ background: `hsl(${h.cor})`, boxShadow: `0 6px 0 hsl(${h.corEscura})` }}
+                className="relative grid h-28 w-28 place-items-center rounded-k-pill border-2 border-k-line shadow-k-raised"
+                style={{ background: `hsl(${h.cor})`, color: corIcone(h.cor) }}
               >
-                <Trophy className="w-14 h-14 text-white" />
+                <Trophy className="h-14 w-14" strokeWidth={2.5} aria-hidden />
               </motion.div>
             </div>
             <motion.h2
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reduce ? { duration: 0 } : { delay: 0.2, duration: 0.3 }}
-              className="text-3xl font-extrabold text-foreground"
+              className="text-3xl font-extrabold text-k-ink"
             >
               Parabéns!
             </motion.h2>
@@ -320,12 +340,12 @@ const HistoriaFimScreen = () => {
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reduce ? { duration: 0 } : { delay: 0.26, duration: 0.3 }}
-              className="text-muted-foreground mt-2 max-w-xs"
+              className="k-body mt-2 max-w-xs text-k-ink-muted"
             >
-              Concluíste <span className="font-bold text-foreground">{h.titulo}</span>. Acertaste {acertos} de {total} perguntas.
+              Concluíste <span className="font-extrabold text-k-ink">{h.titulo}</span>. Acertaste {acertos} de {total} perguntas.
             </motion.p>
 
-            <div className="flex gap-4 mt-8">
+            <div className="mt-8 flex gap-4">
               <motion.div
                 initial={reduce ? false : { opacity: 0, y: 18, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -334,10 +354,13 @@ const HistoriaFimScreen = () => {
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 280, damping: 18, delay: 0.32 }
                 }
-                className="px-5 py-3 rounded-2xl bg-card border border-border"
+                className="rounded-k-lg border-2 border-k-line bg-k-surface px-5 py-3 shadow-[0_3px_0_hsl(var(--k-line))]"
               >
-                <p className="text-xs text-muted-foreground">XP</p>
-                <p className="text-2xl font-extrabold tabular-nums" style={{ color: `hsl(${h.cor})` }}>
+                <p className="k-caption text-k-ink-muted">XP</p>
+                <p
+                  className="k-num text-2xl font-extrabold"
+                  style={{ color: corIcone(h.cor) }}
+                >
                   +<CountUp to={h.recompensa.xp} reduce={reduce} delay={0.4} />
                 </p>
               </motion.div>
@@ -349,10 +372,10 @@ const HistoriaFimScreen = () => {
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 280, damping: 18, delay: 0.4 }
                 }
-                className="px-5 py-3 rounded-2xl bg-card border border-border"
+                className="rounded-k-lg border-2 border-k-line bg-k-surface px-5 py-3 shadow-[0_3px_0_hsl(var(--k-line))]"
               >
-                <p className="text-xs text-muted-foreground">Diamantes</p>
-                <p className="text-2xl font-extrabold tabular-nums text-sky-500">
+                <p className="k-caption text-k-ink-muted">Diamantes</p>
+                <p className="k-num text-2xl font-extrabold text-k-blue-700">
                   +<CountUp to={h.recompensa.diamantes} reduce={reduce} delay={0.48} />
                 </p>
               </motion.div>
@@ -370,10 +393,10 @@ const HistoriaFimScreen = () => {
               whileTap={
                 reduce ? undefined : { y: 4, boxShadow: `0 0 0 hsl(${h.corEscura})` }
               }
-              className="mt-10 w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-extrabold text-white"
+              className={`mt-10 ${BTN_HISTORIA}`}
               style={{ background: `hsl(${h.cor})`, boxShadow: `0 4px 0 hsl(${h.corEscura})` }}
             >
-              <Home className="w-5 h-5" /> Voltar às histórias
+              <Home className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Voltar às histórias
             </motion.button>
           </motion.div>
         )}

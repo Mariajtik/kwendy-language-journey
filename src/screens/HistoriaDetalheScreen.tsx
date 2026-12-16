@@ -1,5 +1,6 @@
 /**
  * HistoriaDetalheScreen.tsx — capa e sinopse de uma história antes da leitura.
+ * Tokens Kwendi, ícones reais e alvos de 48 dp.
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
@@ -14,9 +15,14 @@ const HistoriaDetalheScreen = () => {
 
   if (!h) {
     return (
-      <div className="app-shell app-shell--reading p-8">
-        <p>História não encontrada.</p>
-        <button onClick={() => nav("/historias")} className="underline mt-4">Voltar</button>
+      <div className="app-shell app-shell--reading k-paper-grain p-8">
+        <p className="k-body text-k-ink">História não encontrada.</p>
+        <button
+          onClick={() => nav("/historias")}
+          className="mt-4 inline-flex min-h-12 items-center k-body-sm font-extrabold text-k-blue-700 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
+        >
+          Voltar
+        </button>
       </div>
     );
   }
@@ -32,7 +38,7 @@ const HistoriaDetalheScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--reading relative bg-background"
+      className="app-shell app-shell--reading k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
       initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -52,41 +58,53 @@ const HistoriaDetalheScreen = () => {
             transition={reduce ? { duration: 0 } : { duration: 0.7, ease: [0.2, 0, 0, 1] }}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, hsl(var(--k-paper)) 0%, hsl(var(--k-paper) / 0.3) 45%, transparent 100%)",
+          }}
+        />
         <motion.button
           type="button"
           onClick={() => nav("/historias")}
-          whileTap={reduce ? undefined : { scale: 0.9 }}
-          className="absolute top-4 left-4 w-10 h-10 rounded-full bg-black/40 backdrop-blur flex items-center justify-center text-white"
+          whileTap={reduce ? undefined : { scale: 0.92 }}
+          className="absolute left-4 top-4 grid h-12 w-12 place-items-center rounded-k-pill border-2 border-k-surface/30 bg-k-scrim/50 text-k-surface backdrop-blur transition-colors hover:bg-k-scrim/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface"
           aria-label="Voltar"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
         </motion.button>
       </div>
 
-      <div className="px-6 -mt-8 pb-32 relative">
+      <div className="relative -mt-8 px-6 pb-32">
         <motion.div {...fadeUp(0.05)}>
-          <h1 className="text-3xl font-extrabold text-foreground leading-tight">{h.titulo}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{h.subtitulo}</p>
+          <h1 className="k-h1 leading-tight text-k-ink">{h.titulo}</h1>
+          <p className="k-body-sm mt-1 text-k-ink-muted">{h.subtitulo}</p>
         </motion.div>
 
-        <motion.div className="flex flex-wrap gap-2 mt-4" {...fadeUp(0.12)}>
-          <Chip icon={<MapPin className="w-3.5 h-3.5" />} text={h.regiao} />
-          <Chip icon={<Calendar className="w-3.5 h-3.5" />} text={h.epoca} />
-          <Chip icon={<Clock className="w-3.5 h-3.5" />} text={`${h.duracaoMin} min`} />
-          <Chip icon={<Sparkles className="w-3.5 h-3.5" />} text={h.nivel} />
-        </motion.div>
-
-        <motion.div className="mt-6 p-4 rounded-2xl bg-card border border-border" {...fadeUp(0.18)}>
-          <p className="text-sm leading-relaxed text-foreground/90">{h.sinopse}</p>
+        <motion.div className="mt-4 flex flex-wrap gap-2" {...fadeUp(0.12)}>
+          <Chip icon={<MapPin className="h-3.5 w-3.5" aria-hidden />} text={h.regiao} />
+          <Chip icon={<Calendar className="h-3.5 w-3.5" aria-hidden />} text={h.epoca} />
+          <Chip icon={<Clock className="h-3.5 w-3.5" aria-hidden />} text={`${h.duracaoMin} min`} />
+          <Chip icon={<Sparkles className="h-3.5 w-3.5" aria-hidden />} text={h.nivel} />
         </motion.div>
 
         <motion.div
-          className="mt-4 p-4 rounded-2xl border border-dashed border-border text-xs text-muted-foreground"
+          className="mt-6 rounded-k-lg border-2 border-k-line bg-k-surface p-4 shadow-[0_3px_0_hsl(var(--k-line))]"
+          {...fadeUp(0.18)}
+        >
+          <p className="k-body-sm leading-relaxed text-k-ink">{h.sinopse}</p>
+        </motion.div>
+
+        <motion.div
+          className="mt-4 rounded-k-lg border-2 border-dashed border-k-line p-4"
           {...fadeUp(0.24)}
         >
-          <p className="font-bold text-foreground mb-1">Recompensa</p>
-          <p>+{h.recompensa.xp} XP &middot; +{h.recompensa.diamantes} diamantes ao concluir.</p>
+          <p className="k-overline mb-1 text-k-ink-subtle">Recompensa</p>
+          <p className="k-body-sm text-k-ink-muted">
+            +{h.recompensa.xp} XP &middot; +{h.recompensa.diamantes} diamantes ao concluir.
+          </p>
         </motion.div>
 
         <motion.button
@@ -105,17 +123,17 @@ const HistoriaDetalheScreen = () => {
           whileTap={
             reduce ? undefined : { y: 5, boxShadow: `0 0 0 hsl(${h.corEscura})` }
           }
-          className="mt-8 w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-extrabold text-white text-base"
+          className="mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md px-6 py-4 text-base font-extrabold text-k-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none"
           style={{
             background: `hsl(${h.cor})`,
             boxShadow: `0 5px 0 hsl(${h.corEscura})`,
           }}
         >
-          <BookOpen className="w-5 h-5" /> Começar a ler
+          <BookOpen className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Começar a ler
         </motion.button>
 
         {h.referencia && (
-          <p className="text-[10px] text-muted-foreground mt-4 italic leading-relaxed">
+          <p className="k-caption mt-4 italic leading-relaxed text-k-ink-muted">
             {h.referencia}
           </p>
         )}
@@ -125,7 +143,7 @@ const HistoriaDetalheScreen = () => {
 };
 
 const Chip = ({ icon, text }: { icon: React.ReactNode; text: string }) => (
-  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-muted text-xs font-semibold text-foreground/80">
+  <span className="inline-flex min-h-8 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-2.5 py-1 k-caption font-bold text-k-ink-muted">
     {icon}
     {text}
   </span>
