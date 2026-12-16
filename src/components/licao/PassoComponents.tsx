@@ -45,17 +45,17 @@ export type DicaEscolha = {
 type EstadoOpcao = "idle" | "selected" | "correct" | "wrong" | "hint" | "done";
 
 const OPCAO_BASE =
-  "flex min-h-[3.25rem] w-full items-center justify-between gap-3 rounded-k-md border-2 px-4 py-3 text-left text-base font-bold transition-[background-color,border-color,box-shadow,transform] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:cursor-default motion-reduce:transition-none";
+  "flex min-h-[3.5rem] w-full items-center justify-between gap-3 rounded-k-md border-2 px-4 py-4 text-left text-base font-extrabold transition-[background-color,border-color,box-shadow] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:cursor-default motion-reduce:transition-none";
 
 const OPCAO_ESTADO: Record<EstadoOpcao, string> = {
-  idle: "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper",
+  idle: "border-k-line bg-k-surface text-k-ink shadow-[0_4px_0_hsl(var(--k-line))] hover:bg-k-paper",
   selected:
-    "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]",
+    "border-k-blue-500 bg-k-blue-50 text-k-blue-700 shadow-[0_4px_0_hsl(var(--k-blue-500))]",
   correct:
-    "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_3px_0_hsl(var(--k-green-700))]",
+    "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]",
   wrong:
-    "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]",
-  hint: "border-k-yellow-500 bg-k-yellow-50 text-k-yellow-800 shadow-[0_3px_0_hsl(var(--k-yellow-700))]",
+    "border-k-red-600 bg-k-red-50 text-k-red-700 shadow-[0_4px_0_hsl(var(--k-red-700))]",
+  hint: "border-k-yellow-500 bg-k-yellow-50 text-k-yellow-800 shadow-[0_4px_0_hsl(var(--k-yellow-700))]",
   done: "border-k-green-500 bg-k-green-50 text-k-green-800 shadow-[0_2px_0_hsl(var(--k-green-700))]",
 };
 
@@ -133,7 +133,7 @@ const BotaoOpcao = ({
       disabled={disabled}
       onClick={onClick}
       aria-pressed={pressed}
-      whileTap={disabled || reduce ? undefined : { scale: 0.97, y: 2 }}
+      whileTap={disabled || reduce ? undefined : { scale: 0.98, y: 3 }}
       animate={animacao}
       transition={{ duration: reduce ? 0 : 0.4 }}
       className={cn(OPCAO_BASE, OPCAO_ESTADO[estado], className)}
@@ -144,56 +144,82 @@ const BotaoOpcao = ({
   );
 };
 
-/** Espaço fixo para feedback: o CTA não se mexe quando a resposta aparece. */
-function FeedbackSlot({
+type Tom = "certo" | "errado";
+
+/** Banner de feedback grande, como o rodapé verde/vermelho do Duolingo. */
+function FeedbackBanner({
   tom,
   children,
 }: {
-  tom?: "certo" | "errado";
-  children?: React.ReactNode;
+  tom: Tom;
+  children: React.ReactNode;
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
+    <motion.div
+      key={tom}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        reduce ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 22 }
+      }
+      className="flex w-full items-center gap-3"
+    >
+      <motion.span
+        initial={reduce ? false : { scale: 0, rotate: -20 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={
+          reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }
+        }
+        className={cn(
+          "grid h-11 w-11 shrink-0 place-items-center rounded-k-pill",
+          tom === "certo" ? "bg-k-green-500 text-k-green-800" : "bg-k-red-600 text-white",
+        )}
+        aria-hidden
+      >
+        {tom === "certo" ? (
+          <Check className="h-6 w-6" strokeWidth={3.5} />
+        ) : (
+          <XIcon className="h-6 w-6" strokeWidth={3.5} />
+        )}
+      </motion.span>
+      <p className="min-w-0 flex-1 text-base font-extrabold leading-snug">{children}</p>
+    </motion.div>
+  );
+}
+
+/**
+ * Rodapé fixo de cada exercício: zona de feedback com altura reservada
+ * (o CTA nunca mexe) e o botão principal na zona do polegar.
+ */
+function RodapePasso({
+  tom,
+  mensagem,
+  reservar = false,
+  children,
+}: {
+  tom?: Tom;
+  mensagem?: React.ReactNode;
+  reservar?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
     <div
-      aria-live="polite"
       className={cn(
-        "mt-4 flex min-h-16 items-center gap-2.5 rounded-k-md",
-        tom && "px-4",
-        tom === "certo" && "bg-k-green-50 text-k-green-800",
-        tom === "errado" && "bg-k-red-50 text-k-red-700",
+        "sticky bottom-0 z-10 -mx-5 -mb-4 mt-auto self-stretch border-t-2 px-5 pb-4 pt-3 backdrop-blur-sm",
+        tom === "certo"
+          ? "border-k-green-500 bg-k-green-50/95"
+          : tom === "errado"
+            ? "border-k-red-600 bg-k-red-50/95"
+            : "border-k-line bg-k-paper/95",
       )}
     >
-      {tom && (
-        <motion.div
-          key={tom}
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            reduce ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 22 }
-          }
-          className="flex w-full items-center gap-2.5"
-        >
-          <motion.span
-            initial={reduce ? false : { scale: 0, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={
-              reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 16 }
-            }
-            className={cn(
-              "grid h-8 w-8 shrink-0 place-items-center rounded-k-pill",
-              tom === "certo" ? "bg-k-green-500 text-k-green-800" : "bg-k-red-600 text-white",
-            )}
-            aria-hidden
-          >
-            {tom === "certo" ? (
-              <Check className="h-5 w-5" strokeWidth={3} />
-            ) : (
-              <XIcon className="h-5 w-5" strokeWidth={3} />
-            )}
-          </motion.span>
-          <p className="min-w-0 flex-1 text-sm font-extrabold">{children}</p>
-        </motion.div>
+      {(reservar || tom) && (
+        <div aria-live="polite" className="mb-3 flex min-h-[4.5rem] items-center">
+          {tom && mensagem && <FeedbackBanner tom={tom}>{mensagem}</FeedbackBanner>}
+        </div>
       )}
+      {children}
     </div>
   );
 }
@@ -216,13 +242,13 @@ const AudioCircle = ({
       whileTap={reduce ? undefined : { scale: 0.94, y: 4 }}
       whileHover={reduce ? undefined : { y: -2 }}
       className={cn(
-        "grid h-20 w-20 shrink-0 place-items-center rounded-k-pill bg-k-blue-500 text-k-blue-700 shadow-[0_5px_0_hsl(var(--k-blue-700))]",
+        "grid h-24 w-24 shrink-0 place-items-center rounded-k-pill bg-k-blue-500 text-k-blue-700 shadow-[0_6px_0_hsl(var(--k-blue-700))]",
         "transition-[box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:brightness-95 active:shadow-none",
         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
         className,
       )}
     >
-      <Volume2 className="h-10 w-10" aria-hidden />
+      <Volume2 className="h-12 w-12" aria-hidden />
     </motion.button>
   );
 };
@@ -256,16 +282,20 @@ const OuvirPill = ({
 }: {
   onClick: () => void;
   children: React.ReactNode;
-}) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-k-md border-2 border-k-line bg-k-blue-50 px-4 text-sm font-extrabold text-k-blue-700 hover:border-k-blue-500 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
-  >
-    <Volume2 className="h-4 w-4" aria-hidden />
-    {children}
-  </button>
-);
+}) => {
+  const reduce = useReducedMotion() ?? false;
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileTap={reduce ? undefined : { scale: 0.96, y: 3 }}
+      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-k-pill border-2 border-k-blue-500 bg-k-blue-50 px-5 text-sm font-extrabold text-k-blue-700 shadow-[0_4px_0_hsl(var(--k-blue-500))] hover:bg-k-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+    >
+      <Volume2 className="h-5 w-5" aria-hidden />
+      {children}
+    </motion.button>
+  );
+};
 
 /* -------------------- Aprender palavra -------------------- */
 
@@ -279,7 +309,9 @@ export const AprenderPasso = ({
   const reduce = useReducedMotion() ?? false;
   return (
     <div className="flex flex-1 flex-col items-center text-center">
-      <p className="k-overline mb-3 text-k-ink-subtle">Palavra nova</p>
+      <p className="mb-4 inline-flex items-center rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 px-4 py-1 k-overline text-k-yellow-800">
+        Palavra nova
+      </p>
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 24, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -288,22 +320,27 @@ export const AprenderPasso = ({
         }
         className="mb-4 w-full"
       >
-        <Card tone="raised" className="w-full p-6">
-          <p className="k-h1 text-k-ink leading-tight">{passo.umbundu}</p>
-          <p className="k-body mt-2 text-k-ink-muted">{passo.pt}</p>
+        <Card
+          tone="raised"
+          className="w-full border-2 border-k-line p-6 shadow-[0_5px_0_hsl(var(--k-line))]"
+        >
+          <p className="k-display text-k-ink leading-tight">{passo.umbundu}</p>
+          <p className="k-h3 mt-2 text-k-ink-muted">{passo.pt}</p>
           {passo.exemplo && (
-            <p className="k-body-sm mt-3 border-t border-k-line pt-3 italic text-k-ink-muted">
+            <p className="k-body-sm mt-4 rounded-k-md bg-k-sunken px-3 py-2.5 italic text-k-ink-muted">
               {passo.exemplo}
             </p>
           )}
-          <div className="mt-4 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <OuvirPill onClick={() => falar(passo.umbundu)}>Ouvir</OuvirPill>
           </div>
         </Card>
       </motion.div>
-      <Button block onClick={onContinuar} className="mt-auto">
-        Entendi
-      </Button>
+      <RodapePasso>
+        <Button block size="lg" variant="green" onClick={onContinuar}>
+          Entendi
+        </Button>
+      </RodapePasso>
     </div>
   );
 };
@@ -345,7 +382,7 @@ const FalaBalao = ({
       )}
       <div className={cn("min-w-0 flex-1", invertido && "text-right")}>
         <p className="k-overline text-k-ink-subtle">{info.nome}</p>
-        <div className="mt-1 inline-block rounded-k-lg border border-k-line bg-k-surface px-3 py-2 text-left shadow-k-rest">
+        <div className="mt-1.5 inline-block rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 text-left shadow-[0_4px_0_hsl(var(--k-line))]">
           <p className="text-base font-extrabold leading-snug text-k-ink">
             {tokens(fala.umbundu).map((t, i) =>
               t.palavra.trim() ? (
@@ -373,8 +410,10 @@ export const DialogoPasso = ({
   const primeiro = passo.falas[0]?.personagem;
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Diálogo</p>
-      <div className="mb-4 space-y-3">
+      <p className="mb-4 inline-flex items-center rounded-k-pill border-2 border-k-blue-500 bg-k-blue-50 px-4 py-1 k-overline text-k-blue-700">
+        Diálogo
+      </p>
+      <div className="mb-4 space-y-4">
         {passo.falas.map((f, i) => (
           <FalaBalao
             key={i}
@@ -384,9 +423,11 @@ export const DialogoPasso = ({
           />
         ))}
       </div>
-      <Button block onClick={onContinuar} className="mt-auto">
-        Continuar
-      </Button>
+      <RodapePasso>
+        <Button block size="lg" variant="green" onClick={onContinuar}>
+          Continuar
+        </Button>
+      </RodapePasso>
     </div>
   );
 };
@@ -419,27 +460,28 @@ function EscolhaBase({
   };
 
   const continuar = () => onResolved(sel === correta);
+  const tom: Tom | undefined = checked ? (sel === correta ? "certo" : "errado") : undefined;
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="k-overline text-k-ink-subtle">{header}</p>
-        {dica && !checked && (
+      <p className="k-h2 mb-3 text-center text-k-ink">{header}</p>
+      {dica && !checked && (
+        <div className="mb-3 flex justify-center">
           <button
             type="button"
             onClick={dica.onUsar}
             disabled={dica.ativa}
             title={dica.titulo}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-3 text-xs font-extrabold text-k-yellow-700 disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 px-4 text-sm font-extrabold text-k-yellow-800 shadow-[0_3px_0_hsl(var(--k-yellow-700))] active:translate-y-0.5 active:shadow-none disabled:opacity-55 disabled:active:translate-y-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
           >
-            <Lightbulb className="h-4 w-4" aria-hidden />
+            <Lightbulb className="h-5 w-5" aria-hidden />
             {dica.texto}
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <div className="mb-5">{prompt}</div>
       {audio && <AudioCircle onClick={() => falar(audio)} className="mb-5 self-center" />}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {opcoes.map((o, i) => {
           const st = estadoOpcao({
             checked,
@@ -460,17 +502,23 @@ function EscolhaBase({
           );
         })}
       </div>
-      <FeedbackSlot tom={checked ? (sel === correta ? "certo" : "errado") : undefined}>
-        {sel === correta ? "Boa! Resposta certa." : `Resposta correta: ${opcoes[correta]}`}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={sel === null}
-        onClick={checked ? continuar : verificar}
-        className="mt-auto"
+      <RodapePasso
+        tom={tom}
+        mensagem={
+          sel === correta ? "Boa! Resposta certa." : `Resposta correta: ${opcoes[correta]}`
+        }
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={tom === "errado" ? "primary" : "green"}
+          disabled={sel === null}
+          onClick={checked ? continuar : verificar}
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 }
@@ -489,7 +537,7 @@ export const EscutaPasso = ({
   <EscolhaBase
     header="Ouve e escolhe a tradução"
     prompt={
-      <p className="text-center text-base text-k-ink-muted">
+      <p className="text-center k-body text-k-ink-muted">
         Toca no áudio e escolhe o significado.
       </p>
     }
@@ -512,7 +560,7 @@ export const TraduzirPUPasso = ({
 }) => (
   <EscolhaBase
     header="Traduz para Umbundu"
-    prompt={<h2 className="k-h2 text-k-ink">“{passo.pt}”</h2>}
+    prompt={<h2 className="k-display text-center text-k-ink leading-tight">“{passo.pt}”</h2>}
     opcoes={passo.opcoes}
     correta={passo.correta}
     onResolved={onResolved}
@@ -533,7 +581,7 @@ export const TraduzirUPPasso = ({
     header="O que significa?"
     prompt={
       <div className="text-center">
-        <p className="k-h2 text-k-ink">
+        <p className="k-h1 text-k-ink leading-snug">
           {tokens(passo.umbundu).map((t, i) =>
             t.palavra.trim() ? (
               <PalavraTocavel key={i} umbundu={t.palavra} texto={t.texto} />
@@ -542,7 +590,7 @@ export const TraduzirUPPasso = ({
             ),
           )}
         </p>
-        <OuvirLink onClick={() => falar(passo.umbundu)} className="mt-1" />
+        <OuvirLink onClick={() => falar(passo.umbundu)} className="mt-2" />
       </div>
     }
     opcoes={passo.opcoes}
@@ -595,8 +643,8 @@ function MontarBancoPasso({
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">{header}</p>
-      {prompt}
+      <p className="k-h2 mb-3 text-center text-k-ink">{header}</p>
+      <div className="mb-4">{prompt}</div>
       {audio && <AudioCircle onClick={() => falar(audio)} className="mb-4 self-center" />}
       <motion.div
         animate={
@@ -610,7 +658,7 @@ function MontarBancoPasso({
         }
         transition={{ duration: reduce ? 0 : 0.4 }}
         className={cn(
-          "mb-3 flex min-h-[4rem] flex-wrap gap-2 rounded-k-md border-2 border-dashed p-3",
+          "mb-4 flex min-h-[5rem] flex-wrap items-center gap-2 rounded-k-lg border-2 border-dashed p-3",
           checked
             ? certo
               ? "border-k-green-500 bg-k-green-50"
@@ -635,8 +683,8 @@ function MontarBancoPasso({
               transition={
                 reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 24 }
               }
-              whileTap={reduce || checked ? undefined : { scale: 0.94 }}
-              className="inline-flex min-h-12 items-center rounded-k-sm border-2 border-k-line bg-k-surface px-3 text-sm font-extrabold text-k-ink shadow-k-rest focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:shadow-none"
+              whileTap={reduce || checked ? undefined : { scale: 0.96, y: 2 }}
+              className="inline-flex min-h-12 items-center rounded-k-md border-2 border-k-line bg-k-surface px-3.5 py-2.5 text-base font-extrabold text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:shadow-none"
             >
               {banco.find((b) => b.id === id)!.palavra}
             </motion.button>
@@ -655,10 +703,10 @@ function MontarBancoPasso({
               whileTap={usado || checked || reduce ? undefined : { scale: 0.94, y: 2 }}
               whileHover={usado || checked || reduce ? undefined : { y: -2 }}
               className={cn(
-                "inline-flex min-h-12 items-center rounded-k-sm border-2 px-3 text-sm font-extrabold transition-[background-color,box-shadow] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none",
+                "inline-flex min-h-12 items-center rounded-k-md border-2 px-3.5 py-2.5 text-base font-extrabold transition-[background-color,box-shadow] duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none",
                 usado
                   ? "border-k-line bg-k-sunken text-k-ink-subtle shadow-none"
-                  : "border-k-line bg-k-surface text-k-ink shadow-k-rest hover:bg-k-paper",
+                  : "border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper",
               )}
             >
               {b.palavra}
@@ -666,17 +714,21 @@ function MontarBancoPasso({
           );
         })}
       </div>
-      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
-        {certo ? "Boa! Resposta certa." : respostaErrada}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={escolhidos.length === 0}
-        onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="mt-auto"
+      <RodapePasso
+        tom={checked ? (certo ? "certo" : "errado") : undefined}
+        mensagem={certo ? "Boa! Resposta certa." : respostaErrada}
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={checked && !certo ? "primary" : "green"}
+          disabled={escolhidos.length === 0}
+          onClick={() => (checked ? onResolved(certo) : setChecked(true))}
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 }
@@ -690,7 +742,7 @@ export const MontarFrasePasso = ({
 }) => (
   <MontarBancoPasso
     header="Monta a frase"
-    prompt={<p className="mb-4 text-base font-bold text-k-ink">{passo.pergunta}</p>}
+    prompt={<p className="k-h3 text-center text-k-ink">{passo.pergunta}</p>}
     alvo={passo.alvo}
     distratores={passo.distratores}
     respostaErrada={`Resposta certa: ${passo.alvo}`}
@@ -711,10 +763,12 @@ export const EscreverPasso = ({
   const [checked, setChecked] = useState(false);
   const certo = normalizar(valor) === normalizar(passo.resposta);
 
+  const tom: Tom | undefined = checked ? (certo ? "certo" : "errado") : undefined;
+
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Escreve em Umbundu</p>
-      <p className="mb-4 text-base font-bold text-k-ink">{passo.pergunta}</p>
+      <p className="k-h2 mb-3 text-center text-k-ink">Escreve em Umbundu</p>
+      <p className="k-h3 mb-5 text-center text-k-ink">{passo.pergunta}</p>
       <input
         type="text"
         value={valor}
@@ -722,19 +776,23 @@ export const EscreverPasso = ({
         onChange={(e) => setValor(e.target.value)}
         placeholder="Escreve aqui…"
         aria-label="A tua resposta em Umbundu"
-        className="input-duo"
+        className="input-duo min-h-[3.5rem] text-base font-bold"
       />
-      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
-        {certo ? "Certo!" : `Resposta esperada: ${passo.resposta}`}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={valor.trim().length === 0}
-        onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="mt-auto"
+      <RodapePasso
+        tom={tom}
+        mensagem={certo ? "Certo!" : `Resposta esperada: ${passo.resposta}`}
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={tom === "errado" ? "primary" : "green"}
+          disabled={valor.trim().length === 0}
+          onClick={() => (checked ? onResolved(certo) : setChecked(true))}
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 };
@@ -764,10 +822,13 @@ export const FalarPasso = ({
 
   return (
     <div className="flex flex-1 flex-col items-center text-center">
-      <p className="k-overline mb-3 text-k-ink-subtle">Repete em voz alta</p>
-      <Card tone="raised" className="mb-5 w-full p-5">
-        <p className="k-h2 text-k-ink leading-tight">{passo.frase}</p>
-        <p className="k-body-sm mt-1 text-k-ink-muted">{passo.pt}</p>
+      <p className="k-h2 mb-4 text-center text-k-ink">Repete em voz alta</p>
+      <Card
+        tone="raised"
+        className="mb-5 w-full border-2 border-k-line p-5 shadow-[0_5px_0_hsl(var(--k-line))]"
+      >
+        <p className="k-h1 text-k-ink leading-tight">{passo.frase}</p>
+        <p className="k-body mt-1 text-k-ink-muted">{passo.pt}</p>
         <OuvirLink onClick={() => falar(passo.frase)} className="mt-2">
           Ouvir modelo
         </OuvirLink>
@@ -815,7 +876,7 @@ export const FalarPasso = ({
           transition={{ duration: reduce ? 0 : 0.2 }}
           className="mt-5 w-full"
         >
-          <Card tone="raised" className="p-4">
+          <Card tone="raised" className="border-2 border-k-line p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="k-overline text-k-ink-subtle">Semelhança</span>
               <div className="flex items-center gap-1">
@@ -862,11 +923,17 @@ export const FalarPasso = ({
         </motion.div>
       )}
 
-      <div className="mt-auto w-full pt-6">
-        <Button block disabled={match === null} onClick={() => onResolved((match ?? 0) >= 60)}>
+      <RodapePasso>
+        <Button
+          block
+          size="lg"
+          variant="green"
+          disabled={match === null}
+          onClick={() => onResolved((match ?? 0) >= 60)}
+        >
           Continuar
         </Button>
-      </div>
+      </RodapePasso>
     </div>
   );
 };
@@ -1021,7 +1088,7 @@ export const ConversaEscolhaPasso = ({
           initial={reduce ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.2 }}
-          className="relative mt-4 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-k-rest"
+          className="relative mt-4 rounded-k-lg border-2 border-k-line bg-k-surface p-4 shadow-[0_4px_0_hsl(var(--k-line))]"
         >
           <p className="k-h3 leading-snug text-k-ink">
             {passo.pergunta.umbundu
@@ -1045,7 +1112,7 @@ export const ConversaEscolhaPasso = ({
       </div>
 
       {/* Opções */}
-      <div className="flex flex-col gap-2 border-t border-k-line bg-k-surface px-4 pb-4 pt-3">
+      <div className="flex flex-col gap-3 border-t-2 border-k-line bg-k-surface px-4 pb-4 pt-3">
         <p className="k-overline text-k-ink-subtle">A tua resposta</p>
         {passo.opcoes.map((op, i) => {
           const st = estadoOpcao({
@@ -1066,13 +1133,19 @@ export const ConversaEscolhaPasso = ({
             </BotaoOpcao>
           );
         })}
-        <FeedbackSlot tom={checked ? (sel === passo.correta ? "certo" : "errado") : undefined}>
-          {sel === passo.correta
-            ? "Boa! Resposta certa."
-            : `Resposta correta: ${passo.opcoes[passo.correta].umbundu}`}
-        </FeedbackSlot>
+        <div aria-live="polite" className="flex min-h-[4.5rem] items-center">
+          {checked && (
+            <FeedbackBanner tom={sel === passo.correta ? "certo" : "errado"}>
+              {sel === passo.correta
+                ? "Boa! Resposta certa."
+                : `Resposta correta: ${passo.opcoes[passo.correta].umbundu}`}
+            </FeedbackBanner>
+          )}
+        </div>
         <Button
           block
+          size="lg"
+          variant={checked && sel !== passo.correta ? "primary" : "green"}
           disabled={sel === null}
           onClick={() =>
             checked ? onResolved(sel === passo.correta) : setChecked(true)
@@ -1148,7 +1221,7 @@ export const EmparelharPasso = ({
 
   type ColItem = { id: number; texto: string; lado: "u" | "p" };
   const renderCol = (col: ColItem[], sel: number | null, lado: "u" | "p") => (
-    <div className="flex flex-1 flex-col gap-2">
+    <div className="flex flex-1 flex-col gap-3">
       {col.map((it) => {
         const done = feitos.has(it.id);
         const isSel = sel === it.id && !done;
@@ -1176,18 +1249,21 @@ export const EmparelharPasso = ({
 
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Emparelha os pares</p>
-      <p className="mb-4 text-base font-bold text-k-ink">
+      <p className="k-h2 mb-3 text-center text-k-ink">Emparelha os pares</p>
+      <p className="mb-5 text-center k-body text-k-ink-muted">
         Toca em cada palavra e no seu significado.
       </p>
       <div className="flex flex-1 gap-3">
         {renderCol(colA, selA, "u")}
         {renderCol(colB, selB, "p")}
       </div>
-      <FeedbackSlot tom={feitos.size === passo.pares.length ? "certo" : undefined}>
-        Tudo certo!{" "}
-        {errosLocais > 0 && `(${errosLocais} tentativas erradas)`}
-      </FeedbackSlot>
+      <div aria-live="polite" className="mt-4 flex min-h-[4.5rem] items-center">
+        {feitos.size === passo.pares.length && (
+          <FeedbackBanner tom="certo">
+            Tudo certo! {errosLocais > 0 && `(${errosLocais} tentativas erradas)`}
+          </FeedbackBanner>
+        )}
+      </div>
     </div>
   );
 };
@@ -1206,14 +1282,16 @@ export const PreencherLacunaPasso = ({
   const reduce = useReducedMotion() ?? false;
   const partes = passo.frase.split("___");
 
+  const tom: Tom | undefined = checked ? (sel === passo.correta ? "certo" : "errado") : undefined;
+
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Preenche a lacuna</p>
-      <div className="mb-5 text-center">
+      <p className="k-h2 mb-4 text-center text-k-ink">Preenche a lacuna</p>
+      <div className="mb-5 rounded-k-lg border-2 border-k-line bg-k-surface px-5 py-5 text-center shadow-[0_4px_0_hsl(var(--k-line))]">
         <p className="k-h2 leading-snug text-k-ink">
           {partes[0]}
           {sel === null ? (
-            <span className="mx-1 inline-block rounded-k-sm border-2 border-dashed border-k-line bg-k-sunken px-4 py-0.5">
+            <span className="mx-1 inline-block rounded-k-md border-2 border-dashed border-k-line bg-k-sunken px-4 py-0.5">
               &nbsp;&nbsp;&nbsp;
             </span>
           ) : (
@@ -1224,7 +1302,14 @@ export const PreencherLacunaPasso = ({
               transition={
                 reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 20 }
               }
-              className="mx-1 inline-block rounded-k-sm border-2 border-k-red-600 bg-k-red-50 px-2 font-extrabold text-k-red-700"
+              className={cn(
+                "mx-1 inline-block rounded-k-md border-2 px-2 font-extrabold",
+                checked
+                  ? sel === passo.correta
+                    ? "border-k-green-500 bg-k-green-50 text-k-green-800"
+                    : "border-k-red-600 bg-k-red-50 text-k-red-700"
+                  : "border-k-blue-500 bg-k-blue-50 text-k-blue-700",
+              )}
             >
               {passo.opcoes[sel]}
             </motion.span>
@@ -1233,7 +1318,7 @@ export const PreencherLacunaPasso = ({
         </p>
         <p className="k-body-sm mt-2 text-k-ink-muted">{passo.pt}</p>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {passo.opcoes.map((o, i) => {
           const st = estadoOpcao({
             checked,
@@ -1253,21 +1338,27 @@ export const PreencherLacunaPasso = ({
           );
         })}
       </div>
-      <FeedbackSlot tom={checked ? (sel === passo.correta ? "certo" : "errado") : undefined}>
-        {sel === passo.correta
-          ? "Boa! Resposta certa."
-          : `Resposta correta: ${passo.opcoes[passo.correta]}`}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={sel === null}
-        onClick={() =>
-          checked ? onResolved(sel === passo.correta) : setChecked(true)
+      <RodapePasso
+        tom={tom}
+        mensagem={
+          sel === passo.correta
+            ? "Boa! Resposta certa."
+            : `Resposta correta: ${passo.opcoes[passo.correta]}`
         }
-        className="mt-auto"
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={tom === "errado" ? "primary" : "green"}
+          disabled={sel === null}
+          onClick={() =>
+            checked ? onResolved(sel === passo.correta) : setChecked(true)
+          }
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 };
@@ -1285,9 +1376,11 @@ export const EscutaEscreverPasso = ({
   const [checked, setChecked] = useState(false);
   const certo = normalizar(valor) === normalizar(passo.audio);
 
+  const tom: Tom | undefined = checked ? (certo ? "certo" : "errado") : undefined;
+
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Ouve e escreve em Umbundu</p>
+      <p className="k-h2 mb-4 text-center text-k-ink">Ouve e escreve em Umbundu</p>
       <AudioCircle onClick={() => falar(passo.audio)} className="mb-5 self-center" />
       <input
         type="text"
@@ -1296,19 +1389,23 @@ export const EscutaEscreverPasso = ({
         onChange={(e) => setValor(e.target.value)}
         placeholder="Escreve o que ouviste…"
         aria-label="Escreve o que ouviste em Umbundu"
-        className="input-duo"
+        className="input-duo min-h-[3.5rem] text-base font-bold"
       />
-      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
-        {certo ? `Certo! “${passo.pt}”` : `Era: ${passo.audio}`}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={valor.trim().length === 0}
-        onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="mt-auto"
+      <RodapePasso
+        tom={tom}
+        mensagem={certo ? `Certo! “${passo.pt}”` : `Era: ${passo.audio}`}
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={tom === "errado" ? "primary" : "green"}
+          disabled={valor.trim().length === 0}
+          onClick={() => (checked ? onResolved(certo) : setChecked(true))}
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 };
@@ -1384,12 +1481,12 @@ export const PreencherLetrasPasso = ({
   let blankIdx = -1;
   return (
     <div className="flex flex-1 flex-col">
-      <p className="k-overline mb-3 text-k-ink-subtle">Preenche a letra que falta</p>
-      <p className="k-body mb-2 text-center text-k-ink-muted">“{passo.pt}”</p>
+      <p className="k-h2 mb-3 text-center text-k-ink">Preenche a letra que falta</p>
+      <p className="k-body mb-3 text-center text-k-ink-muted">“{passo.pt}”</p>
       <div className="mb-5 flex justify-center">
         <OuvirPill onClick={() => falar(passo.palavra)}>Ouvir palavra</OuvirPill>
       </div>
-      <div className="k-h2 mb-4 flex flex-wrap items-center justify-center gap-1.5 text-k-ink">
+      <div className="k-h2 mb-5 flex flex-wrap items-center justify-center gap-2 text-k-ink">
         {chars.map((c, i) => {
           if (c === "_") {
             blankIdx++;
@@ -1428,12 +1525,12 @@ export const PreencherLetrasPasso = ({
                   spellCheck={false}
                   aria-label={`Letra ${idx + 1}`}
                   className={cn(
-                    "k-h2 h-12 w-12 rounded-k-sm border-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+                    "k-h2 h-14 w-14 rounded-k-md border-2 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
                     showOk
                       ? "border-k-green-500 bg-k-green-50 text-k-green-800"
                       : showWrong
                         ? "border-k-red-600 bg-k-red-50 text-k-red-700"
-                        : "border-k-line bg-k-surface text-k-ink shadow-k-rest",
+                        : "border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))]",
                   )}
                 />
               </motion.span>
@@ -1443,30 +1540,36 @@ export const PreencherLetrasPasso = ({
           return (
             <span
               key={i}
-              className="inline-flex h-12 w-10 items-center justify-center rounded-k-sm bg-k-sunken text-k-ink"
+              className="inline-flex h-14 w-11 items-center justify-center rounded-k-md bg-k-sunken text-k-ink"
             >
               {c}
             </span>
           );
         })}
       </div>
-      <FeedbackSlot tom={checked ? (certo ? "certo" : "errado") : undefined}>
-        {certo ? (
-          "Boa! É mesmo assim."
-        ) : (
-          <>
-            Palavra certa: <span className="font-extrabold">{passo.palavra}</span>
-          </>
-        )}
-      </FeedbackSlot>
-      <Button
-        block
-        disabled={!cheio}
-        onClick={() => (checked ? onResolved(certo) : setChecked(true))}
-        className="mt-auto"
+      <RodapePasso
+        tom={checked ? (certo ? "certo" : "errado") : undefined}
+        mensagem={
+          certo ? (
+            "Boa! É mesmo assim."
+          ) : (
+            <>
+              Palavra certa: <span className="font-extrabold">{passo.palavra}</span>
+            </>
+          )
+        }
+        reservar
       >
-        {checked ? "Continuar" : "Verificar"}
-      </Button>
+        <Button
+          block
+          size="lg"
+          variant={checked && !certo ? "primary" : "green"}
+          disabled={!cheio}
+          onClick={() => (checked ? onResolved(certo) : setChecked(true))}
+        >
+          {checked ? "Continuar" : "Verificar"}
+        </Button>
+      </RodapePasso>
     </div>
   );
 };

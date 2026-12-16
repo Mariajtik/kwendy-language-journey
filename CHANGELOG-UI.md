@@ -375,3 +375,13 @@ Not changed on Home
 - `AprenderPasso` cards, dialogue bubbles (staggered), the selected gap word and the missing-letter inputs (pulse when right, shake when wrong) animate the same way.
 - Audio button presses down; the record button shows an expanding ring while it listens. `PalavraTocavel` words press slightly on tap.
 - Every motion checks `useReducedMotion`. Confetti colours stay as a plain hex array because the canvas needs plain colour values. Copy, rewards, lives, streak and step logic did not change.
+
+## Lesson — Duolingo-style EdTech look (done)
+
+- `PassoComponents`: lesson steps now share one bold exercise layout. A big centered heading (`k-h2`) sits above the prompt. Answer options are 56 px chunky 3D buttons: white with a 4 px bottom edge, blue when selected, green when correct, red when wrong, yellow for a hint. Press drops the button.
+- Every exercise has a fixed bottom bar (`RodapePasso`): a feedback zone with a reserved height, a large green or red banner with a round tick/cross icon and bold text, then a full-width 56 px CTA. The bar turns green on a right answer and red on a wrong one. The CTA never moves, and the bar stays at the thumb zone when the step scrolls.
+- The CTA is green ("Verificar"/"Continuar") on normal and correct states, and red after a wrong answer, like Duolingo.
+- `AprenderPasso` and `DialogoPasso` use pill labels (yellow "Palavra nova", blue "Diálogo"), bigger display type, chunky cards with thick borders and 3D edges.
+- Word bank: larger tray, chunky word tiles with 3D edges. Gap-fill uses a card for the sentence and colours the filled gap blue, green or red with the state. Letter-fill tiles are bigger (56 px).
+- `LessonScreen`: thicker progress track with a border, hearts in a bordered surface pill, chunky accessibility and XP chips, and the completion cards and button match the new 3D style.
+- All colours use the Kwendi tokens and keep AA contrast. Copy, rewards, lives, streak and step logic did not change.

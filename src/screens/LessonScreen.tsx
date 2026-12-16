@@ -222,10 +222,10 @@ const PASSOS_FALLBACK: Passo[] = [
 ];
 
 const CHIP =
-  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 text-xs font-extrabold text-k-ink-muted transition-colors hover:text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
+  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-4 text-sm font-extrabold text-k-ink-muted shadow-[0_3px_0_hsl(var(--k-line))] transition-colors hover:text-k-ink active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const CHIP_ATIVO =
-  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-red-600 bg-k-red-50 px-3 text-xs font-extrabold text-k-red-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
+  "inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-red-600 bg-k-red-50 px-4 text-sm font-extrabold text-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))] active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const LessonScreen = () => {
   const navigate = useNavigate();
@@ -509,7 +509,7 @@ const LessonScreen = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22, delay: 0.24 }}
             >
-              <Card className="p-4 text-center">
+              <Card className="border-2 border-k-line p-4 text-center shadow-[0_4px_0_hsl(var(--k-line))]">
                 <p className="k-overline text-k-yellow-700">
                   XP ganho{dobrador ? " · ×2" : ""}
                 </p>
@@ -523,7 +523,7 @@ const LessonScreen = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 22, delay: 0.32 }}
             >
-              <Card className="p-4 text-center">
+              <Card className="border-2 border-k-line p-4 text-center shadow-[0_4px_0_hsl(var(--k-line))]">
                 <p className="k-overline text-k-red-700">Precisão</p>
                 <p className="k-h2 k-num mt-1 text-k-ink">
                   <CountUp to={precisao} reduce={reduceMotion} delay={0.55} />%
@@ -538,7 +538,7 @@ const LessonScreen = () => {
             transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24, delay: 0.4 }}
             className="w-full"
           >
-            <Button block size="lg" onClick={() => navigate("/home")}>
+            <Button block size="lg" variant="green" onClick={() => navigate("/home")}>
               Continuar
             </Button>
           </motion.div>
@@ -578,8 +578,9 @@ const LessonScreen = () => {
           tone="green"
           label={`Passo ${Math.min(index + 1, total)} de ${total}`}
           className="flex-1"
+          trackClassName="h-4 border-2 border-k-line"
         />
-        <div className="flex min-h-12 shrink-0 items-center gap-1.5 px-1">
+        <div className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 text-base font-extrabold text-k-red-700">
           <KwendiIcon name="coracao" className="h-5 w-5" />
           <span
             className="k-num text-k-red-700"
@@ -594,8 +595,8 @@ const LessonScreen = () => {
       {(passoEhFala || passoEhEscuta || semFala || semEscuta || dobradorOn) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {dobradorOn && (
-            <span className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-3 text-xs font-extrabold text-k-yellow-700">
-              <KwendiIcon name="raioxp" className="h-4 w-4" />
+            <span className="inline-flex min-h-12 items-center gap-1.5 rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 px-4 text-sm font-extrabold text-k-yellow-800">
+              <KwendiIcon name="raioxp" className="h-5 w-5" />
               XP×2 · {dobradorMin} min
             </span>
           )}
