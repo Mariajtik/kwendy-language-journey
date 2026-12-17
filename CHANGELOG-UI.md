@@ -504,3 +504,12 @@ Not changed on Home
 - Characters now carry an archetype badge, a coloured ring and an Umbundu greeting with a Portuguese translation. The strip uses speech-bubble cards instead of plain headshots. The modal shows the badge, greeting, translation and role line instead of the filler sentence. Greetings reuse Umbundu already in the lessons ("Kalunga!", "Wakolapo?", "Ame Otchali. Ove wakolapo?", "Ndapandula calwa!").
 - Fixed `CardPalette`: the fill colour was passed as a class name, so the icon plates had no background. It now sets `background` in the style, so the plates show their token colour and 3D edge.
 - Checked `/features` and the character modal in headless Chromium at 390x844 and 1280x900. Continue button, focus trap and Escape logic did not change.
+
+## CardPalette icons and 3D edges (done)
+
+- `shield` (Modo Furtivo): now a masquerade mask with two eye arcs instead of a security shield.
+- `dictionary`: now a book with the letter A and sound waves instead of a magnifying glass with a plus.
+- `drum` (Cultura Angolana): now a cylinder drum with top skin, rope band and lacing instead of the floating ellipse and ticks.
+- `premium`: now a crown with a base line instead of the star with a tail.
+- 3D edges: `gem` uses `purple-700` under `purple-500`; `premium` uses `brown-500` fill with `brown-700` edge and white ink. Both bottom bevels are now visible.
+- Checked `/features` at 390x844 (2x) in headless Chromium. All six icon plates read clearly and show their darker bottom edge.

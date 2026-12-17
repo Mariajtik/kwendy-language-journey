@@ -44,13 +44,13 @@ const TONE: Record<FeatureTone, Tones> = {
   },
   gem: {
     fill: "hsl(var(--k-purple-500))",
-    edge: "hsl(var(--k-purple-500))",
+    edge: "hsl(var(--k-purple-700))",
     ink: "hsl(var(--k-ink))",
   },
   premium: {
-    fill: "hsl(var(--k-brown-700))",
+    fill: "hsl(var(--k-brown-500))",
     edge: "hsl(var(--k-brown-700))",
-    ink: "hsl(var(--k-ink))",
+    ink: "hsl(var(--k-surface))",
   },
 };
 
@@ -58,8 +58,10 @@ const TONE: Record<FeatureTone, Tones> = {
 const PATH: Record<FeatureTone, React.ReactNode> = {
   shield: (
     <>
-      <path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6l-7-3Z" />
-      <path d="M9 12l2 2 4-4" />
+      {/* Masquerade mask for Modo Furtivo */}
+      <path d="M3 9c0-2 2-3.5 4.5-3.5 1.6 0 2.7.7 4.5.7s2.9-.7 4.5-.7C19 5.5 21 7 21 9c0 3.5-2.5 8-5.5 8-1.8 0-2.4-2-3.5-2s-1.7 2-3.5 2C5.5 17 3 12.5 3 9Z" />
+      <path d="M7.5 10.5c.8-.7 2-.7 2.8 0" />
+      <path d="M13.7 10.5c.8-.7 2-.7 2.8 0" />
     </>
   ),
   book: (
@@ -71,16 +73,20 @@ const PATH: Record<FeatureTone, React.ReactNode> = {
   ),
   dictionary: (
     <>
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m16 16 4 4" />
-      <path d="M8.5 11h5M11 8.5v5" />
+      {/* Book with the letter A and sound waves */}
+      <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z" />
+      <path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19" />
+      <path d="M8.5 13.5 10.5 8l2 5.5M9.2 12h2.6" />
+      <path d="M15.5 10c.7.7.7 1.9 0 2.6M17.5 8.5c1.5 1.5 1.5 3.9 0 5.4" />
     </>
   ),
   drum: (
     <>
-      <ellipse cx="12" cy="15.5" rx="8" ry="3.5" />
-      <path d="M4 15.5v3a8 3.5 0 0 0 16 0v-3" />
-      <path d="M12 12v-2.5M9 8l-1-1.5M15 8l1-1.5" />
+      {/* Cylinder drum with rope band and lacing */}
+      <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+      <path d="M5 6v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" />
+      <path d="M5 10.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" />
+      <path d="M8 13.5 9.5 18M12 13.5V18M16 13.5 14.5 18" />
     </>
   ),
   gem: (
@@ -91,8 +97,9 @@ const PATH: Record<FeatureTone, React.ReactNode> = {
   ),
   premium: (
     <>
-      <path d="m12 3 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9L12 3Z" />
-      <path d="M12 16.5v3" />
+      {/* Crown */}
+      <path d="M3.5 16.5 2.5 7.5l5 3.5L12 5l4.5 6 5-3.5-1 9H3.5Z" />
+      <path d="M5 20h14" />
     </>
   ),
 };
