@@ -11,7 +11,7 @@
  *  - "vines"       M5 — trepadeiras com flores a florescerem
  */
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import BannerVines from "./BannerVines";
 
 export type AnimacaoBanner =
@@ -40,12 +40,10 @@ const Bubbles = () => {
       {balões.map((b, i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-extrabold"
+          className="absolute rounded-full bg-k-surface/90 px-2 py-0.5 text-xs font-extrabold text-k-red-700 shadow-[0_2px_0_hsl(var(--k-scrim)/0.15)]"
           style={{
             left: `${b.x}%`,
             top: `${b.y}%`,
-            color: "hsl(0 70% 50%)",
-            boxShadow: "0 2px 0 rgba(0,0,0,0.15)",
           }}
           initial={{ scale: 0, y: 10, opacity: 0 }}
           animate={{
@@ -98,7 +96,7 @@ const Sparkles = () => {
         >
           <path
             d={`M ${s.x} ${s.y - s.size / 6} L ${s.x + 0.6} ${s.y - 0.6} L ${s.x + s.size / 6} ${s.y} L ${s.x + 0.6} ${s.y + 0.6} L ${s.x} ${s.y + s.size / 6} L ${s.x - 0.6} ${s.y + 0.6} L ${s.x - s.size / 6} ${s.y} L ${s.x - 0.6} ${s.y - 0.6} Z`}
-            fill="#FFE27A"
+            fill="hsl(var(--k-yellow-500))"
           />
         </motion.g>
       ))}
@@ -137,8 +135,8 @@ const Hearts = () => {
         >
           <path
             d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"
-            fill="#FF7BBF"
-            stroke="#fff"
+            fill="hsl(var(--k-pink-500))"
+            stroke="hsl(var(--k-surface))"
             strokeWidth="1.2"
           />
         </motion.svg>
@@ -176,11 +174,11 @@ const Footprints = () => {
           }}
         >
           <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden>
-            <ellipse cx="12" cy="14" rx="5" ry="6" fill="#fff" opacity="0.9" />
-            <circle cx="6" cy="8" r="1.6" fill="#fff" opacity="0.9" />
-            <circle cx="10" cy="5.5" r="1.5" fill="#fff" opacity="0.9" />
-            <circle cx="14" cy="5.5" r="1.5" fill="#fff" opacity="0.9" />
-            <circle cx="18" cy="8" r="1.6" fill="#fff" opacity="0.9" />
+            <ellipse cx="12" cy="14" rx="5" ry="6" fill="hsl(var(--k-surface))" opacity="0.9" />
+            <circle cx="6" cy="8" r="1.6" fill="hsl(var(--k-surface))" opacity="0.9" />
+            <circle cx="10" cy="5.5" r="1.5" fill="hsl(var(--k-surface))" opacity="0.9" />
+            <circle cx="14" cy="5.5" r="1.5" fill="hsl(var(--k-surface))" opacity="0.9" />
+            <circle cx="18" cy="8" r="1.6" fill="hsl(var(--k-surface))" opacity="0.9" />
           </svg>
         </motion.div>
       ))}
@@ -199,7 +197,7 @@ const Heartbeat = () => (
     <motion.path
       d="M0 35 L20 35 L26 20 L32 50 L40 28 L48 42 L56 35 L100 35"
       fill="none"
-      stroke="rgba(255,255,255,0.85)"
+      stroke="hsl(var(--k-surface) / 0.85)"
       strokeWidth="1.4"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -226,13 +224,13 @@ const Clock = () => {
     >
       {relogios.map((c, i) => (
         <g key={i}>
-          <circle cx={c.x} cy={c.y} r={c.r} fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="1.2" />
+          <circle cx={c.x} cy={c.y} r={c.r} fill="none" stroke="hsl(var(--k-surface) / 0.8)" strokeWidth="1.2" />
           <motion.line
             x1={c.x}
             y1={c.y}
             x2={c.x}
             y2={c.y - c.r * 0.6}
-            stroke="#fff"
+            stroke="hsl(var(--k-surface))"
             strokeWidth="1.2"
             strokeLinecap="round"
             style={{ transformOrigin: `${c.x}px ${c.y}px` }}
@@ -257,7 +255,7 @@ const Smoke = () => {
       {puffs.map((p, i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full bg-white/70"
+          className="absolute rounded-full bg-k-surface/70"
           style={{ left: `${p.x}%`, bottom: "10%", width: p.size, height: p.size }}
           initial={{ y: 0, opacity: 0, scale: 0.6 }}
           animate={{ y: -55, opacity: [0, 0.7, 0], scale: [0.6, 1.4, 1.8] }}
@@ -279,15 +277,12 @@ const Coins = () => {
       {moedas.map((m, i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full flex items-center justify-center text-[10px] font-extrabold"
+          className="absolute rounded-full flex items-center justify-center text-xs leading-none font-extrabold bg-k-yellow-500 text-k-yellow-800 shadow-[0_1px_0_hsl(var(--k-scrim)/0.2)]"
           style={{
             left: `${m.x}%`,
             bottom: "5%",
             width: 16,
             height: 16,
-            background: "#FBBD12",
-            color: "#7a4a00",
-            boxShadow: "0 1px 0 rgba(0,0,0,0.2)",
           }}
           initial={{ y: 0, opacity: 0, rotateY: 0 }}
           animate={{ y: -60, opacity: [0, 1, 0], rotateY: 360 }}
@@ -315,7 +310,7 @@ const Links = () => (
         cy={30}
         r={6}
         fill="none"
-        stroke="rgba(255,255,255,0.85)"
+        stroke="hsl(var(--k-surface) / 0.85)"
         strokeWidth="1.4"
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: [0.6, 1, 0.9], opacity: [0, 1, 0] }}
@@ -340,8 +335,8 @@ const Letters = () => {
       {letras.map((l, i) => (
         <motion.span
           key={i}
-          className="absolute font-extrabold text-white/85"
-          style={{ left: `${l.x}%`, top: "70%", fontSize: 16 }}
+          className="absolute font-extrabold text-base text-k-surface/85"
+          style={{ left: `${l.x}%`, top: "70%" }}
           initial={{ y: 10, opacity: 0 }}
           animate={{ y: [10, -30, -50], opacity: [0, 1, 0] }}
           transition={{ duration: 3.2, delay: l.delay, repeat: Infinity, ease: "easeOut" }}
@@ -376,8 +371,8 @@ const Leaves = () => {
         >
           <path
             d="M12 2C7 7 5 12 7 17c2 4 7 5 10 3-2-5-1-10-5-18z"
-            fill="#FFD27A"
-            stroke="#7a4a00"
+            fill="hsl(var(--k-yellow-500))"
+            stroke="hsl(var(--k-yellow-700))"
             strokeWidth="0.8"
           />
         </motion.svg>
@@ -387,6 +382,9 @@ const Leaves = () => {
 };
 
 const BannerAnimacao = ({ tipo }: { tipo: AnimacaoBanner }) => {
+  const reduced = useReducedMotion();
+  /* Decorativo: sem movimento, não se mostra. */
+  if (reduced) return null;
   switch (tipo) {
     case "vines":
       return <BannerVines />;

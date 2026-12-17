@@ -607,6 +607,7 @@
   --k-brown-700: 19 42% 30%;
   --k-brown-50: 24 48% 94%;
   --k-purple-500: 282 100% 74%; /* #DA7FFF */
+  --k-purple-700: 282 55% 42%; /* deep purple text on light tints */
   --k-pink-500: 326 100% 74%;   /* #FF7BBF */
 
   /* Semantic aliases */

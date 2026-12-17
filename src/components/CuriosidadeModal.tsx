@@ -2,11 +2,12 @@
  * CuriosidadeModal — modal fullscreen estilo Airbnb/Apple Music.
  */
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { X, Quote } from "lucide-react";
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo, getSaldo } from "@/hooks/useSaldo";
+import { cn } from "@/lib/utils";
 
 interface Props {
   item: Curiosidade;
@@ -14,8 +15,10 @@ interface Props {
 }
 
 const CuriosidadeModal = ({ item, onClose }: Props) => {
+  const reduced = useReducedMotion();
   const cat = CATEGORIAS[item.categoria];
   const color = `hsl(var(${cat.token}))`;
+  const tinta = `hsl(var(${cat.tinta}))`;
   const { registrarAcao, desbloquearConquista } = useMissoes();
 
   useEffect(() => {
@@ -49,11 +52,14 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 bg-background overflow-y-auto"
-      initial={{ opacity: 0 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.titulo}
+      className="fixed inset-0 z-50 bg-k-paper overflow-y-auto"
+      initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: reduced ? 0 : 0.2 }}
     >
       {/* Hero */}
       <motion.div
@@ -75,7 +81,7 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 40%, rgba(0,0,0,0.7) 100%)",
+              "linear-gradient(180deg, hsl(var(--k-scrim) / 0.15) 0%, transparent 40%, hsl(var(--k-scrim) / 0.7) 100%)",
           }}
         />
 
@@ -83,28 +89,26 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
         <button
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute top-4 left-4 w-10 h-10 rounded-full flex items-center justify-center text-white transition-transform active:scale-90"
-          style={{
-            background: "rgba(255,255,255,0.2)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
-          }}
+          className={cn(
+            "absolute top-4 left-4 w-12 h-12 rounded-k-pill flex items-center justify-center text-k-surface bg-k-surface/20 backdrop-blur-md transition-transform active:scale-90 motion-reduce:active:scale-100",
+            "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-surface focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim",
+          )}
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={2.5} aria-hidden />
         </button>
 
         {/* Title block */}
-        <div className="absolute bottom-5 left-5 right-5 text-white">
+        <div className="absolute bottom-5 left-5 right-5 text-k-surface">
           <span
-            className="inline-block px-3 py-1 rounded-full text-[10px] font-extrabold tracking-widest uppercase mb-2"
-            style={{ background: color, color: "#fff" }}
+            className="inline-block px-3 py-1 rounded-k-pill k-overline mb-2"
+            style={{ background: color, color: "hsl(var(--k-ink))" }}
           >
             {cat.label}
           </span>
           <h1 className="text-3xl font-extrabold leading-tight drop-shadow-md">
             {item.titulo}
           </h1>
-          <p className="text-sm font-bold opacity-95 mt-1 drop-shadow">
+          <p className="k-body-sm font-bold opacity-95 mt-1 drop-shadow">
             {item.subtitulo}
           </p>
         </div>
@@ -112,24 +116,24 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
 
       {/* Content */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={reduced ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15, duration: 0.3 }}
+        transition={{ delay: reduced ? 0 : 0.15, duration: reduced ? 0 : 0.3 }}
         className="px-6 py-8 max-w-2xl mx-auto pb-24"
       >
-        <p className="text-base text-foreground leading-relaxed font-medium mb-8">
+        <p className="k-body text-k-ink leading-relaxed font-medium mb-8">
           {item.resumo}
         </p>
 
         {item.sections.map((s) => (
           <section key={s.heading} className="mb-7">
             <h2
-              className="text-xs font-extrabold tracking-widest uppercase mb-2"
-              style={{ color }}
+              className="k-overline mb-2"
+              style={{ color: tinta }}
             >
               {s.heading}
             </h2>
-            <p className="text-[15px] text-foreground leading-relaxed">
+            <p className="k-body text-k-ink leading-relaxed">
               {s.body}
             </p>
           </section>
@@ -137,7 +141,7 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
 
         {item.destaque && (
           <div
-            className="mt-8 p-5 rounded-3xl flex items-start gap-3"
+            className="mt-8 p-5 rounded-k-lg flex items-start gap-3"
             style={{
               background: `hsl(var(${cat.token}) / 0.1)`,
               border: `2px solid hsl(var(${cat.token}) / 0.3)`,
@@ -145,11 +149,12 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
           >
             <Quote
               className="w-5 h-5 flex-shrink-0 mt-0.5"
-              style={{ color }}
+              style={{ color: tinta }}
+              aria-hidden
             />
             <p
-              className="text-base font-extrabold italic leading-snug"
-              style={{ color }}
+              className="k-h3 italic leading-snug"
+              style={{ color: tinta }}
             >
               {item.destaque}
             </p>

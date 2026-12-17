@@ -2,7 +2,7 @@
  * CuriosidadesScreen — museu vivo interativo da cultura angolana.
  */
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import CuriosidadeCard from "@/components/CuriosidadeCard";
@@ -13,22 +13,32 @@ import {
   type Categoria,
   type Curiosidade,
 } from "@/data/curiosidades";
+import { cn } from "@/lib/utils";
 
 type Filter = "todas" | Categoria;
 
 const CuriosidadesScreen = () => {
+  const reduced = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("todas");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Curiosidade | null>(null);
 
-  const chips: { id: Filter; label: string; color: string }[] = useMemo(
+  const chips: { id: Filter; label: string; color: string; tinta: string; sobre: string }[] = useMemo(
     () => [
-      { id: "todas", label: "Todas", color: "hsl(var(--muted-foreground))" },
+      {
+        id: "todas",
+        label: "Todas",
+        color: "hsl(var(--k-ink-muted))",
+        tinta: "hsl(var(--k-ink-muted))",
+        sobre: "hsl(var(--k-surface))",
+      },
       ...(Object.entries(CATEGORIAS).map(([id, c]) => ({
         id: id as Filter,
         label: c.label,
         color: `hsl(var(${c.token}))`,
-      })) as { id: Filter; label: string; color: string }[]),
+        tinta: `hsl(var(${c.tinta}))`,
+        sobre: "hsl(var(--k-ink))",
+      })) as { id: Filter; label: string; color: string; tinta: string; sobre: string }[]),
     ],
     [],
   );
@@ -48,28 +58,29 @@ const CuriosidadesScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide relative bg-background"
+      className="app-shell app-shell--wide k-paper-grain relative"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: reduced ? 0 : 0.3 }}
     >
       <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-32">
-        <h1 className="text-3xl font-extrabold text-foreground leading-tight">
+        <h1 className="text-3xl font-extrabold text-k-ink leading-tight">
           Curiosidades de Angola
         </h1>
-        <p className="text-sm text-muted-foreground mt-1 leading-snug">
+        <p className="k-body-sm text-k-ink-muted mt-1 leading-snug">
           Descubra histórias, símbolos, sabores e tradições que fazem parte da alma angolana.
         </p>
 
         {/* Search */}
         <div className="relative mt-5">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-k-ink-muted" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Pesquisar curiosidades…"
-            className="w-full pl-11 pr-4 py-3 rounded-full bg-card border-2 border-border text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors"
+            aria-label="Pesquisar curiosidades"
+            className="w-full min-h-12 pl-11 pr-4 rounded-k-pill bg-k-surface border-2 border-k-line k-body-sm text-k-ink placeholder:text-k-ink-subtle outline-none focus:border-k-red-500 focus-visible:ring-[3px] focus-visible:ring-k-blue-700 transition-colors"
           />
         </div>
 
@@ -81,11 +92,15 @@ const CuriosidadesScreen = () => {
               <button
                 key={chip.id}
                 onClick={() => setFilter(chip.id)}
-                className="relative px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-colors"
+                aria-pressed={active}
+                className={cn(
+                  "relative min-h-12 px-4 rounded-k-pill k-caption font-extrabold whitespace-nowrap transition-colors border-2",
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper",
+                )}
                 style={{
-                  color: active ? "hsl(var(--card))" : chip.color,
-                  background: active ? chip.color : "hsl(var(--card))",
-                  border: `2px solid ${chip.color}`,
+                  color: active ? chip.sobre : chip.tinta,
+                  background: active ? chip.color : "hsl(var(--k-surface))",
+                  borderColor: chip.color,
                 }}
               >
                 {chip.label}
@@ -107,9 +122,9 @@ const CuriosidadesScreen = () => {
         </motion.div>
 
         {items.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <p className="font-bold">Nada encontrado.</p>
-            <p className="text-sm mt-1">Tenta outra palavra ou categoria.</p>
+          <div className="text-center py-16 text-k-ink-muted">
+            <p className="font-bold text-k-ink">Nada encontrado.</p>
+            <p className="k-body-sm mt-1">Tenta outra palavra ou categoria.</p>
           </div>
         )}
       </div>

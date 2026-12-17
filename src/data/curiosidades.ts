@@ -1,6 +1,7 @@
 /**
  * curiosidades.ts — conteúdo estático da secção Curiosidades.
- * Cada categoria reusa um token da paleta Kwendi (`--kwendi-*`).
+ * Cada categoria reusa tokens da paleta Kwendi (`--k-*`):
+ * `token` = cor de preenchimento (500), `tinta` = texto escuro para AA sobre branco.
  */
 
 export type Categoria =
@@ -40,14 +41,14 @@ import mussiviImg from "@/assets/curiosidades/mussivi.jpg.asset.json";
 
 export const CATEGORIAS: Record<
   Categoria,
-  { label: string; token: string }
+  { label: string; token: string; tinta: string }
 > = {
-  natureza: { label: "Natureza", token: "--kwendi-green" },
-  historia: { label: "História", token: "--kwendi-red" },
-  cultura: { label: "Cultura", token: "--kwendi-yellow" },
-  gastronomia: { label: "Gastronomia", token: "--kwendi-peach" },
-  linguas: { label: "Línguas", token: "--kwendi-purple" },
-  monumentos: { label: "Monumentos", token: "--kwendi-blue" },
+  natureza: { label: "Natureza", token: "--k-green-500", tinta: "--k-green-700" },
+  historia: { label: "História", token: "--k-red-500", tinta: "--k-red-700" },
+  cultura: { label: "Cultura", token: "--k-yellow-500", tinta: "--k-yellow-700" },
+  gastronomia: { label: "Gastronomia", token: "--k-orange-500", tinta: "--k-brown-700" },
+  linguas: { label: "Línguas", token: "--k-purple-500", tinta: "--k-purple-700" },
+  monumentos: { label: "Monumentos", token: "--k-blue-500", tinta: "--k-blue-700" },
 };
 
 export const curiosidades: Curiosidade[] = [

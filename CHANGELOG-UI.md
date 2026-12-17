@@ -446,3 +446,11 @@ Not changed on Home
 
 - `AuthContext` now exposes `perfilPronto`, which turns true after the profile row (`tipo`) was read. It resets on sign-out and has a fallback if the profile call fails.
 - `KwendiIaFloating` waits for `perfilPronto` before it shows. Before, the button painted while the profile was still loading. For a stealth account it then hid after the check, so it flashed on Home and then vanished. Now it never shows in that window.
+
+## MinhaOfensivaSheet, banners, totem e Curiosidades — token pass (done)
+
+- `MinhaOfensivaSheet`: tokens only, `k-scrim` overlay, `k-paper` sheet with `k-line` edge and `shadow-k-overlay`, 48 dp close button, token cards and icon plates, `Button` (gold) for the Premium invite, focus rings and reduced motion on the overlay and sheet.
+- `BannerAnimacao` and `BannerVines`: plain hex and `rgba()` replaced by Kwendi tokens (`k-yellow`, `k-pink`, `k-green`, `k-surface`, `k-scrim`). Both return nothing when reduced motion is on, because they are decorative loops. No emoji.
+- `TotemSeparador`: the module number uses `k-brown-700` text and token shadows; the drop shadow uses `k-scrim`; the float stops with reduced motion.
+- Curiosidades keeps the old look: full-width 1/2/3-column grid, colour chips, photo cards with the colour badge, coloured "Saber mais" pill and the same fullscreen modal. `CuriosidadeCard`, `CuriosidadeModal` and `CuriosidadesScreen` now use tokens only. `CATEGORIAS` in `src/data/curiosidades.ts` points to `--k-*-500` fills plus a deep `tinta` token (added `--k-purple-700` and the `k-purple-700` utility) so badge text, subtitles and section headings reach AA on white. Colour fills use dark ink text. Chips are 48 dp, the modal close button is 48 dp, focus rings and reduced motion are added. No text below 12 px, no legacy classes.
+- Copy, data content, routes and logic did not change.

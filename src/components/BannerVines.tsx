@@ -5,19 +5,21 @@
  * folhas aparecem e flores florescem em loop.
  */
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 type Flor = { cx: number; cy: number; delay: number; cor: string };
 
 const FLORES: Flor[] = [
-  { cx: 18, cy: 22, delay: 1.2, cor: "#FFD166" },
-  { cx: 36, cy: 12, delay: 1.8, cor: "#FF6B9D" },
-  { cx: 58, cy: 18, delay: 2.4, cor: "#FFFFFF" },
-  { cx: 78, cy: 10, delay: 3.0, cor: "#FFD166" },
-  { cx: 92, cy: 28, delay: 3.6, cor: "#FF6B9D" },
+  { cx: 18, cy: 22, delay: 1.2, cor: "hsl(var(--k-yellow-500))" },
+  { cx: 36, cy: 12, delay: 1.8, cor: "hsl(var(--k-pink-500))" },
+  { cx: 58, cy: 18, delay: 2.4, cor: "hsl(var(--k-surface))" },
+  { cx: 78, cy: 10, delay: 3.0, cor: "hsl(var(--k-yellow-500))" },
+  { cx: 92, cy: 28, delay: 3.6, cor: "hsl(var(--k-pink-500))" },
 ];
 
 const BannerVines = () => {
+  const reduced = useReducedMotion();
+  if (reduced) return null;
   return (
     <svg
       className="absolute inset-0 w-full h-full pointer-events-none"
@@ -29,7 +31,7 @@ const BannerVines = () => {
       <motion.path
         d="M -2 50 Q 10 30, 20 36 T 40 20 T 60 28 T 82 14 T 102 22"
         fill="none"
-        stroke="#2E7D4F"
+        stroke="hsl(var(--k-green-700))"
         strokeWidth="0.9"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
@@ -50,7 +52,7 @@ const BannerVines = () => {
           cy={f.cy}
           rx={f.r}
           ry={f.r * 0.55}
-          fill="#3FA86A"
+          fill="hsl(var(--k-green-500))"
           transform={`rotate(${f.rot} ${f.cx} ${f.cy})`}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: [0, 1, 1, 0], opacity: [0, 1, 1, 0] }}
@@ -93,7 +95,7 @@ const BannerVines = () => {
               opacity={0.95}
             />
           ))}
-          <circle cx={f.cx} cy={f.cy} r={0.7} fill="#F2A93B" />
+          <circle cx={f.cx} cy={f.cy} r={0.7} fill="hsl(var(--k-yellow-700))" />
         </motion.g>
       ))}
     </svg>

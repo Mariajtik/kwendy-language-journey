@@ -4,7 +4,7 @@
  * Com premium: mostra a lista de amigos (na Iteração 3 será preenchida por dados reais).
  */
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, Snowflake, Users, Flame, BarChart3, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import KwendiIcon from "@/components/icons/KwendiIcon";
@@ -13,6 +13,8 @@ import { usePremium } from "@/contexts/PremiumContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import SemanaOfensiva from "@/components/stats/SemanaOfensiva";
+import { Button } from "@/components/kwendi/Button";
+import { cn } from "@/lib/utils";
 
 interface Props {
   aberto: boolean;
@@ -22,11 +24,15 @@ interface Props {
   chamasCongeladas: number;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
+
 const MinhaOfensivaSheet = ({ aberto, onFechar, ofensiva, chamaAcesa, chamasCongeladas }: Props) => {
   const { t } = useTranslation();
   const { ativo: premium } = usePremium();
   const { user } = useAuth();
   const nav = useNavigate();
+  const reduced = useReducedMotion();
   const nome = ((user?.user_metadata as any)?.nome as string) || user?.email?.split("@")[0] || t("chama.tu", "TU");
   const [tribo, setTribo] = useState<
     { user_id: string; nome: string | null; avatar_url: string | null; ofensiva: number; ofensiva_hoje: boolean }[]
@@ -57,49 +63,65 @@ const MinhaOfensivaSheet = ({ aberto, onFechar, ofensiva, chamaAcesa, chamasCong
     <AnimatePresence>
       {aberto && (
         <motion.div
-          className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center bg-black/50"
-          initial={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center bg-k-scrim/60"
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: reduced ? 0 : undefined }}
           onClick={onFechar}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("chama.titulo", "Minha chama")}
             onClick={(e) => e.stopPropagation()}
-            initial={{ y: 60, opacity: 0 }}
+            initial={reduced ? false : { y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            className="w-full sm:max-w-md bg-background rounded-t-3xl sm:rounded-3xl p-5 border-t-2 sm:border-2 border-border max-h-[85vh] overflow-y-auto"
+            exit={reduced ? { opacity: 0 } : { y: 60, opacity: 0 }}
+            transition={reduced ? { duration: 0 } : undefined}
+            className="w-full sm:max-w-md bg-k-paper rounded-t-k-lg sm:rounded-k-lg p-5 border-t-2 sm:border-2 border-k-line shadow-k-overlay max-h-[85vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-lg font-extrabold text-foreground">{t("chama.titulo", "Minha chama")}</h3>
-              <button onClick={onFechar} aria-label={t("comum.fechar", "Fechar")} className="p-1.5">
-                <X className="w-5 h-5 text-muted-foreground" />
+              <h3 className="k-h3 text-k-ink">{t("chama.titulo", "Minha chama")}</h3>
+              <button
+                onClick={onFechar}
+                aria-label={t("comum.fechar", "Fechar")}
+                className={cn(
+                  "w-12 h-12 -mr-2 grid place-items-center rounded-k-pill text-k-ink-muted hover:bg-k-sunken hover:text-k-ink",
+                  focusRing,
+                )}
+              >
+                <X className="w-5 h-5" strokeWidth={2.5} aria-hidden />
               </button>
             </div>
 
             {/* Card próprio */}
-            <div
-              className="rounded-2xl border-2 border-border p-4 mb-4 flex items-center gap-4"
-              style={{ boxShadow: "0 4px 0 hsl(var(--border))" }}
-            >
+            <div className="rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))] p-4 mb-4 flex items-center gap-4">
               <KwendiIcon
                 name={chamaAcesa ? "chamaAcesa" : "chamaApagada"}
                 className="w-14 h-14"
               />
-              <div className="flex-1">
-                <p className="text-xs font-extrabold tracking-wider text-muted-foreground">{t("chama.tu", "TU")} · {nome.toUpperCase()}</p>
-                <p className="text-3xl font-extrabold tabular-nums" style={{ color: chamaAcesa ? "hsl(var(--kwendi-red))" : "hsl(var(--muted-foreground))" }}>
+              <div className="flex-1 min-w-0">
+                <p className="k-overline text-k-ink-muted">{t("chama.tu", "TU")} · {nome.toUpperCase()}</p>
+                <p
+                  className={cn(
+                    "text-3xl font-extrabold tabular-nums",
+                    chamaAcesa ? "text-k-red-700" : "text-k-ink-muted",
+                  )}
+                >
                   {ofensiva}
-                  <span className="text-sm ml-1 font-bold">{ofensiva === 1 ? t("chama.dia", "dia") : t("chama.dias", "dias")}</span>
+                  <span className="text-sm ml-1 font-bold">
+                    {ofensiva === 1 ? t("chama.dia", "dia") : t("chama.dias", "dias")}
+                  </span>
                 </p>
                 {chamasCongeladas > 0 && (
-                  <p className="mt-1 text-xs font-bold text-muted-foreground inline-flex items-center gap-1">
-                    <Snowflake className="w-3.5 h-3.5" style={{ color: "hsl(200 90% 55%)" }} />
+                  <p className="mt-1 k-caption text-k-ink-muted inline-flex items-center gap-1">
+                    <Snowflake className="w-3.5 h-3.5 text-k-blue-700" aria-hidden />
                     {chamasCongeladas} {chamasCongeladas === 1 ? t("chama.chamaCongelada", "chama congelada") : t("chama.chamasCongeladas", "chamas congeladas")}
                   </p>
                 )}
                 {!chamaAcesa && ofensiva === 0 && (
-                  <p className="mt-1 text-[11px] text-muted-foreground">{t("chama.acender", "Completa uma lição hoje para acender.")}</p>
+                  <p className="mt-1 k-caption text-k-ink-muted">{t("chama.acender", "Completa uma lição hoje para acender.")}</p>
                 )}
               </div>
             </div>
@@ -115,75 +137,77 @@ const MinhaOfensivaSheet = ({ aberto, onFechar, ofensiva, chamaAcesa, chamasCong
                 onFechar();
                 nav(premium ? "/profile/estatisticas" : "/loja");
               }}
-              className="w-full flex items-center gap-3 rounded-2xl border-2 border-border p-3 mb-4 text-left"
-              style={{ boxShadow: "0 3px 0 hsl(var(--border))" }}
+              className={cn(
+                "w-full flex items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 mb-4 text-left shadow-[0_3px_0_hsl(var(--k-line))] transition-colors duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+                focusRing,
+              )}
             >
-              <div
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{ background: "hsl(var(--primary) / 0.12)" }}
-              >
-                <BarChart3 className="w-5 h-5" style={{ color: "hsl(var(--primary))" }} strokeWidth={3} />
+              <div className="w-10 h-10 rounded-k-pill flex items-center justify-center border-2 border-k-line bg-k-red-50 text-k-red-700 flex-shrink-0">
+                <BarChart3 className="w-5 h-5" strokeWidth={3} aria-hidden />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-extrabold text-foreground">{t("chama.estatisticas", "Estatísticas")}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="k-body-sm font-extrabold text-k-ink">{t("chama.estatisticas", "Estatísticas")}</p>
+                <p className="k-caption text-k-ink-muted">
                   {premium ? t("chama.estatisticasVer", "Ver painel completo") : t("chama.estatisticasDesc", "XP, tempo, precisão e mapa de calor")}
                 </p>
               </div>
               {premium ? (
-                <Flame className="w-4 h-4 text-muted-foreground" />
+                <Flame className="w-4 h-4 text-k-red-700 flex-shrink-0" aria-hidden />
               ) : (
-                <Lock className="w-4 h-4 text-muted-foreground" strokeWidth={3} />
+                <Lock className="w-4 h-4 text-k-ink-muted flex-shrink-0" strokeWidth={3} aria-hidden />
               )}
             </button>
 
             {/* Tribo */}
             <div className="mb-2 flex items-center gap-2">
-              <Users className="w-4 h-4 text-muted-foreground" />
-              <h4 className="text-sm font-extrabold text-foreground">{t("chama.tribo", "Minha Tribo")}</h4>
+              <Users className="w-4 h-4 text-k-ink-muted" aria-hidden />
+              <h4 className="k-body-sm font-extrabold text-k-ink">{t("chama.tribo", "Minha Tribo")}</h4>
             </div>
 
             {!premium ? (
-              <div className="rounded-2xl border-2 border-dashed border-border p-4 text-center">
-                <p className="text-sm text-muted-foreground mb-3">
+              <div className="rounded-k-lg border-2 border-dashed border-k-line p-4 text-center">
+                <p className="k-body-sm text-k-ink-muted mb-3">
                   {t("chama.premiumConvite", "Vê a chama dos teus amigos e desafia a Tribo com o Kwendi Premium.")}
                 </p>
-                <button
+                <Button
+                  variant="gold"
+                  block
                   onClick={() => { onFechar(); nav("/loja"); }}
-                  className="w-full rounded-2xl py-3 font-extrabold text-white"
-                  style={{ background: "hsl(var(--kwendy-gold))", boxShadow: "0 4px 0 hsl(var(--kwendi-brown))" }}
                 >
                   {t("chama.ativarPremium", "Ativar Premium")}
-                </button>
+                </Button>
               </div>
             ) : (
               tribo.length === 0 ? (
-                <div className="rounded-2xl border-2 border-border p-4 text-center text-sm text-muted-foreground">
+                <div className="rounded-k-lg border-2 border-k-line bg-k-surface p-4 text-center k-body-sm text-k-ink-muted">
                   {t("chama.semAmigos", "Ainda não tens amigos na Tribo. Adiciona-os em Comunidade → Ranking.")}
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {tribo.map((t) => (
-                    <div key={t.user_id} className="flex items-center gap-3 rounded-2xl border-2 border-border p-3">
-                      <div
-                        className="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold overflow-hidden"
-                        style={{ background: "hsl(var(--primary))" }}
-                      >
-                        {t.avatar_url ? (
-                          <img src={t.avatar_url} alt="" className="w-full h-full object-cover" />
+                  {tribo.map((membro) => (
+                    <div
+                      key={membro.user_id}
+                      className="flex items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_3px_0_hsl(var(--k-line))]"
+                    >
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-extrabold overflow-hidden bg-k-red-600 border-2 border-k-red-700 flex-shrink-0">
+                        {membro.avatar_url ? (
+                          <img src={membro.avatar_url} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          (t.nome ?? "K")[0]?.toUpperCase()
+                          (membro.nome ?? "K")[0]?.toUpperCase()
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-extrabold text-foreground truncate">{t.nome ?? "Kwendian"}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {t.ofensiva} dia{t.ofensiva === 1 ? "" : "s"}
+                        <p className="k-body-sm font-extrabold text-k-ink truncate">{membro.nome ?? "Kwendian"}</p>
+                        <p className="k-caption text-k-ink-muted">
+                          {membro.ofensiva} dia{membro.ofensiva === 1 ? "" : "s"}
                         </p>
                       </div>
                       <Flame
-                        className="w-5 h-5"
-                        style={{ color: t.ofensiva_hoje && t.ofensiva > 0 ? "hsl(var(--kwendi-red))" : "hsl(var(--muted-foreground))" }}
+                        className={cn(
+                          "w-5 h-5 flex-shrink-0",
+                          membro.ofensiva_hoje && membro.ofensiva > 0 ? "text-k-red-600" : "text-k-ink-subtle",
+                        )}
+                        aria-hidden
                       />
                     </div>
                   ))}

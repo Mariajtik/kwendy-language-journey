@@ -1,7 +1,7 @@
 /**
  * CuriosidadeCard — card premium para a grid de Curiosidades.
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Trees,
   Crown,
@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
+import { cn } from "@/lib/utils";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   imbondeiro: Trees,
@@ -42,21 +43,22 @@ interface Props {
 }
 
 const CuriosidadeCard = ({ item, onOpen }: Props) => {
+  const reduced = useReducedMotion();
   const cat = CATEGORIAS[item.categoria];
   const Icon = ICON_MAP[item.id] ?? Sparkles;
   const color = `hsl(var(${cat.token}))`;
+  const tinta = `hsl(var(${cat.tinta}))`;
 
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 16 }}
+      initial={reduced ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.3 }}
-      whileTap={{ scale: 0.97 }}
+      transition={{ duration: reduced ? 0 : 0.3 }}
+      whileTap={reduced ? undefined : { scale: 0.97 }}
       onClick={onOpen}
-      className="group cursor-pointer rounded-3xl overflow-hidden border-2 border-border bg-card"
-      style={{ boxShadow: "0 4px 0 hsl(var(--border))" }}
+      className="group cursor-pointer rounded-k-lg overflow-hidden border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))]"
     >
       {/* Hero */}
       <motion.div
@@ -68,9 +70,9 @@ const CuriosidadeCard = ({ item, onOpen }: Props) => {
       >
         {/* Camada base: gradiente + ícone (revelado em hover) */}
         <Icon
-          className="absolute -right-4 -bottom-4 w-40 h-40 pointer-events-none"
-          style={{ color: "hsl(var(--card) / 0.35)" }}
+          className="absolute -right-4 -bottom-4 w-40 h-40 pointer-events-none text-k-surface/35"
           strokeWidth={1.5}
+          aria-hidden
         />
         {/* Camada de foto — desvanece no hover para revelar o gradiente */}
         {item.imagem && (
@@ -92,15 +94,15 @@ const CuriosidadeCard = ({ item, onOpen }: Props) => {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.55) 100%)",
+                  "linear-gradient(180deg, transparent 40%, hsl(var(--k-scrim) / 0.55) 100%)",
               }}
             />
           </div>
         )}
         {/* Badge */}
         <span
-          className="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-widest uppercase"
-          style={{ background: "hsl(var(--card))", color }}
+          className="absolute top-3 left-3 px-3 py-1 rounded-k-pill k-overline bg-k-surface"
+          style={{ color: tinta }}
         >
           {cat.label}
         </span>
@@ -108,14 +110,14 @@ const CuriosidadeCard = ({ item, onOpen }: Props) => {
 
       {/* Body */}
       <div className="p-4">
-        <h3 className="text-lg font-extrabold text-foreground leading-tight">
+        <h3 className="text-lg font-extrabold text-k-ink leading-tight">
           {item.titulo}
         </h3>
-        <p className="text-xs font-bold mt-0.5" style={{ color }}>
+        <p className="k-caption mt-0.5" style={{ color: tinta }}>
           {item.subtitulo}
         </p>
         <p
-          className="text-sm text-muted-foreground mt-2 leading-relaxed"
+          className="k-body-sm text-k-ink-muted mt-2 leading-relaxed"
           style={{
             display: "-webkit-box",
             WebkitLineClamp: 3,
@@ -131,7 +133,10 @@ const CuriosidadeCard = ({ item, onOpen }: Props) => {
             e.stopPropagation();
             onOpen();
           }}
-          className="mt-3 px-4 py-2 rounded-full text-xs font-extrabold text-white transition-transform active:scale-95"
+          className={cn(
+            "mt-3 min-h-12 px-4 rounded-k-pill k-caption font-extrabold text-k-ink border-2 border-k-line transition-transform active:scale-95 motion-reduce:active:scale-100",
+            "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface",
+          )}
           style={{ background: color }}
         >
           Saber mais
