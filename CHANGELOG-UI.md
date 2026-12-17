@@ -441,3 +441,8 @@ Not changed on Home
 ## Kwendi IA — yellow beta banner (fix)
 
 - `KwendiIaFloating`: the beta banner now uses a clear yellow fill (`bg-k-yellow-500`) with `k-yellow-800` text and a `k-yellow-700` bottom edge. Before, `bg-k-yellow-50` was so pale that it looked white. The BETA badge keeps `bg-k-yellow-500`. Checked in the browser: both compute to rgb(250, 193, 20).
+
+## Kwendi IA on Home — no flash before the profile loads (fix)
+
+- `AuthContext` now exposes `perfilPronto`, which turns true after the profile row (`tipo`) was read. It resets on sign-out and has a fallback if the profile call fails.
+- `KwendiIaFloating` waits for `perfilPronto` before it shows. Before, the button painted while the profile was still loading. For a stealth account it then hid after the check, so it flashed on Home and then vanished. Now it never shows in that window.

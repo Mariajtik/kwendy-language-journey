@@ -20,6 +20,8 @@ type AuthContextValue = {
   session: Session | null;
   user: User | null;
   isStealth: boolean;
+  /** True after the profile row (tipo de conta) was read. Prevents a flash before stealth is known. */
+  perfilPronto: boolean;
   stealthValido: boolean;
   stealthExpiraEm: string | null;
   loading: boolean;
@@ -30,6 +32,7 @@ const AuthContext = createContext<AuthContextValue>({
   session: null,
   user: null,
   isStealth: false,
+  perfilPronto: false,
   stealthValido: false,
   stealthExpiraEm: null,
   loading: true,
@@ -73,6 +76,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [profileTipo, setProfileTipo] = useState<"signup" | "stealth" | null>(null);
   const [stealthExpiraEm, setStealthExpiraEm] = useState<string | null>(null);
+  const [perfilPronto, setPerfilPronto] = useState(false);
 
   async function loadProfileMeta(uid: string) {
     const { data } = await supabase
@@ -82,6 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .maybeSingle();
     setProfileTipo((data?.tipo as "signup" | "stealth") ?? "signup");
     setStealthExpiraEm(data?.stealth_expira_em ?? null);
+    setPerfilPronto(true);
   }
 
   useEffect(() => {
@@ -94,12 +99,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // fire-and-forget
         setTimeout(() => {
           void syncBackendUser(s.user);
-            void finalizeConfirmedStealth(s.user).then(() => loadProfileMeta(s.user.id));
+            void finalizeConfirmedStealth(s.user)
+              .catch(() => false)
+              .then(() => loadProfileMeta(s.user.id))
+              .catch(() => setPerfilPronto(true));
           void hydrateAll(s.user.id);
         }, 0);
       } else {
         setProfileTipo(null);
         setStealthExpiraEm(null);
+        setPerfilPronto(false);
         clearAllLocal();
       }
     });
@@ -110,8 +119,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (data.session?.user) {
         const sessionUser = data.session.user;
         void syncBackendUser(sessionUser);
-        void finalizeConfirmedStealth(sessionUser).then(() => loadProfileMeta(sessionUser.id));
+        void finalizeConfirmedStealth(sessionUser)
+          .catch(() => false)
+          .then(() => loadProfileMeta(sessionUser.id))
+          .catch(() => setPerfilPronto(true));
         void hydrateAll(sessionUser.id);
+      } else {
+        setPerfilPronto(false);
       }
       setLoading(false);
     });
@@ -132,6 +146,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       session,
       user,
       isStealth,
+      perfilPronto,
       stealthValido,
       stealthExpiraEm,
       loading,
@@ -140,7 +155,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearAllLocal();
       },
     }),
-    [session, user, isStealth, stealthValido, stealthExpiraEm, loading],
+    [session, user, isStealth, perfilPronto, stealthValido, stealthExpiraEm, loading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

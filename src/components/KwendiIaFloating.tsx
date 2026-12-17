@@ -16,7 +16,7 @@ const focusRing =
   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 export default function KwendiIaFloating() {
-  const { user, session, isStealth } = useAuth();
+  const { user, session, isStealth, perfilPronto } = useAuth();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -32,7 +32,9 @@ export default function KwendiIaFloating() {
   }, [msgs, open, reduced]);
 
   // Ocultar em modo furtivo para poupar quota Gemini.
-  if (!user || isStealth) return null;
+  // Espera pela leitura do perfil: antes disso o modo furtivo ainda não é
+  // conhecido e o botão aparecia e desaparecia logo que o ecrã abria.
+  if (!user || !perfilPronto || isStealth) return null;
 
   const enviar = async () => {
     const texto = input.trim();
