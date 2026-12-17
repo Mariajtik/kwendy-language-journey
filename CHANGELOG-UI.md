@@ -454,3 +454,12 @@ Not changed on Home
 - `TotemSeparador`: the module number uses `k-brown-700` text and token shadows; the drop shadow uses `k-scrim`; the float stops with reduced motion.
 - Curiosidades keeps the old look: full-width 1/2/3-column grid, colour chips, photo cards with the colour badge, coloured "Saber mais" pill and the same fullscreen modal. `CuriosidadeCard`, `CuriosidadeModal` and `CuriosidadesScreen` now use tokens only. `CATEGORIAS` in `src/data/curiosidades.ts` points to `--k-*-500` fills plus a deep `tinta` token (added `--k-purple-700` and the `k-purple-700` utility) so badge text, subtitles and section headings reach AA on white. Colour fills use dark ink text. Chips are 48 dp, the modal close button is 48 dp, focus rings and reduced motion are added. No text below 12 px, no legacy classes.
 - Copy, data content, routes and logic did not change.
+
+## Legal modals, LegalPage and NotFound — token pass (done)
+
+- `LegalModal`: tokens only, `k-scrim` overlay, `k-paper` sheet with `k-line` edge and `shadow-k-overlay`, 48 dp close button, focus ring, `role="dialog"`/`aria-modal` and reduced motion. Text goes up from 11 px to `k-caption`; summary box keeps the yellow/brown tokens with a token shadow.
+- `FeedbackModal`: tokens only. Fields use `input-duo` and token textarea styling, the submit action is the shared `Button` (primary, block, loading), the success tick uses `k-green-700`, close button is 48 dp, focus ring and reduced motion added. Zod schema, Supabase call, toasts and the 1.6 s success close did not change. No 10/11 px text.
+- `DevelopersModal`: tokens only, sheet look matches the other legal sheets, 48 dp close, icon plate with `k-red-50`/`k-red-700`, card 3D line edge, focus ring and reduced motion.
+- `LegalPage`: replaced the `→` and `▾` text glyphs with lucide `ArrowRight` and `ChevronDown`, and added focus rings to the two footer links. Text, layout and scroll behaviour did not change.
+- `NotFound`: tokens and `k-paper-grain` shell, `Compass` icon plate, `ArrowLeft` on the home link, 48 dp 3D token button, focus ring. Route, log and copy did not change.
+- No emoji, legacy classes or raw colours remain in these files.

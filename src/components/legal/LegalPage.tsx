@@ -7,7 +7,7 @@
  * Só usa tokens semânticos (k-*). Alvos de toque ≥ 48 dp, foco visível,
  * medida de leitura limitada a ~68 caracteres.
  */
-import { ArrowLeft, Check, FileText, Shield } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, FileText, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { LegalDoc } from "@/data/legal";
 
@@ -37,7 +37,7 @@ const LegalPage = ({ doc, outro }: Props) => {
             className="inline-flex min-h-12 items-center gap-2 rounded-k-md px-2 k-body-sm font-extrabold text-k-red-600 hover:bg-k-red-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper"
           >
             {outro.rotulo}
-            <span aria-hidden>→</span>
+            <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </div>
@@ -97,9 +97,10 @@ const LegalPage = ({ doc, outro }: Props) => {
         <details className="group mt-7 rounded-k-md border border-k-line bg-k-surface lg:hidden">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 k-body-sm font-extrabold text-k-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper">
             Índice
-            <span aria-hidden className="text-k-ink-muted transition-transform group-open:rotate-180">
-              ▾
-            </span>
+            <ChevronDown
+              aria-hidden
+              className="h-4 w-4 text-k-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            />
           </summary>
           <nav aria-label="Índice do documento" className="border-t border-k-line px-2 py-2">
             <ol className="space-y-1">
@@ -208,13 +209,13 @@ const LegalPage = ({ doc, outro }: Props) => {
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 k-body-sm">
             <Link
               to={outro.path}
-              className="min-h-12 inline-flex items-center font-extrabold text-k-red-600 underline-offset-4 hover:underline"
+              className="min-h-12 inline-flex items-center font-extrabold text-k-red-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper rounded-k-sm"
             >
               {outro.rotulo}
             </Link>
             <Link
               to="/features"
-              className="min-h-12 inline-flex items-center font-extrabold text-k-red-600 underline-offset-4 hover:underline"
+              className="min-h-12 inline-flex items-center font-extrabold text-k-red-600 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper rounded-k-sm"
             >
               Sobre a app
             </Link>
