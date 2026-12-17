@@ -152,7 +152,7 @@ export default function KwendiIaFloating() {
                 </button>
               </div>
 
-              <div className="px-4 py-2 flex items-center justify-center gap-2 k-caption font-bold bg-k-yellow-50 text-k-yellow-800 border-b border-k-line">
+              <div className="px-4 py-2 flex items-center justify-center gap-2 k-caption font-bold bg-k-yellow-500 text-k-yellow-800 border-b-2 border-k-yellow-700">
                 <FlaskConical className="w-4 h-4 flex-shrink-0" aria-hidden />
                 Versão beta — as respostas podem conter erros.
               </div>

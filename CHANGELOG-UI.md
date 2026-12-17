@@ -437,3 +437,7 @@ Not changed on Home
 - `KwendiChatScreen`: tokens only, 48 dp 3D back button, token icon plate, `k-h1` title, `k-paper-grain` shell and reduced motion for the entrance.
 - `KwendiIaFloating`: tokens only. FAB and send button use token 3D red, the BETA badge uses yellow tokens, the beta banner uses yellow tokens with `FlaskConical` (no test-tube emoji), the empty state drops the flag emoji, message bubbles use token colours, the close button is 48 dp and the input uses `input-duo`. Reduced motion covers the panel slide, FAB scale, tap and smooth scroll.
 - No emoji or legacy classes remain in these files (only token `hsl(var(--k-*))` shadows, same as `Button`). Copy, data, routes and logic did not change.
+
+## Kwendi IA — yellow beta banner (fix)
+
+- `KwendiIaFloating`: the beta banner now uses a clear yellow fill (`bg-k-yellow-500`) with `k-yellow-800` text and a `k-yellow-700` bottom edge. Before, `bg-k-yellow-50` was so pale that it looked white. The BETA badge keeps `bg-k-yellow-500`. Checked in the browser: both compute to rgb(250, 193, 20).
