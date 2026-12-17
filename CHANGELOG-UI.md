@@ -496,3 +496,11 @@ Not changed on Home
 - `ProfileScreen` + `CommunityFeed`: added an optional route state (`{ tab: \"comunidade\", subTab: \"ranking\" }`) and `initialSubTab` prop, so the Ranking shortcut opens the community ranking tab.
 - `PassoComponents` `RodapePasso`: bottom padding is now `pb-[max(1rem,env(safe-area-inset-bottom))]`, so the Verificar/Continuar button clears the phone gesture bar.
 - Checked `/home` in headless Chromium at 390x844 and 1280x800 with a temporary public preview route (reverted). The lesson footer and the ranking shortcut click were not viewed in the browser.
+
+## FeaturesScreen redesign (done)
+
+- Replaced the six identical feature cards with three groups: a green "Trilha de aprendizagem" card with a mini lesson trail and a "Kalunga!" word chip, a warm brown "Cultura & lendas" card with Avó Suzana, and four compact tactile pills (Modo Furtivo, Dicionário Vivo, Gemas & Loja, Premium) with small tags.
+- Rewrote the header line and card copy to show the experience instead of listing specs ("Diz «Kalunga!» hoje. Amanhã já conversas.").
+- Characters now carry an archetype badge, a coloured ring and an Umbundu greeting with a Portuguese translation. The strip uses speech-bubble cards instead of plain headshots. The modal shows the badge, greeting, translation and role line instead of the filler sentence. Greetings reuse Umbundu already in the lessons ("Kalunga!", "Wakolapo?", "Ame Otchali. Ove wakolapo?", "Ndapandula calwa!").
+- Fixed `CardPalette`: the fill colour was passed as a class name, so the icon plates had no background. It now sets `background` in the style, so the plates show their token colour and 3D edge.
+- Checked `/features` and the character modal in headless Chromium at 390x844 and 1280x900. Continue button, focus trap and Escape logic did not change.

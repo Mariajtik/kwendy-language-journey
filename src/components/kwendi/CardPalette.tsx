@@ -115,10 +115,9 @@ export const CardPalette = ({
         "transition-[transform,background-color] duration-kfast ease-[var(--k-ease-standard)]",
         "hover:-translate-y-0.5 hover:brightness-[1.03]",
         "active:translate-y-1 active:brightness-[0.97] motion-reduce:transform-none",
-        t.fill,
         className,
       )}
-      style={{ boxShadow: `0 4px 0 ${t.edge}` }}
+      style={{ background: t.fill, boxShadow: `0 4px 0 ${t.edge}` }}
       aria-hidden
     >
       {children ? children : (
