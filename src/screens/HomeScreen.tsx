@@ -8,12 +8,12 @@
  * shadows come from the Kwendi tokens (see DESIGN.md).
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import { Lock, Check, ChevronUp, Crown, Settings, Globe2 } from "lucide-react";
+import { Lock, Check, ChevronUp, Crown, Settings, Globe2, ListChecks, Trophy, ChevronRight } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
@@ -22,6 +22,7 @@ import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import { useSaldo } from "@/hooks/useSaldo";
 import { useProgresso } from "@/hooks/useProgresso";
 import { useOfensiva } from "@/hooks/useOfensiva";
+import { useMissoes } from "@/hooks/useMissoes";
 import MinhaOfensivaSheet from "@/components/MinhaOfensivaSheet";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useNivelamento } from "@/hooks/useNivelamento";
@@ -66,11 +67,168 @@ const Campfire = ({ ativo }: { ativo: boolean }) => (
 
 type ActiveSec = { id: string; titulo: string; numero: number; isBau: boolean };
 
+const OFFSETS = [0, 56, -56, -32, 32, -24, 48];
+
+type ZigZagProps = {
+  unidade: Unidade;
+  visualizacao?: boolean;
+  statusSeccaoNa: (unidade: Unidade, secId: string) => "bloqueada" | "ativa" | "concluida";
+  onAbrir: (unidade: Unidade, secId: string, titulo: string, numero: number, isBau: boolean) => void;
+  reduceMotion: boolean;
+};
+
+/**
+ * Lesson path: a curved trail joins each lesson node to the next one.
+ * Node positions come from the live layout, so the trail follows the
+ * zig-zag offsets and stays connected on every screen width.
+ */
+const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir, reduceMotion }: ZigZagProps) => {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [coords, setCoords] = useState<Array<{ x: number; y: number }>>([]);
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const calcular = () => {
+      const inner = wrap.querySelector<HTMLElement>("[data-trail-inner]");
+      const rows = Array.from(wrap.querySelectorAll<HTMLElement>("[data-trail-row]"));
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      setBox((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      if (!inner || rows.length === 0) {
+        setCoords((prev) => (prev.length === 0 ? prev : []));
+        return;
+      }
+      const next = rows.map((row, idx) => ({
+        x: w / 2 + OFFSETS[idx % OFFSETS.length],
+        y: row.offsetTop + row.offsetHeight / 2,
+      }));
+      setCoords((prev) =>
+        prev.length === next.length && prev.every((p, i) => p.x === next[i].x && p.y === next[i].y) ? prev : next,
+      );
+    };
+    calcular();
+    const ro = new ResizeObserver(calcular);
+    ro.observe(wrap);
+    window.addEventListener("resize", calcular);
+    const t = window.setTimeout(calcular, 350);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", calcular);
+      window.clearTimeout(t);
+    };
+  }, [unidade.seccoes.length]);
+
+  const segmentos = coords.slice(0, -1).map((a, i) => {
+    const b = coords[i + 1];
+    const midY = a.y + (b.y - a.y) * 0.5;
+    const concluida = !visualizacao && statusSeccaoNa(unidade, unidade.seccoes[i].id) === "concluida";
+    return {
+      d: `M ${a.x} ${a.y} C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`,
+      concluida,
+    };
+  });
+
+  return (
+    <div ref={wrapRef} className="relative mx-auto mt-4 w-full max-w-[21rem]">
+      {box.w > 0 && box.h > 0 && segmentos.length > 0 && (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+          width={box.w}
+          height={box.h}
+          viewBox={`0 0 ${box.w} ${box.h}`}
+          fill="none"
+        >
+          {segmentos.map((seg, i) => (
+            <g key={i}>
+              <path d={seg.d} stroke="hsl(var(--k-line-strong))" strokeWidth={5} strokeLinecap="round" />
+              {seg.concluida && (
+                <path d={seg.d} stroke="hsl(var(--k-green-500))" strokeWidth={5} strokeLinecap="round" />
+              )}
+            </g>
+          ))}
+        </svg>
+      )}
+      <div data-trail-inner className="relative z-10 flex flex-col items-center gap-8 pb-2 pt-10">
+        {unidade.seccoes.map((sec, idx) => {
+          const status = visualizacao ? "bloqueada" : statusSeccaoNa(unidade, sec.id);
+          const isActive = status === "ativa";
+          const isDone = status === "concluida";
+          const isChest = sec.tipo === "bau";
+          const numero = idx + 1;
+          const offset = OFFSETS[idx % OFFSETS.length];
+
+          return (
+            <div
+              key={sec.id}
+              data-trail-row
+              className="relative"
+              style={{ transform: `translateX(${offset}px)` }}
+            >
+              {isActive && (
+                <div className="absolute -top-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-k-sm border border-k-line bg-k-surface px-2.5 py-1 shadow-k-rest">
+                  <span className="k-overline k-float inline-block text-k-red-700">Começar</span>
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-k-line bg-k-surface"
+                  />
+                </div>
+              )}
+
+              <motion.button
+                type="button"
+                onClick={() =>
+                  visualizacao ? undefined : onAbrir(unidade, sec.id, sec.titulo, numero, isChest)
+                }
+                disabled={visualizacao}
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : idx * 0.05, ease: [0.2, 0, 0, 1] }}
+                aria-label={`Lição ${numero}: ${sec.titulo} — ${
+                  isDone ? "concluída" : isActive ? "disponível" : "bloqueada"
+                }`}
+                aria-current={isActive ? "step" : undefined}
+                className={`relative z-10 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-k-pill border-2 transition-transform duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper sm:h-20 sm:w-20 ${
+                  isActive
+                    ? "border-k-red-500 bg-k-red-600 text-white shadow-[0_6px_0_hsl(var(--k-red-700))] active:translate-y-1 active:shadow-none"
+                    : isDone
+                      ? "border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))] active:translate-y-1 active:shadow-none"
+                      : "border-k-line bg-k-sunken text-k-ink-subtle shadow-[0_6px_0_hsl(var(--k-line-strong))]"
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden
+                    className="k-ring-pulse absolute -inset-1.5 -z-10 rounded-k-pill border-2 border-k-red-500/40"
+                  />
+                )}
+                {isChest ? (
+                  <Chest className="h-9 w-9" />
+                ) : isDone ? (
+                  <Check className="h-8 w-8" strokeWidth={4} aria-hidden />
+                ) : isActive ? (
+                  <span className="k-h2">{numero}</span>
+                ) : (
+                  <Lock className="h-6 w-6" strokeWidth={3} aria-hidden />
+                )}
+              </motion.button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 const HomeScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { saldo } = useSaldo();
   const { estado: ofensivaEstado } = useOfensiva();
+  const missoes = useMissoes();
   const { unidadeAtualInfo, statusSeccaoNa, completarAteUnidade } = useProgresso();
   const { estado: niv, consumirPopup } = useNivelamento();
   const { ativo: premium } = usePremium();
@@ -169,76 +327,17 @@ const HomeScreen = () => {
   const etiquetaCta =
     concluidasAtuais === 0 ? "Começar lição" : concluidasAtuais === totalAtuais ? "Rever unidade" : "Continuar";
 
-  const offsets = [0, 56, -56, -32, 32, -24, 48];
-
   const renderZigZag = (unidade: Unidade, visualizacao = false) => (
-    <div className="relative mx-auto mt-4 w-full max-w-[21rem]">
-      <div aria-hidden className="absolute inset-y-8 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-k-line" />
-      <div className="relative flex flex-col items-center gap-10 pb-2 pt-10">
-        {unidade.seccoes.map((sec, idx) => {
-          const status = visualizacao ? "bloqueada" : statusSeccaoNa(unidade, sec.id);
-          const isActive = status === "ativa";
-          const isDone = status === "concluida";
-          const isChest = sec.tipo === "bau";
-          const numero = idx + 1;
-          const offset = offsets[idx % offsets.length];
-
-          return (
-            <div key={sec.id} className="relative" style={{ transform: `translateX(${offset}px)` }}>
-              {isActive && (
-                <div className="absolute -top-10 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-k-sm border border-k-line bg-k-surface px-2.5 py-1 shadow-k-rest">
-                  <span className="k-overline k-float inline-block text-k-red-700">Começar</span>
-                  <span
-                    aria-hidden
-                    className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-k-line bg-k-surface"
-                  />
-                </div>
-              )}
-
-              <motion.button
-                type="button"
-                onClick={() =>
-                  visualizacao ? undefined : abrirSeccao(unidade, sec.id, sec.titulo, numero, isChest)
-                }
-                disabled={visualizacao}
-                initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }}
-                animate={{ opacity: 1, scale: 1 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
-                transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : idx * 0.05, ease: [0.2, 0, 0, 1] }}
-                aria-label={`Lição ${numero}: ${sec.titulo} — ${
-                  isDone ? "concluída" : isActive ? "disponível" : "bloqueada"
-                }`}
-                aria-current={isActive ? "step" : undefined}
-                className={`relative z-10 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-k-pill border-2 transition-transform duration-kfast ease-[var(--k-ease-standard)] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper sm:h-20 sm:w-20 ${
-                  isActive
-                    ? "border-k-red-500 bg-k-red-600 text-white shadow-[0_6px_0_hsl(var(--k-red-700))] active:translate-y-1 active:shadow-none"
-                    : isDone
-                      ? "border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_6px_0_hsl(var(--k-green-700))] active:translate-y-1 active:shadow-none"
-                      : "border-k-line bg-k-sunken text-k-ink-subtle shadow-[0_6px_0_hsl(var(--k-line-strong))]"
-                }`}
-              >
-                {isActive && (
-                  <span
-                    aria-hidden
-                    className="k-ring-pulse absolute -inset-1.5 -z-10 rounded-k-pill border-2 border-k-red-500/40"
-                  />
-                )}
-                {isChest ? (
-                  <Chest className="h-9 w-9" />
-                ) : isDone ? (
-                  <Check className="h-8 w-8" strokeWidth={4} aria-hidden />
-                ) : isActive ? (
-                  <span className="k-h2">{numero}</span>
-                ) : (
-                  <Lock className="h-6 w-6" strokeWidth={3} aria-hidden />
-                )}
-              </motion.button>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <CaminhoZigZag
+      unidade={unidade}
+      visualizacao={visualizacao}
+      statusSeccaoNa={statusSeccaoNa}
+      onAbrir={abrirSeccao}
+      reduceMotion={reduceMotion}
+    />
   );
+
+  const diariasConcluidas = missoes.diarias.filter((mi) => mi.concluida).length;
 
   /** Heading above a previewed unit: module colour as a thin accent only. */
   const renderUnidadeExpandida = (modulo: Modulo, unidade: Unidade) => (
@@ -278,7 +377,7 @@ const HomeScreen = () => {
     >
       {/* ---- HEADER ---- */}
       <header className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-1 px-4 py-2.5">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2.5 lg:px-6">
           <button
             type="button"
             onClick={() => navigate("/profile")}
@@ -335,52 +434,52 @@ const HomeScreen = () => {
       </header>
 
       {/* ---- SCROLLABLE CONTENT ---- */}
-      <div className="relative mx-auto w-full max-w-3xl overflow-y-auto px-4 pt-4 pb-32">
-        {/* Continue card: where am I, how far, one action. */}
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-32 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8 lg:px-6 lg:pt-5">
+        <div className="min-w-0">
+        {/* Continue card: slim banner so the lesson path starts higher on phones. */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.35, ease: [0.2, 0, 0, 1] }}
         >
-        <Card tone="flat" className="p-4">
+        <Card tone="flat" className="p-3 sm:p-4">
           <p className="k-overline flex items-center gap-1.5 text-k-ink-subtle">
             <span
               aria-hidden
-              className="inline-block h-2 w-2 rounded-k-pill"
+              className="inline-block h-2 w-2 shrink-0 rounded-k-pill"
               style={{ background: `hsl(${atual.modulo.cor})` }}
             />
             Módulo {atual.modulo.numero} · Unidade {atual.unidade.numero}
           </p>
-          <h1 className="k-h2 mt-1 text-k-ink">{atual.unidade.titulo}</h1>
-
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <span className="k-caption text-k-ink-muted">
-              {concluidasAtuais} de {totalAtuais} lições
-            </span>
+          <div className="mt-0.5 flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="k-h3 sm:k-h2 text-k-ink leading-tight">{atual.unidade.titulo}</h1>
+              <ProgressBar
+                value={pctAtuais}
+                label={`${concluidasAtuais} de ${totalAtuais} lições concluídas nesta unidade`}
+                className="mt-2"
+              />
+              <p className="k-caption mt-1 text-k-ink-muted">
+                {concluidasAtuais} de {totalAtuais} lições
+              </p>
+            </div>
+            <Button
+              size="md"
+              className="shrink-0"
+              onClick={() =>
+                seccaoAtiva &&
+                abrirSeccao(
+                  atual.unidade,
+                  seccaoAtiva.id,
+                  seccaoAtiva.titulo,
+                  seccoesAtuais.indexOf(seccaoAtiva) + 1,
+                  seccaoAtiva.tipo === "bau",
+                )
+              }
+            >
+              {etiquetaCta}
+            </Button>
           </div>
-          <ProgressBar
-            value={pctAtuais}
-            label={`${concluidasAtuais} de ${totalAtuais} lições concluídas nesta unidade`}
-            className="mt-1.5"
-          />
-
-          <Button
-            block
-            size="lg"
-            className="mt-4"
-            onClick={() =>
-              seccaoAtiva &&
-              abrirSeccao(
-                atual.unidade,
-                seccaoAtiva.id,
-                seccaoAtiva.titulo,
-                seccoesAtuais.indexOf(seccaoAtiva) + 1,
-                seccaoAtiva.tipo === "bau",
-              )
-            }
-          >
-            {etiquetaCta}
-          </Button>
         </Card>
         </motion.div>
 
@@ -418,6 +517,101 @@ const HomeScreen = () => {
             })}
           </section>
         ))}
+        </div>
+
+        {/* Desktop sidebar: daily summary beside the path. Hidden on small screens. */}
+        <aside className="hidden lg:block lg:sticky lg:top-[5.25rem] space-y-4" aria-label="Resumo diário">
+          <Card tone="flat" className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50">
+                <Campfire ativo={!semOfensiva} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="k-overline text-k-ink-subtle">Ofensiva</p>
+                <p className="k-h3 text-k-ink leading-tight">
+                  {premium ? "Ilimitada" : `${ofensivaValor} ${ofensivaValor === 1 ? "dia" : "dias"}`}
+                </p>
+              </div>
+            </div>
+            <p className="k-caption mt-2 text-k-ink-muted">
+              {chamaAcesa
+                ? "A chama está acesa. Faz uma lição hoje."
+                : "A chama está apagada. Faz uma lição para a acender."}
+            </p>
+            <Button variant="secondary" size="md" block className="mt-3" onClick={() => setOfensivaOpen(true)}>
+              Ver ofensiva
+            </Button>
+          </Card>
+
+          <Card tone="flat" className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="k-overline flex items-center gap-1.5 text-k-ink-subtle">
+                <ListChecks className="h-4 w-4" aria-hidden /> Missões diárias
+              </h2>
+              <span className="k-caption text-k-ink-muted">
+                {diariasConcluidas}/{missoes.diarias.length}
+              </span>
+            </div>
+            <ul className="mt-3 space-y-3">
+              {missoes.diarias.slice(0, 3).map((mi) => {
+                const Icone = mi.icone;
+                const pct = Math.min(100, (mi.progresso / mi.meta) * 100);
+                return (
+                  <li key={mi.id}>
+                    <div className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-k-sm border border-k-line bg-k-paper"
+                        style={{ color: `hsl(${mi.cor})` }}
+                      >
+                        <Icone className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="k-caption font-bold leading-snug text-k-ink">{mi.titulo}</p>
+                        <ProgressBar
+                          value={pct}
+                          tone="green"
+                          label={`${mi.titulo}: ${mi.progresso} de ${mi.meta}`}
+                          className="mt-1.5"
+                        />
+                      </div>
+                      <span className="k-num k-caption shrink-0 text-k-ink-muted">
+                        {mi.progresso}/{mi.meta}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Button variant="secondary" size="md" block className="mt-3" onClick={() => navigate("/missoes")}>
+              Ver todas as missões
+            </Button>
+          </Card>
+
+          <Card tone="flat" className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-yellow-50 text-k-yellow-700">
+                <Trophy className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="k-overline text-k-ink-subtle">Comunidade</p>
+                <p className="k-h3 text-k-ink leading-tight">Ranking</p>
+              </div>
+            </div>
+            <p className="k-caption mt-2 text-k-ink-muted">
+              Vê a tua posição entre outros estudantes.
+            </p>
+            <Button
+              variant="secondary"
+              size="md"
+              block
+              className="mt-3"
+              onClick={() => navigate("/profile", { state: { tab: "comunidade", subTab: "ranking" } })}
+            >
+              Abrir ranking <ChevronRight className="h-4 w-4" aria-hidden />
+            </Button>
+          </Card>
+        </aside>
       </div>
 
       {/* ---- BOTTOM NAV ---- */}

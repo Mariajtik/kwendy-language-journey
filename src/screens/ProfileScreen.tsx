@@ -22,7 +22,7 @@ import {
   NotebookPen,
   BookOpen,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
@@ -62,10 +62,12 @@ type Tab = "perfil" | "comunidade";
 
 const ProfileScreen = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const routeState = location.state as { tab?: string; subTab?: string } | null;
   const { t } = useTranslation();
   const { user } = useAuth();
   const reduce = useReducedMotion() ?? false;
-  const [tab, setTab] = useState<Tab>("perfil");
+  const [tab, setTab] = useState<Tab>(routeState?.tab === "comunidade" ? "comunidade" : "perfil");
   const [scrolled, setScrolled] = useState(false);
   const [conquistaAberta, setConquistaAberta] = useState<ConquistaView | null>(null);
 
@@ -533,7 +535,9 @@ const ProfileScreen = () => {
           </div>
         )}
 
-        {tab === "comunidade" && <CommunityFeed />}
+        {tab === "comunidade" && (
+          <CommunityFeed initialSubTab={routeState?.subTab === "ranking" ? "ranking" : undefined} />
+        )}
       </div>
 
       <BottomNav active="user" />

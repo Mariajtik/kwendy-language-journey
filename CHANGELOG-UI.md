@@ -487,3 +487,12 @@ Not changed on Home
 - `SplashScreen`: fixed the red background. The `bg-k-red-600` utility lost to the unlayered `.app-shell` background, so the screen showed white. It now sets `hsl(var(--k-red-600))` inline, like the old screen did with `--primary`. White wordmark on red is visible again.
 - `StealthModeScreen`: removed the forced line breaks in the two paragraphs and added `text-balance`. On phones the text no longer leaves one-word lines ("dias", "palavras"); it wraps as short even lines.
 - `ApresentationScreen`: no visual problem found at either width. The panel, mascot, sound and Pular buttons and CTA keep the layout and contrast.
+
+## Home path, desktop layout, mobile fold and lesson footer (done)
+
+- `HomeScreen` lesson path: the static dashed vertical line is gone. A new `CaminhoZigZag` measures the live node rows and draws one curved SVG path per pair of nodes, so each lesson connects to the next along the zig-zag. Segments after a done lesson use `k-green-500`; the rest use `k-line-strong`. Node gap is now `gap-8`. Layout and status logic did not change.
+- `HomeScreen` desktop (`lg:`): the wide shell is now a grid: lesson path on the left, sticky sidebar on the right with three cards: Ofensiva (opens the existing sheet), Missões diárias from `useMissoes` (short list plus "Ver todas as missões"), and a Ranking shortcut. Header and content share `max-w-6xl`.
+- `HomeScreen` mobile: the continue card is a slim banner. The button sits inline (`size=\"md\"`) beside the title, the title uses `k-h3` on phones, and padding is smaller. About four lesson nodes are now visible above the nav on 390x844 instead of two to three.
+- `ProfileScreen` + `CommunityFeed`: added an optional route state (`{ tab: \"comunidade\", subTab: \"ranking\" }`) and `initialSubTab` prop, so the Ranking shortcut opens the community ranking tab.
+- `PassoComponents` `RodapePasso`: bottom padding is now `pb-[max(1rem,env(safe-area-inset-bottom))]`, so the Verificar/Continuar button clears the phone gesture bar.
+- Checked `/home` in headless Chromium at 390x844 and 1280x800 with a temporary public preview route (reverted). The lesson footer and the ranking shortcut click were not viewed in the browser.

@@ -98,10 +98,10 @@ type SubTab = "feed" | "tribo" | "ranking";
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
-const CommunityFeed = () => {
+const CommunityFeed = ({ initialSubTab }: { initialSubTab?: SubTab } = {}) => {
   const { user } = useAuth();
   const { ativo: premium } = usePremium();
-  const [tab, setTab] = useState<SubTab>("feed");
+  const [tab, setTab] = useState<SubTab>(initialSubTab ?? "feed");
   const [lang, setLang] = useState<LangKey>("pt");
   const [draft, setDraft] = useState("");
   const [foto, setFoto] = useState<string | null>(null);

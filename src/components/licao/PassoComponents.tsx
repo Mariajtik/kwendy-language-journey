@@ -206,7 +206,7 @@ function RodapePasso({
   return (
     <div
       className={cn(
-        "sticky bottom-0 z-10 -mx-5 -mb-4 mt-auto self-stretch border-t-2 px-5 pb-4 pt-3 backdrop-blur-sm",
+        "sticky bottom-0 z-10 -mx-5 -mb-4 mt-auto self-stretch border-t-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm",
         tom === "certo"
           ? "border-k-green-500 bg-k-green-50/95"
           : tom === "errado"
