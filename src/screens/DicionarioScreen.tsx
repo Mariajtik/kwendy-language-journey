@@ -191,7 +191,8 @@ const DicionarioScreen = () => {
           <button
             type="button"
             onClick={escutando ? pararVoz : iniciarVoz}
-            aria-label={t("dicionario.praticar")}
+            aria-label={escutando ? "Parar ditado por voz" : t("dicionario.praticar")}
+            aria-pressed={escutando}
             className={`grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border-2 transition-[transform,box-shadow,background-color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:active:translate-y-0 ${
               escutando
                 ? "border-k-red-700 bg-k-red-600 text-k-surface shadow-[0_3px_0_hsl(var(--k-red-700))]"
@@ -204,6 +205,31 @@ const DicionarioScreen = () => {
             />
           </button>
         </div>
+
+        {escutando && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-2 flex items-center gap-3 rounded-k-md border-2 border-k-red-500 bg-k-red-50 px-3 py-2"
+          >
+            <span className="flex h-6 items-center gap-1" aria-hidden>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span
+                  key={i}
+                  className="w-1 rounded-k-pill bg-k-red-600 animate-pulse motion-reduce:animate-none"
+                  style={{
+                    height: `${[10, 20, 14, 22, 12][i]}px`,
+                    animationDelay: `${i * 0.12}s`,
+                    animationDuration: "0.9s",
+                  }}
+                />
+              ))}
+            </span>
+            <p className="k-caption font-bold text-k-red-700">
+              A ouvir… fala agora. Toca no microfone para parar.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Resultados */}
@@ -216,7 +242,7 @@ const DicionarioScreen = () => {
             <p className="k-body-sm mb-4 mt-1 text-k-ink-muted">
               {t("dicionario.iaSugerir")}
             </p>
-            <Button onClick={pedirIA}>
+            <Button variant="secondary" onClick={pedirIA}>
               <Sparkles className="h-4 w-4" aria-hidden /> {t("dicionario.pedirIa")}
             </Button>
             {iaResposta && (

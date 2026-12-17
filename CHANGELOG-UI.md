@@ -513,3 +513,10 @@ Not changed on Home
 - `premium`: now a crown with a base line instead of the star with a tail.
 - 3D edges: `gem` uses `purple-700` under `purple-500`; `premium` uses `brown-500` fill with `brown-700` edge and white ink. Both bottom bevels are now visible.
 - Checked `/features` at 390x844 (2x) in headless Chromium. All six icon plates read clearly and show their darker bottom edge.
+
+## Audit follow-up: Historias cards and Dicionario voice feedback (done)
+
+- `HistoriasScreen`: removed the inline `linear-gradient` and inline `boxShadow` from story cards. Cards now use token surfaces (`bg-k-surface`, `border-k-line`, `shadow-[0_4px_0_hsl(var(--k-line))]`, `hover:shadow-k-raised`), token text colours and a small story-colour dot on the image. Locked price badge uses `k-yellow-50`/`k-yellow-500`/`k-yellow-800`.
+- `DicionarioScreen`: while voice dictation is active, a red status strip appears under the search bar with five animated bars and the text "A ouvir… fala agora. Toca no microfone para parar." Bars stop with reduced motion. The mic button now has `aria-pressed` and a stop label. "Pedir à IA" is now a secondary button so it no longer competes with the main tools.
+- The audit's top three items (Home trail, compact mobile card and desktop sidebar; lesson footer safe area; Features cards, icons and character modal) were already fixed in commits `47cad9e`, `fb07955` and `07d2ece`.
+- Checked `/historias` and `/dicionario` at 390x844 (2x) in headless Chromium. The listening strip was not seen in the browser because headless Chromium has no speech recognition.

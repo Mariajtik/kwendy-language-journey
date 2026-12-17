@@ -55,54 +55,47 @@ const HistoriasScreen = () => {
                   ? { duration: 0 }
                   : { type: "spring", stiffness: 240, damping: 20, delay: i * 0.07 }
               }
-              whileHover={
-                reduce
-                  ? undefined
-                  : { y: -3, boxShadow: `0 8px 0 hsl(${h.corEscura})` }
-              }
-              whileTap={
-                reduce
-                  ? undefined
-                  : { y: 3, scale: 0.985, boxShadow: `0 1px 0 hsl(${h.corEscura})` }
-              }
-              className="group relative overflow-hidden rounded-k-lg text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:opacity-70"
-              style={{
-                background: `linear-gradient(135deg, hsl(${h.cor}) 0%, hsl(${h.corEscura}) 100%)`,
-                boxShadow: `0 5px 0 hsl(${h.corEscura})`,
-              }}
+              whileHover={reduce ? undefined : { y: -3 }}
+              whileTap={reduce ? undefined : { y: 2, scale: 0.985 }}
+              className="group relative overflow-hidden rounded-k-lg border-2 border-k-line bg-k-surface text-left shadow-[0_4px_0_hsl(var(--k-line))] transition-shadow duration-kfast hover:shadow-k-raised focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper disabled:opacity-70 motion-reduce:transition-none"
             >
               {h.imagem ? (
-                <div className="h-40 w-full overflow-hidden">
+                <div className="relative h-40 w-full overflow-hidden border-b-2 border-k-line bg-k-sunken">
                   <img
                     src={h.imagem}
                     alt={h.titulo}
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
                     style={{ filter: acessivel ? "none" : "grayscale(0.8)" }}
                   />
+                  <span
+                    aria-hidden
+                    className="absolute left-3 top-3 h-3 w-3 rounded-k-pill border-2 border-k-surface"
+                    style={{ background: `hsl(${h.cor})` }}
+                  />
                 </div>
               ) : (
-                <div className="flex h-40 w-full items-center justify-center bg-k-scrim/20">
-                  <Lock className="h-10 w-10 text-k-surface/70" aria-hidden />
+                <div className="flex h-40 w-full items-center justify-center border-b-2 border-k-line bg-k-sunken">
+                  <Lock className="h-10 w-10 text-k-ink-subtle" aria-hidden />
                 </div>
               )}
 
-              <div className="p-4 text-k-surface">
+              <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
-                    <h2 className="k-h3 leading-tight text-k-surface">{h.titulo}</h2>
-                    <p className="k-caption mt-1 text-k-surface/85">{h.subtitulo}</p>
+                    <h2 className="k-h3 leading-tight text-k-ink">{h.titulo}</h2>
+                    <p className="k-caption mt-1 text-k-ink-muted">{h.subtitulo}</p>
                   </div>
                   {!acessivel && itemLoja ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-scrim/45 px-2.5 py-1 k-caption text-k-surface">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-2.5 py-1 k-caption font-bold text-k-yellow-800">
                       <DiamanteNegro className="h-4 w-4" />
                       {itemLoja.preco.toLocaleString()}
                     </span>
                   ) : !acessivel ? (
-                    <Lock className="h-5 w-5 shrink-0 text-k-surface/80" aria-hidden />
+                    <Lock className="h-5 w-5 shrink-0 text-k-ink-subtle" aria-hidden />
                   ) : null}
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 k-caption text-k-surface/90">
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 k-caption text-k-ink-muted">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-4 w-4" aria-hidden /> {h.regiao}
                   </span>
