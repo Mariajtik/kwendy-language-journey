@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { animate, motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { useNavigate, useParams } from "react-router-dom";
-import { Check, X, Sparkles, Trophy, Home } from "lucide-react";
+import { Check, X, Sparkles, Home } from "lucide-react";
 import { getHistoria } from "@/data/historias";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo } from "@/hooks/useSaldo";
 import { playAchievement } from "@/lib/streakFx";
 import { corIcone } from "@/lib/lojaCor";
+import trofeu from "@/assets/missoes/trofeu.png";
 
 type Etapa = "quiz" | "curiosidade" | "recompensa";
 
@@ -290,7 +291,7 @@ const HistoriaFimScreen = () => {
                 className={`mt-8 ${BTN_HISTORIA}`}
                 style={{ background: `hsl(${h.cor})`, boxShadow: `0 4px 0 hsl(${h.corEscura})` }}
               >
-                <Trophy className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Receber recompensa
+                <img src={trofeu} alt="" className="h-6 w-6 object-contain" /> Receber recompensa
               </motion.button>
             </div>
           </motion.div>
@@ -325,7 +326,7 @@ const HistoriaFimScreen = () => {
                 className="relative grid h-28 w-28 place-items-center rounded-k-pill border-2 border-k-line shadow-k-raised"
                 style={{ background: `hsl(${h.cor})`, color: corIcone(h.cor) }}
               >
-                <Trophy className="h-14 w-14" strokeWidth={2.5} aria-hidden />
+                <img src={trofeu} alt="" className="h-20 w-20 object-contain" />
               </motion.div>
             </div>
             <motion.h2

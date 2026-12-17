@@ -10,8 +10,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronLeft, Play, Pause, Check, X, Trophy } from "lucide-react";
+import { ChevronLeft, Play, Pause, Check, X } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import BadgeStar from "@/components/missoes/BadgeStar";
+import trofeu from "@/assets/missoes/trofeu.png";
 import { PERGUNTAS, type Pergunta } from "@/data/fronteirasPerguntas";
 import musicAsset from "@/assets/perola-omboio.mp3.asset.json";
 import { useSaldo } from "@/hooks/useSaldo";
@@ -507,7 +509,7 @@ const FronteirasJogoScreen = () => {
             >
               <div className="text-center">
                 <div className="mx-auto grid h-20 w-20 place-items-center rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800 shadow-[0_5px_0_hsl(var(--k-yellow-700))]">
-                  <Trophy className="h-10 w-10" strokeWidth={2.5} aria-hidden />
+                  <img src={trofeu} alt="" className="h-12 w-12 object-contain" />
                 </div>
                 <h2 className="k-h2 mt-4 text-k-ink">
                   Partida concluída!
@@ -539,14 +541,13 @@ const FronteirasJogoScreen = () => {
                   </p>
                   <div className="flex flex-col gap-2">
                      {novasConquistas.map((c) => {
-                       const Icone = c.icone;
                       return (
                         <div
                           key={c.id}
                           className="flex items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-yellow-50 px-4 py-3 text-k-ink shadow-[0_4px_0_hsl(var(--k-yellow-500))]"
                         >
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-yellow-700 shadow-[0_3px_0_hsl(var(--k-line))]" aria-hidden>
-                            <Icone className="h-6 w-6" strokeWidth={2.5} />
+                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))]" aria-hidden>
+                            <BadgeStar cor={c.badge} className="h-9 w-9" />
                           </span>
                           <div>
                             <p className="k-body-sm font-extrabold">{c.titulo}</p>

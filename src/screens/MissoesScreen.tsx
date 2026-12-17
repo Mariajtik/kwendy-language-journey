@@ -4,9 +4,9 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Sparkles } from "lucide-react";
+import { Clock } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
-import suzanaAsset from "@/assets/characters/suzana.jpg.asset.json";
+import sobaMascote from "@/assets/missoes/soba-mascote.png.asset.json";
 import bauComum from "@/assets/missoes/bau-comum-fechado.png.asset.json";
 import bauRaro from "@/assets/missoes/bau-raro-fechado.png.asset.json";
 import bauLendario from "@/assets/missoes/bau-lendario-fechado.png.asset.json";
@@ -18,6 +18,7 @@ import RecompensaModal from "@/components/missoes/RecompensaModal";
 import BauModal from "@/components/missoes/BauModal";
 import ConquistaCard from "@/components/missoes/ConquistaCard";
 import ConquistaModal from "@/components/missoes/ConquistaModal";
+import BadgeStar from "@/components/missoes/BadgeStar";
 import { useMissoes, type ConquistaView } from "@/hooks/useMissoes";
 import {
   proximoResetDiario,
@@ -161,7 +162,7 @@ const MissoesScreen = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mt-4 flex items-center gap-2 rounded-k-lg border-2 border-dashed border-k-yellow-500 bg-k-yellow-50/60 p-3"
           >
-            <Sparkles className="h-5 w-5 shrink-0 text-k-yellow-700" aria-hidden />
+            <BadgeStar cor="laranja" className="h-8 w-8 shrink-0" />
             <p className="k-body-sm flex-1 text-k-ink">Você tem baús para abrir!</p>
             <div className="flex gap-1">
               {(
@@ -242,7 +243,7 @@ const MissoesScreen = () => {
               {/* Mascote Soba apresenta a aba */}
               <div className="flex items-center gap-3 rounded-k-lg border border-k-line bg-k-surface p-3 shadow-k-rest">
                 <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-k-md bg-k-brown-50">
-                  <img src={suzanaAsset.url} alt="Avó Suzana" className="h-full w-full object-cover object-top" />
+                  <img src={sobaMascote.url} alt="" className="h-full w-full object-cover object-top" />
                 </div>
                 <div className="flex-1">
                   <p className="k-body-sm font-extrabold leading-tight text-k-ink">Avó Suzana</p>

@@ -13,8 +13,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import { Lock, Check, ChevronUp, Crown, Settings, Globe2, ListChecks, Trophy, ChevronRight } from "lucide-react";
+import { Lock, Check, ChevronUp, Crown, Settings, Globe2, ListChecks, ChevronRight } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import trofeu from "@/assets/missoes/trofeu.png";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
 import KwendiIaFloating from "@/components/KwendiIaFloating";
@@ -591,7 +592,7 @@ const HomeScreen = () => {
           <Card tone="flat" className="p-4">
             <div className="flex items-center gap-3">
               <div className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-yellow-50 text-k-yellow-700">
-                <Trophy className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+                <img src={trofeu} alt="" className="h-8 w-8 object-contain" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="k-overline text-k-ink-subtle">Comunidade</p>

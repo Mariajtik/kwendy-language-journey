@@ -520,3 +520,11 @@ Not changed on Home
 - `DicionarioScreen`: while voice dictation is active, a red status strip appears under the search bar with five animated bars and the text "A ouvir… fala agora. Toca no microfone para parar." Bars stop with reduced motion. The mic button now has `aria-pressed` and a stop label. "Pedir à IA" is now a secondary button so it no longer competes with the main tools.
 - The audit's top three items (Home trail, compact mobile card and desktop sidebar; lesson footer safe area; Features cards, icons and character modal) were already fixed in commits `47cad9e`, `fb07955` and `07d2ece`.
 - Checked `/historias` and `/dicionario` at 390x844 (2x) in headless Chromium. The listening strip was not seen in the browser because headless Chromium has no speech recognition.
+
+## Bespoke 2.5D artwork for icons, badges and shop items (done)
+
+- New native Kwendi SVG art in `src/assets/icons/` and `KwendiIcon`: `mascara.svg` (friendly gold/crimson stealth mask), `tambor.svg` (Batuque drum for Cultura) and `pensador.svg` (gold/crimson compass for Curiosidades). `CardPalette` uses the mask and drum art for the Modo Furtivo and Cultura plates. `CuriosidadeCard` uses the compass art for Pensador.
+- Activated the 3D badge PNGs already in `src/assets/missoes/`: `BadgeStar` now renders the real badge artwork per colour and `badge-bloqueada.png` when locked, so Achievements (Missões, Profile, Fronteiras results) show rendered badges instead of the old SVG star.
+- 3D `trofeu.png` replaces generic Trophy line icons in Home ranking card, Profile level card and milestones, Fronteiras results and HistoriaFim reward states. `MissoesScreen` mascot now uses `soba-mascote.png`, and its chest banner uses a 3D badge.
+- New `ItemLojaArte`: 2.5D token-based SVG micro-illustrations for every shop item (ice crystal + flame for Manter Chama, glossy `raioxp` bolt + star badge for Dobrador de XP, golden bulb, glossy heart, purple puzzle piece, Kianda shell with emerald waves, Sumbi tortoise shell with geometric carving, wooden kissange, ribbon + star medal). `ItemLojaIcone` uses these in Loja cards, buy/success modals and Mochila. No item emoji or Lucide item icons remain.
+- Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screens were not viewed in a browser in this environment.

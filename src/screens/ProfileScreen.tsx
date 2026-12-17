@@ -11,7 +11,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Share2,
   Settings,
-  Trophy,
   Calendar,
   ChevronRight,
   User as UserIcon,
@@ -36,7 +35,7 @@ import BadgeStar from "@/components/missoes/BadgeStar";
 import ConquistaModal from "@/components/missoes/ConquistaModal";
 import type { ConquistaView } from "@/hooks/useMissoes";
 import { CONQUISTAS } from "@/data/conquistas";
-import trofeu30dias from "@/assets/missoes/trofeu.png";
+import trofeu from "@/assets/missoes/trofeu.png";
 import { getStat, STATS } from "@/lib/stats";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +143,7 @@ const ProfileScreen = () => {
       { label: `${t("profile.nvPrefix", "Nv")} 5`,  unlocked: saldo.xp >= 2000, trophy: undefined as string | undefined },
       { label: `${t("profile.nvPrefix", "Nv")} 10`, unlocked: saldo.xp >= 5000, trophy: undefined as string | undefined },
       { label: t("profile.modulo1", "Módulo 1"),    unlocked: completo,         trophy: undefined as string | undefined },
-      { label: `30 ${t("profile.diasSuf", "dias")}`,unlocked: saldo.ofensiva >= 30, trophy: trofeu30dias },
+      { label: `30 ${t("profile.diasSuf", "dias")}`,unlocked: saldo.ofensiva >= 30, trophy: trofeu },
       { label: t("profile.caderno50", "Caderno 50"),unlocked: guardadas >= 50,    trophy: undefined },
       { label: t("profile.alfabetoMarco", "Alfabeto"), unlocked: alfabeto >= TOTAL_LETRAS, trophy: undefined },
     ];
@@ -364,7 +363,7 @@ const ProfileScreen = () => {
                   label={premium ? t("profile.chamaEterna", "Chama eterna") : t("profile.sequencia", "Sequência")}
                 />
                 <StatCard icon={<KwendiIcon name="raioxp" className="h-6 w-6" />} value={`${profile.xp} XP`} label={t("profile.experiencia", "Experiência")} />
-                <StatCard icon={<Trophy className="h-5 w-5 text-k-red-700" strokeWidth={2.5} aria-hidden />} value={`${t("profile.nvPrefix", "Nv")} ${profile.level}`} label={t("profile.nivelLabel", "Nível")} />
+                <StatCard icon={<img src={trofeu} alt="" className="h-8 w-8 object-contain" />} value={`${t("profile.nvPrefix", "Nv")} ${profile.level}`} label={t("profile.nivelLabel", "Nível")} />
               </div>
             </section>
 
@@ -442,7 +441,7 @@ const ProfileScreen = () => {
                             className="h-12 w-12 object-contain"
                           />
                         ) : (
-                          <Trophy className="h-7 w-7" strokeWidth={2.5} aria-hidden />
+                          <img src={trofeu} alt={mk.label} className="h-12 w-12 object-contain" />
                         )
                       ) : mk.trophy ? (
                         <img

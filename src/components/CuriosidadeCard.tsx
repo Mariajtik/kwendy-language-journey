@@ -1,7 +1,9 @@
 /**
  * CuriosidadeCard — card premium para a grid de Curiosidades.
  */
+import type { ComponentType } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import {
   Trees,
   Crown,
@@ -21,10 +23,14 @@ import {
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
 import { cn } from "@/lib/utils";
 
-const ICON_MAP: Record<string, LucideIcon> = {
+const PensadorIcon = ({ className }: { className?: string; strokeWidth?: number }) => (
+  <KwendiIcon name="pensador" className={className} />
+);
+
+const ICON_MAP: Record<string, ComponentType<{ className?: string; strokeWidth?: number }> | LucideIcon> = {
   imbondeiro: Trees,
   nzinga: Crown,
-  pensador: Sparkles,
+  pensador: PensadorIcon,
   palanca: Rabbit,
   welwitschia: Flower2,
   mufete: UtensilsCrossed,

@@ -12,9 +12,12 @@ import home from "@/assets/icons/home.svg";
 import livro from "@/assets/icons/livro.svg";
 import lupa from "@/assets/icons/lupa.svg";
 import maisop from "@/assets/icons/maisop.svg";
+import mascara from "@/assets/icons/mascara.svg";
+import pensador from "@/assets/icons/pensador.svg";
 import perfilComCoroa from "@/assets/icons/perfilcomcoroa.svg";
 import perfilSemCoroa from "@/assets/icons/perfilsemcoroa.svg";
 import raioxp from "@/assets/icons/raioxp.svg";
+import tambor from "@/assets/icons/tambor.svg";
 
 export const kwendiIcons = {
   bau,
@@ -26,9 +29,12 @@ export const kwendiIcons = {
   livro,
   lupa,
   maisop,
+  mascara,
+  pensador,
   perfilComCoroa,
   perfilSemCoroa,
   raioxp,
+  tambor,
 } as const;
 
 export type KwendiIconName = keyof typeof kwendiIcons;

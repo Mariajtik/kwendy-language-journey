@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 
 export type FeatureTone =
   | "shield"
@@ -104,6 +105,12 @@ const PATH: Record<FeatureTone, React.ReactNode> = {
   ),
 };
 
+/** Tones that use a bespoke 2.5D illustration from the Kwendi icon set. */
+const ARTE: Partial<Record<FeatureTone, KwendiIconName>> = {
+  shield: "mascara",
+  drum: "tambor",
+};
+
 export type CardPaletteTone = FeatureTone;
 
 export const CardPalette = ({
@@ -127,7 +134,9 @@ export const CardPalette = ({
       style={{ background: t.fill, boxShadow: `0 4px 0 ${t.edge}` }}
       aria-hidden
     >
-      {children ? children : (
+      {children ? children : ARTE[tone] ? (
+        <KwendiIcon name={ARTE[tone]!} className="h-[72%] w-[72%]" />
+      ) : (
         <svg viewBox="0 0 24 24" fill="none" stroke={t.ink} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={iconClassName}>
           {PATH[tone]}
         </svg>
