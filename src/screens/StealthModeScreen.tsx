@@ -8,14 +8,20 @@
 
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Check, Camera, Loader2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Check, Camera } from "lucide-react";
 import avatar from "@/assets/avatar.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { registerLocalUser, setStealthActive } from "@/lib/adminRegistry";
+import { Button } from "@/components/kwendi/Button";
+import { cn } from "@/lib/utils";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const StealthModeScreen = () => {
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
 
   /* Editable username — defaults to "Angola" */
   const [username, setUsername] = useState("Angola");
@@ -135,42 +141,49 @@ const StealthModeScreen = () => {
   if (activated) {
     return (
       <motion.div
-        className="app-shell app-shell--form flex flex-col items-center justify-center px-6"
+        className="app-shell app-shell--form k-paper-grain flex flex-col items-center justify-center px-6 text-center"
         style={{ minHeight: "100dvh" }}
-        initial={{ scale: 0.8, opacity: 0 }}
+        initial={reduced ? false : { scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: reduced ? 0 : undefined }}
       >
-        <div
-          className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-          style={{ background: "hsl(var(--kwendy-gold))" }}
-        >
-          <Check className="w-10 h-10" style={{ color: "hsl(var(--primary-foreground))" }} />
+        <div className="w-20 h-20 rounded-k-pill flex items-center justify-center mb-6 border-2 border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800 shadow-[0_4px_0_hsl(var(--k-yellow-700))]">
+          <Check className="w-10 h-10" strokeWidth={3} aria-hidden />
         </div>
-        <h1 className="text-2xl font-extrabold text-foreground mb-2 text-center">
+        <h1 className="k-h1 text-k-ink mb-2 text-center">
           Modo furtivo ativado por 7 dias.
         </h1>
-        <button
-          className="btn-duo btn-duo-primary max-w-xs mt-8"
+        <Button
+          variant="primary"
+          size="lg"
+          className="mt-8 max-w-xs w-full"
           onClick={() => navigate("/home")}
         >
           Voltar ao início
-        </button>
+        </Button>
       </motion.div>
     );
   }
 
   return (
     <motion.div
-      className="app-shell app-shell--form flex flex-col px-6 py-6"
+      className="app-shell app-shell--form k-paper-grain flex flex-col px-6 py-6"
       style={{ minHeight: "100dvh" }}
-      initial={{ opacity: 0, x: 40 }}
+      initial={reduced ? false : { opacity: 0, x: 40 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -40 }}
-      transition={{ duration: 0.35 }}
+      exit={reduced ? undefined : { opacity: 0, x: -40 }}
+      transition={{ duration: reduced ? 0 : 0.35 }}
     >
       {/* Back button */}
-      <button onClick={() => navigate(-1)} className="mb-6 self-start" aria-label="Voltar">
-        <ArrowLeft className="w-6 h-6 text-muted-foreground" />
+      <button
+        onClick={() => navigate(-1)}
+        aria-label="Voltar"
+        className={cn(
+          "mb-6 w-12 h-12 -ml-2 flex items-center justify-center self-start rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+          focusRing,
+        )}
+      >
+        <ArrowLeft className="w-5 h-5" strokeWidth={2.5} aria-hidden />
       </button>
 
       <div className="flex flex-col items-center">
@@ -178,19 +191,16 @@ const StealthModeScreen = () => {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="relative mb-4 group"
+          className={cn("relative mb-4 group rounded-k-pill", focusRing)}
           aria-label="Alterar foto"
         >
           <img
             src={photo}
             alt="Avatar"
-            className="w-28 h-28 rounded-full shadow-lg object-cover"
+            className="w-28 h-28 rounded-k-pill shadow-k-raised object-cover border-2 border-k-line"
           />
-          <span
-            className="absolute bottom-0 right-0 w-9 h-9 rounded-full flex items-center justify-center shadow-md border-2 border-background"
-            style={{ background: "hsl(var(--primary))" }}
-          >
-            <Camera className="w-4 h-4" style={{ color: "hsl(var(--primary-foreground))" }} />
+          <span className="absolute bottom-0 right-0 w-9 h-9 rounded-k-pill flex items-center justify-center border-2 border-k-surface bg-k-red-600 text-k-surface shadow-[0_2px_0_hsl(var(--k-red-700))]">
+            <Camera className="w-4 h-4" aria-hidden />
           </span>
           <input
             ref={fileInputRef}
@@ -202,7 +212,7 @@ const StealthModeScreen = () => {
         </button>
 
         {/* Editable username */}
-        <label className="text-sm text-muted-foreground font-semibold mb-1">
+        <label className="k-body-sm text-k-ink-muted font-bold mb-1">
           Nome de usuário
         </label>
         <input
@@ -212,22 +222,22 @@ const StealthModeScreen = () => {
           onChange={(e) => onUsernameChange(e.target.value)}
         />
         {usernameError && (
-          <p className="text-xs text-destructive mt-2 text-center max-w-[260px]">
+          <p role="alert" className="k-caption font-bold text-k-red-700 mt-2 text-center max-w-[260px]">
             {usernameError}
           </p>
         )}
-        <p className="text-[11px] text-muted-foreground mt-1 mb-6">
+        <p className="k-caption text-k-ink-muted mt-1 mb-6">
           {username.length}/24
         </p>
 
         {/* Explanation text */}
         <div className="text-center mb-8 px-2">
-          <p className="text-foreground font-semibold leading-relaxed">
+          <p className="k-body text-k-ink font-semibold leading-relaxed">
             O modo furtivo permite usar o Kwendi por 7 dias
             <br />
             sem criar conta.
           </p>
-          <p className="text-muted-foreground mt-3 leading-relaxed">
+          <p className="k-body text-k-ink-muted mt-3 leading-relaxed">
             Explore o aplicativo, aprenda algumas palavras
             <br />
             e descubra a cultura antes de se comprometer.
@@ -236,28 +246,25 @@ const StealthModeScreen = () => {
 
         {/* Policy feedback */}
         {policyError && (
-          <div className="w-full max-w-xs mb-4 p-3 rounded-2xl border-2 border-destructive/40 bg-destructive/10">
-            <p className="text-sm text-destructive font-semibold text-center">
+          <div role="alert" className="w-full max-w-xs mb-4 p-3 rounded-k-lg border-2 border-k-red-500 bg-k-red-50">
+            <p className="k-body-sm text-k-red-700 font-bold text-center">
               {policyError}
             </p>
           </div>
         )}
 
         {/* Avançar button */}
-        <button
-          className="btn-duo btn-duo-gold w-full max-w-xs disabled:opacity-60 flex items-center justify-center gap-2"
+        <Button
+          variant="gold"
+          size="lg"
+          block
+          className="max-w-xs"
           onClick={handleAdvance}
+          loading={submitting}
           disabled={submitting || !!usernameError}
         >
-          {submitting ? (
-            <>
-              <Loader2 className="w-5 h-5 animate-spin" />
-              A verificar...
-            </>
-          ) : (
-            "Avançar"
-          )}
-        </button>
+          {submitting ? "A verificar..." : "Avançar"}
+        </Button>
       </div>
     </motion.div>
   );

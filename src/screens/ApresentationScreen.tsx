@@ -16,6 +16,7 @@ import RouteSeo from "@/components/seo/RouteSeo";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Volume2, VolumeX, ArrowRight } from "lucide-react";
+import { Button } from "@/components/kwendi/Button";
 import mountainAsset from "@/assets/mountain.mp4.asset.json";
 import { KwendiAvatar } from "@/components/kwendi/KwendiAvatar";
 
@@ -180,7 +181,7 @@ const ApresentationScreen = () => {
                 event.stopPropagation();
                 handleSkip();
               }}
-              className="apresentation-control flex min-h-12 items-center rounded-k-pill px-4 k-overline"
+              className="apresentation-control flex min-h-12 items-center rounded-k-pill px-4 k-overline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
             >
               Pular
             </button>
@@ -204,9 +205,9 @@ const ApresentationScreen = () => {
             }}
             aria-label={muted ? "Ativar som do vídeo" : "Desativar som do vídeo"}
             aria-pressed={!muted}
-            className="apresentation-control apresentation-sound"
+            className="apresentation-control apresentation-sound focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
           >
-            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            {muted ? <VolumeX className="h-5 w-5" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
           </button>
 
           {/* ---- Mascote ---- */}
@@ -233,9 +234,9 @@ const ApresentationScreen = () => {
                     aria-live="polite"
                   >
                     {current.bold && <p className="k-overline text-k-yellow-500">{current.bold}</p>}
-                    <p className="k-body mt-1 text-white">{current.text}</p>
+                    <p className="k-body mt-1 text-k-surface">{current.text}</p>
                     {index === 0 && (
-                      <p className="k-caption mt-3 flex items-center gap-1.5 text-white/80">
+                      <p className="k-caption mt-3 flex items-center gap-1.5 text-k-surface/80">
                         Toca no lado direito para continuar
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </p>
@@ -249,28 +250,21 @@ const ApresentationScreen = () => {
                     transition={{ duration: reduceMotion ? 0 : 0.4 }}
                     className="pointer-events-auto"
                   >
-                    <p className="k-h3 text-white">Pronto para começar?</p>
-                    <button
+                    <p className="k-h3 text-k-surface">Pronto para começar?</p>
+                    <Button
                       type="button"
-                      className="btn-duo btn-duo-green mt-3"
+                      variant="green"
+                      size="lg"
+                      block
+                      className="mt-3"
                       onClick={(event) => {
                         event.stopPropagation();
                         handleGo();
                       }}
-                      disabled={loading}
+                      loading={loading}
                     >
-                      {loading ? (
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-k-green-800 border-t-transparent"
-                            aria-hidden
-                          />
-                          Vamos!
-                        </span>
-                      ) : (
-                        "Vamos?"
-                      )}
-                    </button>
+                      {loading ? "Vamos!" : "Vamos?"}
+                    </Button>
                   </motion.div>
                 )}
               </AnimatePresence>

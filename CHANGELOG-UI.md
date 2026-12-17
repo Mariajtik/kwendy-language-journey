@@ -473,3 +473,10 @@ Not changed on Home
 - `AdminRegionsScreen`, `AdminProgressScreen`, `AdminSessionsScreen`, `AdminAchievementsScreen`: same token cards, headings, chart colours and tooltip styling; tables use token headers, borders and hover.
 - `AdminUsersScreen`: token header, 48 dp export button and filter chips (active red), token search field, token table with status badges (yellow furtivo, green signup, neutral local), 48 dp targets and focus rings.
 - Copy, filters, CSV export, data source calls, routes and logic did not change. No emoji, legacy classes, raw colours or text under 12 px remain in the admin files.
+
+## SplashScreen, StealthModeScreen and ApresentationScreen — token pass (done)
+
+- `SplashScreen`: red screen uses `bg-k-red-600` and `text-k-surface`, reduced motion drops the fade and wordmark scale. Timing and navigation did not change.
+- `StealthModeScreen`: tokens only. `k-paper-grain` shell, 48 dp 3D back button, avatar with token plate, `input-duo` username field, token error and policy boxes, `Button` (gold, loading) for "Avançar", `Button` (primary) on the success screen, focus rings and reduced motion. The 11 px counter is now `k-caption`. Logic, validation, Supabase calls and the 7-day math did not change.
+- `ApresentationScreen`: CTA uses the shared `Button` (green, block, loading) and all white text uses `k-surface`. Pular and sound buttons have focus rings and icons are hidden from screen readers. `index.css` apresentation rules now use `k-surface`, `k-scrim`, `k-green-700` and `k-blue-500` instead of `--primary-foreground`, `--foreground` and `--kwendi-forest`; the welcome quote and Fronteiras frame rules use `k-yellow-500` and `k-blue-700`.
+- No emoji, legacy classes or raw colours remain in these three screens.

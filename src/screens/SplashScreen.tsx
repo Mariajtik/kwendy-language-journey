@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { consumeOAuthNext, getOAuthErrorFromUrl } from "@/lib/authRedirect";
@@ -19,6 +19,7 @@ import RouteSeo from "@/components/seo/RouteSeo";
 const SplashScreen = () => {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
+  const reduced = useReducedMotion();
 
   /** false = vermelho puro; true = vermelho + palavra "Kwendi" */
   const [showWordmark, setShowWordmark] = useState(false);
@@ -63,27 +64,27 @@ const SplashScreen = () => {
       path="/"
     />
     <motion.div
-      className="app-shell app-shell--full flex items-center justify-center"
-      style={{ background: "hsl(var(--primary))", minHeight: "100dvh" }}
-      initial={{ opacity: 0 }}
+      className="app-shell app-shell--full flex items-center justify-center bg-k-red-600 text-k-surface"
+      style={{ minHeight: "100dvh" }}
+      initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: reduced ? 0 : 0.6 }}
     >
       <AnimatePresence>
         {showWordmark && (
           <motion.h1
             key="wordmark"
-            className="text-white font-black tracking-tight text-center select-none"
+            className="font-black tracking-tight text-center select-none"
             style={{
               fontFamily: "'Nunito', sans-serif",
               fontWeight: 900,
               fontSize: "clamp(3.5rem, 18vw, 6rem)",
               letterSpacing: "-0.02em",
             }}
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={reduced ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+            transition={{ duration: reduced ? 0 : 0.8, ease: "easeOut" }}
           >
             Kwendi
           </motion.h1>
