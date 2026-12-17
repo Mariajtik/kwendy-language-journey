@@ -480,3 +480,10 @@ Not changed on Home
 - `StealthModeScreen`: tokens only. `k-paper-grain` shell, 48 dp 3D back button, avatar with token plate, `input-duo` username field, token error and policy boxes, `Button` (gold, loading) for "Avançar", `Button` (primary) on the success screen, focus rings and reduced motion. The 11 px counter is now `k-caption`. Logic, validation, Supabase calls and the 7-day math did not change.
 - `ApresentationScreen`: CTA uses the shared `Button` (green, block, loading) and all white text uses `k-surface`. Pular and sound buttons have focus rings and icons are hidden from screen readers. `index.css` apresentation rules now use `k-surface`, `k-scrim`, `k-green-700` and `k-blue-500` instead of `--primary-foreground`, `--foreground` and `--kwendi-forest`; the welcome quote and Fronteiras frame rules use `k-yellow-500` and `k-blue-700`.
 - No emoji, legacy classes or raw colours remain in these three screens.
+
+## Browser check of Splash, StealthMode and Apresentation (done)
+
+- Checked in headless Chromium at 390x844 and 1280x800.
+- `SplashScreen`: fixed the red background. The `bg-k-red-600` utility lost to the unlayered `.app-shell` background, so the screen showed white. It now sets `hsl(var(--k-red-600))` inline, like the old screen did with `--primary`. White wordmark on red is visible again.
+- `StealthModeScreen`: removed the forced line breaks in the two paragraphs and added `text-balance`. On phones the text no longer leaves one-word lines ("dias", "palavras"); it wraps as short even lines.
+- `ApresentationScreen`: no visual problem found at either width. The panel, mascot, sound and Pular buttons and CTA keep the layout and contrast.

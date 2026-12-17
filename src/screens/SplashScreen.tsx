@@ -64,8 +64,8 @@ const SplashScreen = () => {
       path="/"
     />
     <motion.div
-      className="app-shell app-shell--full flex items-center justify-center bg-k-red-600 text-k-surface"
-      style={{ minHeight: "100dvh" }}
+      className="app-shell app-shell--full flex items-center justify-center text-k-surface"
+      style={{ background: "hsl(var(--k-red-600))", minHeight: "100dvh" }}
       initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

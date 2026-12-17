@@ -232,15 +232,11 @@ const StealthModeScreen = () => {
 
         {/* Explanation text */}
         <div className="text-center mb-8 px-2">
-          <p className="k-body text-k-ink font-semibold leading-relaxed">
-            O modo furtivo permite usar o Kwendi por 7 dias
-            <br />
-            sem criar conta.
+          <p className="k-body text-k-ink font-semibold leading-relaxed text-balance">
+            O modo furtivo permite usar o Kwendi por 7 dias sem criar conta.
           </p>
-          <p className="k-body text-k-ink-muted mt-3 leading-relaxed">
-            Explore o aplicativo, aprenda algumas palavras
-            <br />
-            e descubra a cultura antes de se comprometer.
+          <p className="k-body text-k-ink-muted mt-3 leading-relaxed text-balance">
+            Explore o aplicativo, aprenda algumas palavras e descubra a cultura antes de se comprometer.
           </p>
         </div>
 
