@@ -3,7 +3,8 @@
  * Streaming de texto puro via edge function `kwendi-ia-beta`.
  */
 import { useEffect, useRef, useState } from "react";
-import { FlaskConical, MessageSquare, Send, X, Sparkles } from "lucide-react";
+import { FlaskConical, MessageSquare, Send, X } from "lucide-react";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -135,7 +136,7 @@ export default function KwendiIaFloating() {
               <div className="flex items-center justify-between px-4 py-3 border-b-2 border-k-line">
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-k-md flex items-center justify-center border-2 border-k-line bg-k-red-50 text-k-red-700">
-                    <Sparkles className="w-5 h-5" aria-hidden />
+                    <KwendiIcon name="pensador" className="h-6 w-6" />
                   </div>
                   <div>
                     <p className="k-h3 text-k-ink leading-tight">Kwendi IA</p>

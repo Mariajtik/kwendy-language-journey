@@ -11,7 +11,6 @@
 export interface PaisAfrica {
   iso: string;               // ISO-2 (usamos "AFR" para perguntas continentais)
   nome: string;              // Nome em PT
-  emoji: string;             // Bandeira em emoji
   x: number;                 // 0..1 sobre africa.png
   y: number;                 // 0..1 sobre africa.png
   bandeira: [string, string, string]; // 3 cores HSL
@@ -19,25 +18,25 @@ export interface PaisAfrica {
 }
 
 export const PAISES: Record<string, PaisAfrica> = {
-  AO: { iso: "AO", nome: "Angola",             emoji: "🇦🇴", x: 0.42, y: 0.70, bandeira: ["0 0% 0%",     "0 82% 45%",   "45 90% 55%"], palop: true },
-  CV: { iso: "CV", nome: "Cabo Verde",         emoji: "🇨🇻", x: 0.08, y: 0.36, bandeira: ["215 60% 30%", "0 0% 100%",   "0 78% 50%"],  palop: true },
-  GW: { iso: "GW", nome: "Guiné-Bissau",       emoji: "🇬🇼", x: 0.14, y: 0.44, bandeira: ["0 78% 50%",   "45 90% 55%",  "142 65% 35%"], palop: true },
-  ST: { iso: "ST", nome: "São Tomé e Príncipe",emoji: "🇸🇹", x: 0.38, y: 0.58, bandeira: ["142 65% 35%", "45 90% 55%",  "0 78% 50%"],  palop: true },
-  MZ: { iso: "MZ", nome: "Moçambique",         emoji: "🇲🇿", x: 0.72, y: 0.78, bandeira: ["142 65% 35%", "0 0% 0%",     "45 90% 55%"], palop: true },
-  GQ: { iso: "GQ", nome: "Guiné Equatorial",   emoji: "🇬🇶", x: 0.40, y: 0.56, bandeira: ["142 65% 35%", "0 0% 100%",   "0 78% 50%"] },
-  DZ: { iso: "DZ", nome: "Argélia",            emoji: "🇩🇿", x: 0.36, y: 0.20, bandeira: ["142 65% 35%", "0 0% 100%",   "0 78% 50%"] },
-  MA: { iso: "MA", nome: "Marrocos",           emoji: "🇲🇦", x: 0.28, y: 0.14, bandeira: ["0 78% 45%",   "142 65% 32%", "0 0% 100%"] },
-  EG: { iso: "EG", nome: "Egito",              emoji: "🇪🇬", x: 0.60, y: 0.20, bandeira: ["0 78% 50%",   "0 0% 100%",   "0 0% 0%"] },
-  ET: { iso: "ET", nome: "Etiópia",            emoji: "🇪🇹", x: 0.74, y: 0.48, bandeira: ["142 65% 35%", "45 90% 55%",  "0 78% 50%"] },
-  UG: { iso: "UG", nome: "Uganda",             emoji: "🇺🇬", x: 0.66, y: 0.55, bandeira: ["0 0% 0%",     "45 90% 55%",  "0 78% 50%"] },
-  RW: { iso: "RW", nome: "Ruanda",             emoji: "🇷🇼", x: 0.64, y: 0.58, bandeira: ["215 60% 40%", "45 90% 55%",  "142 65% 40%"] },
-  ZA: { iso: "ZA", nome: "África do Sul",      emoji: "🇿🇦", x: 0.56, y: 0.90, bandeira: ["142 65% 30%", "45 90% 55%",  "0 78% 50%"] },
-  TZ: { iso: "TZ", nome: "Tanzânia",           emoji: "🇹🇿", x: 0.70, y: 0.62, bandeira: ["142 65% 30%", "45 90% 55%",  "215 60% 30%"] },
-  NG: { iso: "NG", nome: "Nigéria",            emoji: "🇳🇬", x: 0.42, y: 0.48, bandeira: ["142 65% 35%", "0 0% 100%",   "142 65% 35%"] },
-  CM: { iso: "CM", nome: "Camarões",           emoji: "🇨🇲", x: 0.46, y: 0.52, bandeira: ["142 65% 35%", "0 78% 50%",   "45 90% 55%"] },
-  TN: { iso: "TN", nome: "Tunísia",            emoji: "🇹🇳", x: 0.45, y: 0.10, bandeira: ["0 78% 50%",   "0 0% 100%",   "0 78% 50%"] },
-  KE: { iso: "KE", nome: "Quénia",             emoji: "🇰🇪", x: 0.72, y: 0.55, bandeira: ["0 0% 0%",     "0 78% 50%",   "142 65% 35%"] },
-  AFR:{ iso: "AFR",nome: "África",             emoji: "🌍", x: 0.50, y: 0.50, bandeira: ["45 90% 55%",  "0 78% 45%",   "142 65% 35%"] },
+  AO: { iso: "AO", nome: "Angola",             x: 0.42, y: 0.70, bandeira: ["0 0% 0%",     "0 82% 45%",   "45 90% 55%"], palop: true },
+  CV: { iso: "CV", nome: "Cabo Verde",         x: 0.08, y: 0.36, bandeira: ["215 60% 30%", "0 0% 100%",   "0 78% 50%"],  palop: true },
+  GW: { iso: "GW", nome: "Guiné-Bissau",       x: 0.14, y: 0.44, bandeira: ["0 78% 50%",   "45 90% 55%",  "142 65% 35%"], palop: true },
+  ST: { iso: "ST", nome: "São Tomé e Príncipe",x: 0.38, y: 0.58, bandeira: ["142 65% 35%", "45 90% 55%",  "0 78% 50%"],  palop: true },
+  MZ: { iso: "MZ", nome: "Moçambique",         x: 0.72, y: 0.78, bandeira: ["142 65% 35%", "0 0% 0%",     "45 90% 55%"], palop: true },
+  GQ: { iso: "GQ", nome: "Guiné Equatorial",   x: 0.40, y: 0.56, bandeira: ["142 65% 35%", "0 0% 100%",   "0 78% 50%"] },
+  DZ: { iso: "DZ", nome: "Argélia",            x: 0.36, y: 0.20, bandeira: ["142 65% 35%", "0 0% 100%",   "0 78% 50%"] },
+  MA: { iso: "MA", nome: "Marrocos",           x: 0.28, y: 0.14, bandeira: ["0 78% 45%",   "142 65% 32%", "0 0% 100%"] },
+  EG: { iso: "EG", nome: "Egito",              x: 0.60, y: 0.20, bandeira: ["0 78% 50%",   "0 0% 100%",   "0 0% 0%"] },
+  ET: { iso: "ET", nome: "Etiópia",            x: 0.74, y: 0.48, bandeira: ["142 65% 35%", "45 90% 55%",  "0 78% 50%"] },
+  UG: { iso: "UG", nome: "Uganda",             x: 0.66, y: 0.55, bandeira: ["0 0% 0%",     "45 90% 55%",  "0 78% 50%"] },
+  RW: { iso: "RW", nome: "Ruanda",             x: 0.64, y: 0.58, bandeira: ["215 60% 40%", "45 90% 55%",  "142 65% 40%"] },
+  ZA: { iso: "ZA", nome: "África do Sul",      x: 0.56, y: 0.90, bandeira: ["142 65% 30%", "45 90% 55%",  "0 78% 50%"] },
+  TZ: { iso: "TZ", nome: "Tanzânia",           x: 0.70, y: 0.62, bandeira: ["142 65% 30%", "45 90% 55%",  "215 60% 30%"] },
+  NG: { iso: "NG", nome: "Nigéria",            x: 0.42, y: 0.48, bandeira: ["142 65% 35%", "0 0% 100%",   "142 65% 35%"] },
+  CM: { iso: "CM", nome: "Camarões",           x: 0.46, y: 0.52, bandeira: ["142 65% 35%", "0 78% 50%",   "45 90% 55%"] },
+  TN: { iso: "TN", nome: "Tunísia",            x: 0.45, y: 0.10, bandeira: ["0 78% 50%",   "0 0% 100%",   "0 78% 50%"] },
+  KE: { iso: "KE", nome: "Quénia",             x: 0.72, y: 0.55, bandeira: ["0 0% 0%",     "0 78% 50%",   "142 65% 35%"] },
+  AFR:{ iso: "AFR",nome: "África",             x: 0.50, y: 0.50, bandeira: ["45 90% 55%",  "0 78% 45%",   "142 65% 35%"] },
 };
 
 /** Mapeia cada pergunta ao país principal a que se refere. */

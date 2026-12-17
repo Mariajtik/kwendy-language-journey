@@ -68,13 +68,3 @@ export function rotuloDrop(d: DropItem): string {
   }
 }
 
-export function emojiDrop(d: DropItem): string {
-  switch (d.tipo) {
-    case "diamantes":
-      return "💎";
-    case "xp":
-      return "⭐";
-    case "fragmento":
-      return "🧩";
-  }
-}

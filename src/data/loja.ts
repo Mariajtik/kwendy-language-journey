@@ -32,7 +32,6 @@ export interface ItemLoja {
   descricao: string;
   preco: number;
   precoReal?: number;
-  emoji?: string;
   imagem?: string;
   cor: string;
   duracaoMin?: number;
@@ -47,7 +46,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Manter Chama",
     descricao: "Protege a tua ofensiva por um dia sem prática.",
     preco: 80,
-    emoji: "🔥",
     cor: "25 90% 55%",
   },
   {
@@ -56,7 +54,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Dobrador de XP",
     descricao: "Ganha o dobro de XP durante 15 minutos.",
     preco: 120,
-    emoji: "⚡",
     cor: "45 95% 55%",
     duracaoMin: 15,
   },
@@ -66,7 +63,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Dica Extra",
     descricao: "Uma dica adicional para usar numa lição difícil.",
     preco: 25,
-    emoji: "💡",
     cor: "50 95% 60%",
   },
   {
@@ -75,7 +71,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Coração Extra",
     descricao: "Recupera uma vida imediatamente.",
     preco: 50,
-    emoji: "❤️",
     cor: "5 84% 55%",
   },
 
@@ -113,7 +108,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Pacote de 10 Fragmentos",
     descricao: "Junta fragmentos para abrir baús especiais.",
     preco: 180,
-    emoji: "🧩",
     cor: "290 50% 55%",
   },
 
@@ -124,7 +118,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "História: A Kianda do Mar",
     descricao: "Desbloqueia a lenda da sereia de Luanda.",
     preco: 1500,
-    emoji: "🌊",
     cor: "200 75% 45%",
     payload: { historiaId: "kianda" },
   },
@@ -134,7 +127,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "História: Sumbi, a tartaruga sábia",
     descricao: "Desbloqueia uma fábula Ovimbundu.",
     preco: 1200,
-    emoji: "🐢",
     cor: "90 50% 38%",
     payload: { historiaId: "sumbi" },
   },
@@ -144,7 +136,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Pack de Músicas",
     descricao: "Trilha sonora extra em Para Além de Fronteiras (+2).",
     preco: 5000,
-    emoji: "🥁",
     cor: "30 75% 45%",
   },
   {
@@ -153,7 +144,6 @@ export const ITENS_LOJA: ItemLoja[] = [
     nome: "Mais Curiosidades",
     descricao: "Desbloqueia 3 curiosidades adicionais sobre Angola.",
     preco: 950,
-    emoji: "✨",
     cor: "340 70% 50%",
     payload: { quantidade: 3 },
   },

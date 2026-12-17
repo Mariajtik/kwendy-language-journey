@@ -8,18 +8,8 @@
  * Ligado: o gradiente laranja antigo, com texto escuro (AA ≥ 4.5:1).
  */
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  Camera,
-  Crown,
-  Flame,
-  Heart,
-  Lightbulb,
-  MessageCircle,
-  Music,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Camera, MessageCircle, type LucideIcon } from "lucide-react";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { useNavigate } from "react-router-dom";
 import { usePremium } from "@/contexts/PremiumContext";
 
@@ -29,14 +19,14 @@ const FUNDO_ATIVO =
 const SOMBRA_ATIVA = "0 6px 0 hsl(18 80% 35%)";
 const SOMBRA_INATIVA = "0 6px 0 hsl(var(--k-scrim))";
 
-const BENEFICIOS_ATIVOS = [
-  { Icone: Heart, txt: "Vidas infinitas — pratica sem parar" },
-  { Icone: Zap, txt: "XP em dobro para sempre" },
-  { Icone: Flame, txt: "Chama eterna — a tua ofensiva nunca cai" },
-  { Icone: Lightbulb, txt: "Dicas ilimitadas nas lições" },
-  { Icone: Music, txt: "Todas as músicas, histórias e itens de cultura desbloqueados" },
+const BENEFICIOS_ATIVOS: { arte?: KwendiIconName; Icone?: LucideIcon; txt: string }[] = [
+  { arte: "coracao", txt: "Vidas infinitas — pratica sem parar" },
+  { arte: "raioxp", txt: "XP em dobro para sempre" },
+  { arte: "chamaAcesa", txt: "Chama eterna — a tua ofensiva nunca cai" },
+  { arte: "pensador", txt: "Dicas ilimitadas nas lições" },
+  { arte: "tambor", txt: "Todas as músicas, histórias e itens de cultura desbloqueados" },
   { Icone: Camera, txt: "Posta com foto na comunidade" },
-  { Icone: Crown, txt: "Badge Premium no teu perfil" },
+  { arte: "perfilComCoroa", txt: "Badge Premium no teu perfil" },
 ];
 
 const EM_BREVE = [
@@ -90,13 +80,13 @@ const PremiumSwitchCard = () => {
         <div
           className={`mb-4 inline-flex items-center gap-1.5 rounded-k-pill border px-3 py-1.5 k-overline backdrop-blur ${painel} ${borda}`}
         >
-          <Sparkles className="h-4 w-4" aria-hidden />
+          <KwendiIcon name="estrela" className="h-5 w-5" />
           Grátis em degustação · tempo indeterminado
         </div>
 
         <div className="mb-5 flex items-center gap-3">
           <div className="grid h-16 w-16 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-red-600 shadow-[0_4px_0_hsl(var(--k-scrim))]">
-            <Crown className="h-9 w-9" fill="currentColor" strokeWidth={2} aria-hidden />
+            <KwendiIcon name="perfilComCoroa" className="h-11 w-11" />
           </div>
           <div className="min-w-0">
             <h2 className="k-h2 leading-tight">Pacote Premium</h2>
@@ -152,7 +142,11 @@ const PremiumSwitchCard = () => {
                 className={`mt-px grid h-7 w-7 shrink-0 place-items-center rounded-k-sm border ${painel} ${borda}`}
                 aria-hidden
               >
-                <b.Icone className="h-4 w-4" strokeWidth={2.5} />
+                {b.arte ? (
+                  <KwendiIcon name={b.arte} className="h-5 w-5" />
+                ) : (
+                  b.Icone && <b.Icone className="h-4 w-4" strokeWidth={2.5} />
+                )}
               </span>
               <span className="pt-0.5">{b.txt}</span>
             </li>

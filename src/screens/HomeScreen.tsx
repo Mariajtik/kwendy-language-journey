@@ -15,6 +15,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { Lock, Check, ChevronUp, Crown, Settings, Globe2, ListChecks, ChevronRight } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import MissaoArte from "@/components/missoes/MissaoArte";
 import trofeu from "@/assets/missoes/trofeu.png";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
@@ -555,7 +556,6 @@ const HomeScreen = () => {
             </div>
             <ul className="mt-3 space-y-3">
               {missoes.diarias.slice(0, 3).map((mi) => {
-                const Icone = mi.icone;
                 const pct = Math.min(100, (mi.progresso / mi.meta) * 100);
                 return (
                   <li key={mi.id}>
@@ -565,7 +565,7 @@ const HomeScreen = () => {
                         className="grid h-9 w-9 shrink-0 place-items-center rounded-k-sm border border-k-line bg-k-paper"
                         style={{ color: `hsl(${mi.cor})` }}
                       >
-                        <Icone className="h-5 w-5" />
+                        <MissaoArte id={mi.id} acao={mi.acao} className="h-6 w-6" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="k-caption font-bold leading-snug text-k-ink">{mi.titulo}</p>

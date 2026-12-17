@@ -15,10 +15,10 @@ import {
   Volume2,
   Bookmark,
   BookmarkCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import AvaliadorPronuncia from "@/components/AvaliadorPronuncia";
 import { Button } from "@/components/kwendi/Button";
 import { DICIONARIO, pesquisar, type EntradaDic } from "@/data/dicionario";
@@ -243,7 +243,7 @@ const DicionarioScreen = () => {
               {t("dicionario.iaSugerir")}
             </p>
             <Button variant="secondary" onClick={pedirIA}>
-              <Sparkles className="h-4 w-4" aria-hidden /> {t("dicionario.pedirIa")}
+              <KwendiIcon name="pensador" className="h-5 w-5" /> {t("dicionario.pedirIa")}
             </Button>
             {iaResposta && (
               <p className="k-body-sm mt-4 italic text-k-ink-muted">{iaResposta}</p>

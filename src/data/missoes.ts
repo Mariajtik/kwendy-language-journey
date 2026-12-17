@@ -2,19 +2,6 @@
  * Catálogo de missões diárias, semanais e especiais.
  * Estrutura preparada para migrar para Supabase sem alterar a UI.
  */
-import type { LucideIcon } from "lucide-react";
-import {
-  BookOpen,
-  Headphones,
-  Languages,
-  Flame,
-  Trophy,
-  Clock,
-  ScrollText,
-  Sparkles,
-  Star,
-  Calendar,
-} from "lucide-react";
 
 export type AcaoTipo =
   | "licao_completa"
@@ -37,7 +24,6 @@ export interface MissaoDef {
   id: string;
   titulo: string;
   descricao: string;
-  icone: LucideIcon;
   cor: string; // hsl token
   acao: AcaoTipo;
   meta: number;
@@ -52,7 +38,6 @@ export const MISSOES_DIARIAS: MissaoDef[] = [
     id: "d-licao",
     titulo: "Completar 1 lição",
     descricao: "Conclua qualquer lição hoje.",
-    icone: BookOpen,
     cor: "var(--kwendi-green)",
     acao: "licao_completa",
     meta: 1,
@@ -63,7 +48,6 @@ export const MISSOES_DIARIAS: MissaoDef[] = [
     id: "d-audio",
     titulo: "Ouvir 3 áudios",
     descricao: "Pratique a escuta em Umbundu.",
-    icone: Headphones,
     cor: "var(--kwendi-blue)",
     acao: "audio_ouvido",
     meta: 3,
@@ -74,7 +58,6 @@ export const MISSOES_DIARIAS: MissaoDef[] = [
     id: "d-traduzir",
     titulo: "Traduzir 10 palavras",
     descricao: "Acerte traduções de palavras novas.",
-    icone: Languages,
     cor: "var(--kwendi-purple)",
     acao: "palavra_traduzida",
     meta: 10,
@@ -85,7 +68,6 @@ export const MISSOES_DIARIAS: MissaoDef[] = [
     id: "d-streak",
     titulo: "5 respostas seguidas",
     descricao: "Acerte 5 respostas sem errar.",
-    icone: Flame,
     cor: "var(--kwendi-red)",
     acao: "resposta_correta_seguida",
     meta: 5,
@@ -99,7 +81,6 @@ export const MISSOES_SEMANAIS: MissaoDef[] = [
     id: "s-licoes",
     titulo: "Complete 7 lições",
     descricao: "Uma lição por dia mantém o ritmo.",
-    icone: Trophy,
     cor: "var(--kwendi-yellow)",
     acao: "licao_completa",
     meta: 7,
@@ -110,7 +91,6 @@ export const MISSOES_SEMANAIS: MissaoDef[] = [
     id: "s-pratica",
     titulo: "30 min de prática",
     descricao: "Acumule meia hora estudando esta semana.",
-    icone: Clock,
     cor: "var(--kwendi-peach)",
     acao: "minuto_pratica",
     meta: 30,
@@ -121,7 +101,6 @@ export const MISSOES_SEMANAIS: MissaoDef[] = [
     id: "s-historia",
     titulo: "Concluir 1 história",
     descricao: "Leia uma história cultural até o fim.",
-    icone: ScrollText,
     cor: "var(--kwendi-brown)",
     acao: "historia_concluida",
     meta: 1,
@@ -135,7 +114,6 @@ export const MISSOES_ESPECIAIS: MissaoDef[] = [
     id: "e-cultura",
     titulo: "Mês da Cultura Umbundu",
     descricao: "Explore 15 curiosidades culturais.",
-    icone: Sparkles,
     cor: "var(--kwendi-purple)",
     acao: "curiosidade_lida",
     meta: 15,
@@ -147,7 +125,6 @@ export const MISSOES_ESPECIAIS: MissaoDef[] = [
     id: "e-independencia",
     titulo: "Rumo à Independência",
     descricao: "Complete 11 lições até o Dia da Independência (11/nov).",
-    icone: Star,
     cor: "var(--kwendi-red)",
     acao: "licao_completa",
     meta: 11,
@@ -188,4 +165,4 @@ export function formatarTempoRestante(alvo: Date): string {
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
 }
 
-export { Calendar };
+

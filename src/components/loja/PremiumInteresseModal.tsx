@@ -4,7 +4,8 @@
  * Gradiente laranja antigo com texto escuro (AA ≥ 4.5:1).
  */
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X, Flame } from "lucide-react";
+import { X } from "lucide-react";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 
 const FUNDO =
   "linear-gradient(135deg, hsl(28 92% 50%) 0%, hsl(35 94% 51%) 55%, hsl(45 96% 53%) 100%)";
@@ -51,7 +52,7 @@ const PremiumInteresseModal = ({ posicao, onFechar }: Props) => {
             </button>
 
             <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-k-md border-2 border-k-ink/25 bg-k-surface/35">
-              <Flame className="h-9 w-9" fill="currentColor" aria-hidden />
+              <KwendiIcon name="chamaAcesa" className="h-10 w-10" />
             </div>
 
             <h3 id="premium-interesse-titulo" className="k-h2 mb-1">

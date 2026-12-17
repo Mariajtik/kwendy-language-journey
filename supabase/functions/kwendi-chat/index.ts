@@ -117,11 +117,11 @@ export default function KwendiChatScreen() {
               className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
               style={{ background: "hsl(var(--kwendi-red) / 0.12)" }}
             >
-              <span className="text-3xl">🧑‍🏫</span>
+              <img src="/logo.jpg" alt="Kwendi" className="h-10 w-10 rounded-full object-cover" />
             </div>
             <h2 className="font-extrabold text-foreground mb-2">Bem-vindo ao Kwendi Chat</h2>
             <p className="text-sm text-muted-foreground max-w-xs">
-              Conversa comigo sobre Umbundu e cultura angolana. Estou aqui para te ajudar a aprender! 🇦🇴
+              Conversa comigo sobre Umbundu e cultura angolana. Estou aqui para te ajudar a aprender!
             </p>
           </div>
         ) : (

@@ -6,18 +6,11 @@
  */
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import {
-  ArrowLeft,
-  Backpack,
-  BookOpen,
-  Crown,
-  Gift,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
 import ConfirmarCompraModal from "@/components/loja/ConfirmarCompraModal";
 import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
@@ -32,11 +25,11 @@ import { toast } from "sonner";
 const BTN_3D =
   "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
-const ICONE_TAB: Record<CategoriaLoja, LucideIcon> = {
-  powerup: Zap,
-  bau: Gift,
-  cultura: BookOpen,
-  premium: Crown,
+const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
+  powerup: "raioxp",
+  bau: "bau",
+  cultura: "tambor",
+  premium: "perfilComCoroa",
 };
 
 const LojaScreen = () => {
@@ -132,7 +125,7 @@ const LojaScreen = () => {
             {CATEGORIAS.map((c) => {
               const ativo = tab === c.id;
               const claro = usarTextoClaro(c.cor);
-              const Icone = ICONE_TAB[c.id];
+              const icone = ICONE_TAB[c.id];
               return (
                 <button
                   key={c.id}
@@ -155,7 +148,7 @@ const LojaScreen = () => {
                       : undefined
                   }
                 >
-                  <Icone className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+                  <KwendiIcon name={icone} className="h-5 w-5 shrink-0" />
                   {c.nome}
                 </button>
               );

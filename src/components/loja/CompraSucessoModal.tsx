@@ -5,7 +5,7 @@
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
-import { Sparkles } from "lucide-react";
+import trofeu from "@/assets/missoes/trofeu.png";
 import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import { botaoPorContraste } from "@/lib/lojaCor";
 import { haptics } from "@/lib/haptics";
@@ -71,7 +71,7 @@ const CompraSucessoModal = ({ item, onFechar }: Props) => {
               <ItemLojaIcone item={item} tamanho="lg" />
             </motion.div>
             <div className="mb-1 flex items-center justify-center gap-1.5 k-caption font-extrabold text-k-red-700">
-              <Sparkles className="h-4 w-4" aria-hidden /> Compra concluída
+              <img src={trofeu} alt="" aria-hidden className="h-5 w-5 object-contain" /> Compra concluída
             </div>
             <h3 id="compra-sucesso-titulo" className="k-h2 text-k-ink">
               {item.nome}

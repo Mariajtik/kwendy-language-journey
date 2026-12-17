@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Check, Gift } from "lucide-react";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import MissaoArte from "@/components/missoes/MissaoArte";
 import { Button } from "@/components/kwendi/Button";
 import { ProgressBar } from "@/components/kwendi/ProgressBar";
 import type { MissaoView } from "@/hooks/useMissoes";
@@ -16,7 +17,7 @@ interface Props {
 
 const MissaoCard = ({ missao, onResgatar }: Props) => {
   const reduce = useReducedMotion() ?? false;
-  const { titulo, descricao, icone: Icone, cor, meta, progresso, concluida, resgatada, recompensa } = missao;
+  const { id, acao, titulo, descricao, cor, meta, progresso, concluida, resgatada, recompensa } = missao;
   const pct = Math.min(100, (progresso / meta) * 100);
 
   return (
@@ -34,7 +35,11 @@ const MissaoCard = ({ missao, onResgatar }: Props) => {
           style={{ background: `hsl(${cor} / 0.18)`, color: `hsl(${cor})` }}
           aria-hidden
         >
-          {resgatada ? <Check className="h-6 w-6" strokeWidth={3} /> : <Icone className="h-6 w-6" />}
+          {resgatada ? (
+            <Check className="h-6 w-6" strokeWidth={3} />
+          ) : (
+            <MissaoArte id={id} acao={acao} className="h-7 w-7" />
+          )}
         </div>
 
         <div className="min-w-0 flex-1">

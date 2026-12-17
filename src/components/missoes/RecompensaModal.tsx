@@ -7,7 +7,7 @@ import confetti from "canvas-confetti";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import { Button } from "@/components/kwendi/Button";
-import { PartyPopper } from "lucide-react";
+import trofeu from "@/assets/missoes/trofeu.png";
 import type { Recompensa } from "@/data/missoes";
 import { playAchievement } from "@/lib/streakFx";
 
@@ -60,7 +60,7 @@ const RecompensaModal = ({ recompensa, titulo = "Missão concluída!", onClose }
               className="mx-auto mb-3 grid h-20 w-20 place-items-center rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 text-k-yellow-700 shadow-[0_4px_0_hsl(var(--k-yellow-500))]"
               aria-hidden
             >
-              <PartyPopper className="h-9 w-9" strokeWidth={2.5} />
+              <img src={trofeu} alt="" aria-hidden className="h-12 w-12 object-contain" />
             </motion.div>
             <h2 className="k-h2 text-k-ink">{titulo}</h2>
             <p className="k-body-sm mt-1 text-k-ink-muted">Você recebeu:</p>

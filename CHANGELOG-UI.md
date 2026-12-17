@@ -528,3 +528,9 @@ Not changed on Home
 - 3D `trofeu.png` replaces generic Trophy line icons in Home ranking card, Profile level card and milestones, Fronteiras results and HistoriaFim reward states. `MissoesScreen` mascot now uses `soba-mascote.png`, and its chest banner uses a 3D badge.
 - New `ItemLojaArte`: 2.5D token-based SVG micro-illustrations for every shop item (ice crystal + flame for Manter Chama, glossy `raioxp` bolt + star badge for Dobrador de XP, golden bulb, glossy heart, purple puzzle piece, Kianda shell with emerald waves, Sumbi tortoise shell with geometric carving, wooden kissange, ribbon + star medal). `ItemLojaIcone` uses these in Loja cards, buy/success modals and Mochila. No item emoji or Lucide item icons remain.
 - Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screens were not viewed in a browser in this environment.
+
+## Remaining Lucide icons and emoji cleanup (done)
+- New bespoke SVGs `fones.svg`, `relogio.svg`, `lingua.svg`, `pergaminho.svg`, `estrela.svg` in `src/assets/icons/`, registered in `KwendiIcon`.
+- New `MissaoArte` maps mission actions to KwendiIcon art or the 3D trophy. `MissaoCard`, Home daily missions and `src/data/missoes.ts` no longer use Lucide icons.
+- Shop tabs, premium cards, purchase success and reward modals, Dicionário IA button and Kwendi IA header now use KwendiIcon/3D trophy art.
+- Removed unused emoji fields from `src/data/loja.ts` and `src/data/paisesAfrica.ts`, removed `emojiDrop`, and removed emoji from notification text, audio logs and Supabase function strings.

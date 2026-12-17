@@ -112,7 +112,7 @@ class AudioManager {
         if (response.ok) {
           const arrayBuffer = await response.arrayBuffer();
           await this.decodeAndStore(name, arrayBuffer);
-          console.log(`🎯 [Audio] Carregado com sucesso do GitHub: ${filename}`);
+          console.log(`[Audio] Carregado com sucesso do GitHub: ${filename}`);
           return; // Sucesso! Sai da função.
         }
       } catch {
@@ -121,7 +121,7 @@ class AudioManager {
     }
 
     // 2. Plano B: Se nenhum local funcionar, descarrega o asset da CDN Lovable
-    console.warn(`⚠️ [Audio] Ficheiro local para [${name}] não encontrado. Usando fallback CDN.`);
+    console.warn(`[Audio] Ficheiro local para [${name}] não encontrado. Usando fallback CDN.`);
     try {
       const response = await fetch(CDN_URLS[name]);
       if (response.ok) {
@@ -129,7 +129,7 @@ class AudioManager {
         await this.decodeAndStore(name, arrayBuffer);
       }
     } catch (err) {
-      console.error(`❌ [Audio] Falha crítica ao carregar fallback para [${name}]:`, err);
+      console.error(`[Audio] Falha crítica ao carregar fallback para [${name}]:`, err);
     }
   }
 

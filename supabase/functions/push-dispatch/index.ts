@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       if (!prog || prog.ofensiva_hoje || (prog.ofensiva ?? 0) <= 0) { saltados++; continue; }
 
       const payload = JSON.stringify({
-        titulo: "🔥 A tua ofensiva está em risco",
+        titulo: "A tua ofensiva está em risco",
         corpo: `Não deixes a chama de ${prog.ofensiva} dia${prog.ofensiva === 1 ? "" : "s"} apagar. Faz uma lição hoje!`,
         url: "/home",
       });

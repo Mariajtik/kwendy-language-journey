@@ -8,15 +8,20 @@ import chamaAcesa from "@/assets/icons/chama_acesa.svg";
 import chamaApagada from "@/assets/icons/chama_apagada.svg";
 import coracao from "@/assets/icons/coracao.svg";
 import diamante from "@/assets/icons/diamante.svg";
+import estrela from "@/assets/icons/estrela.svg";
+import fones from "@/assets/icons/fones.svg";
 import home from "@/assets/icons/home.svg";
+import lingua from "@/assets/icons/lingua.svg";
 import livro from "@/assets/icons/livro.svg";
 import lupa from "@/assets/icons/lupa.svg";
 import maisop from "@/assets/icons/maisop.svg";
 import mascara from "@/assets/icons/mascara.svg";
 import pensador from "@/assets/icons/pensador.svg";
+import pergaminho from "@/assets/icons/pergaminho.svg";
 import perfilComCoroa from "@/assets/icons/perfilcomcoroa.svg";
 import perfilSemCoroa from "@/assets/icons/perfilsemcoroa.svg";
 import raioxp from "@/assets/icons/raioxp.svg";
+import relogio from "@/assets/icons/relogio.svg";
 import tambor from "@/assets/icons/tambor.svg";
 
 export const kwendiIcons = {
@@ -25,15 +30,20 @@ export const kwendiIcons = {
   chamaApagada,
   coracao,
   diamante,
+  estrela,
+  fones,
   home,
+  lingua,
   livro,
   lupa,
   maisop,
   mascara,
   pensador,
+  pergaminho,
   perfilComCoroa,
   perfilSemCoroa,
   raioxp,
+  relogio,
   tambor,
 } as const;
 

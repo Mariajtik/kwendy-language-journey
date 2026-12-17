@@ -79,7 +79,7 @@ export function agendarLembreteOfensiva(opts: {
   if (ms <= 0) return; // já passou a hora hoje
   window.setTimeout(() => {
     try {
-      new Notification("🔥 A tua ofensiva está em risco", {
+      new Notification("A tua ofensiva está em risco", {
         body: `Não deixes a chama apagar! Faz uma lição hoje.`,
       });
     } catch {
