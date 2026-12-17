@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/kwendi/Button";
 
 const AdminLoginScreen = () => {
   const [email, setEmail] = useState("");
@@ -25,63 +26,54 @@ const AdminLoginScreen = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[hsl(220_20%_10%)] text-white flex items-center justify-center p-6">
+    <div className="min-h-[100dvh] k-paper-grain text-k-ink flex items-center justify-center p-6">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.03] p-8 space-y-5"
+        className="w-full max-w-sm rounded-k-lg border-2 border-k-line bg-k-surface p-8 space-y-5 shadow-k-raised"
       >
         <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-lg"
-            style={{ background: "hsl(5 84% 42%)" }}
-          >
-            <ShieldCheck className="h-5 w-5" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-k-md border-2 border-k-red-700 bg-k-red-600 text-white shadow-[0_3px_0_hsl(var(--k-red-700))]">
+            <ShieldCheck className="h-6 w-6" aria-hidden />
           </div>
           <div>
-            <div className="text-xs uppercase tracking-widest text-white/40">Kwendi</div>
-            <div className="font-semibold">Acesso restrito</div>
+            <div className="k-overline text-k-ink-muted">Kwendi</div>
+            <div className="k-h3 text-k-ink">Acesso restrito</div>
           </div>
         </div>
 
         <div className="space-y-3">
           <label className="block">
-            <span className="text-xs uppercase tracking-wider text-white/50">Email</span>
+            <span className="block k-overline text-k-ink-muted mb-1">Email</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="off"
-              className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm outline-none focus:border-white/30"
+              className="input-duo"
             />
           </label>
           <label className="block">
-            <span className="text-xs uppercase tracking-wider text-white/50">Senha</span>
+            <span className="block k-overline text-k-ink-muted mb-1">Senha</span>
             <input
               type="password"
               value={pass}
               onChange={(e) => setPass(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm outline-none focus:border-white/30"
+              className="input-duo"
             />
           </label>
         </div>
 
         {erro && (
-          <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <div role="alert" className="rounded-k-md border-2 border-k-red-500 bg-k-red-50 px-3 py-2 k-caption font-bold text-k-red-700">
             {erro}
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-lg py-2.5 text-sm font-semibold transition-transform active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2"
-          style={{ background: "hsl(5 84% 42%)" }}
-        >
-          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+        <Button type="submit" variant="primary" block loading={busy}>
           {busy ? "A validar..." : "Entrar"}
-        </button>
+        </Button>
 
-        <p className="text-[11px] text-white/30 leading-relaxed">
+        <p className="k-caption text-k-ink-subtle leading-relaxed">
           Área interna. Fora de qualquer fluxo do app.
         </p>
       </form>

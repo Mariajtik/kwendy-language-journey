@@ -463,3 +463,13 @@ Not changed on Home
 - `LegalPage`: replaced the `→` and `▾` text glyphs with lucide `ArrowRight` and `ChevronDown`, and added focus rings to the two footer links. Text, layout and scroll behaviour did not change.
 - `NotFound`: tokens and `k-paper-grain` shell, `Compass` icon plate, `ArrowLeft` on the home link, 48 dp 3D token button, focus ring. Route, log and copy did not change.
 - No emoji, legacy classes or raw colours remain in these files.
+
+## Admin screens — token pass (done)
+
+- `AdminLayout`: dark navy sidebar and raw red now use Kwendi tokens: `k-paper` page, `k-surface` sidebar with `k-line` edges, `k-red-700` title, 48 dp 3D nav links (active = red tint + line edge), 48 dp tester and logout buttons, focus rings. Layout and logout/tester logic did not change.
+- `StatCard`: token card with line edge and `k-*` type. `RequireAdmin`: `k-paper` loader with reduced-motion spinner and status role. `AdminTestingBanner`: token paper pill, `k-yellow` shield and 48 dp `k-yellow` button, focus ring.
+- `AdminLoginScreen`: light token page with `k-paper-grain`, token card, `input-duo` fields, token error box with `role="alert"`, shared `Button` with loading state, caption text at 12 px. Login logic did not change.
+- `AdminDashboardScreen`: all Recharts axes, grids, series, pie slices, tooltips and legends now use Kwendi tokens; alert rows use yellow (warn), red (danger) and neutral (info) token boxes; card sections use the 3D token card. No raw hex or `rgba()`.
+- `AdminRegionsScreen`, `AdminProgressScreen`, `AdminSessionsScreen`, `AdminAchievementsScreen`: same token cards, headings, chart colours and tooltip styling; tables use token headers, borders and hover.
+- `AdminUsersScreen`: token header, 48 dp export button and filter chips (active red), token search field, token table with status badges (yellow furtivo, green signup, neutral local), 48 dp targets and focus rings.
+- Copy, filters, CSV export, data source calls, routes and logic did not change. No emoji, legacy classes, raw colours or text under 12 px remain in the admin files.

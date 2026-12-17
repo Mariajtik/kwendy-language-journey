@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getAdminDataSource, type AdminUser } from "@/admin/dataSource";
 import { Download, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const toCSV = (rows: AdminUser[]) => {
   const header = [
@@ -19,6 +20,9 @@ const toCSV = (rows: AdminUser[]) => {
 };
 
 type Filter = "todos" | "signup" | "stealth" | "premium" | "expirando";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const AdminUsersScreen = () => {
   const ds = getAdminDataSource();
@@ -82,14 +86,17 @@ const AdminUsersScreen = () => {
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Usuários</h1>
-          <p className="text-sm text-white/50">{filtered.length} de {users.length} registados</p>
+          <h1 className="text-2xl font-extrabold text-k-ink">Usuários</h1>
+          <p className="k-body-sm text-k-ink-muted">{filtered.length} de {users.length} registados</p>
         </div>
         <button
           onClick={exportCSV}
-          className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm hover:bg-white/10"
+          className={cn(
+            "flex min-h-12 items-center gap-2 rounded-k-md border-2 border-k-line bg-k-surface px-4 k-body-sm font-bold text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-colors duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+            focusRing,
+          )}
         >
-          <Download className="h-4 w-4" /> Exportar CSV
+          <Download className="h-4 w-4" aria-hidden /> Exportar CSV
         </button>
       </header>
 
@@ -98,11 +105,14 @@ const AdminUsersScreen = () => {
           <button
             key={c.id}
             onClick={() => setFilter(c.id)}
-            className={`rounded-full px-3 py-1 text-xs transition-colors ${
+            aria-pressed={filter === c.id}
+            className={cn(
+              "min-h-12 rounded-k-pill px-4 k-caption font-extrabold transition-colors duration-kfast border-2",
+              focusRing,
               filter === c.id
-                ? "bg-white text-black"
-                : "bg-white/5 text-white/70 hover:bg-white/10 border border-white/10"
-            }`}
+                ? "border-k-red-700 bg-k-red-600 text-white shadow-[0_3px_0_hsl(var(--k-red-700))]"
+                : "border-k-line bg-k-surface text-k-ink-muted hover:bg-k-paper hover:text-k-ink",
+            )}
           >
             {c.label}
           </button>
@@ -110,18 +120,19 @@ const AdminUsersScreen = () => {
       </div>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-k-ink-muted" aria-hidden />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Pesquisar por nome, email, nível ou região…"
-          className="w-full rounded-lg border border-white/10 bg-black/30 pl-9 pr-3 py-2 text-sm outline-none focus:border-white/30"
+          aria-label="Pesquisar usuários"
+          className="w-full min-h-12 rounded-k-md border-2 border-k-line bg-k-surface pl-11 pr-4 k-body-sm text-k-ink placeholder:text-k-ink-subtle outline-none focus-visible:border-k-red-500 focus-visible:ring-[3px] focus-visible:ring-k-blue-700 transition-colors"
         />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <div className="overflow-x-auto rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))]">
         <table className="min-w-full text-sm">
-          <thead className="bg-white/[0.03] text-white/50 text-xs uppercase tracking-wider">
+          <thead className="bg-k-sunken k-overline text-k-ink-muted">
             <tr>
               <th className="text-left px-4 py-3">Tipo</th>
               <th className="text-left px-4 py-3">Nome</th>
@@ -141,38 +152,38 @@ const AdminUsersScreen = () => {
               const exp = fmtExpira(u.stealthExpiraEm);
               const tipoBadge =
                 u.tipo === "stealth"
-                  ? "bg-amber-500/20 text-amber-300"
+                  ? "border-k-yellow-500 bg-k-yellow-50 text-k-yellow-800"
                   : u.tipo === "signup"
-                    ? "bg-emerald-500/20 text-emerald-300"
-                    : "bg-white/10 text-white/60";
+                    ? "border-k-green-500 bg-k-green-50 text-k-green-800"
+                    : "border-k-line bg-k-sunken text-k-ink-muted";
               const tipoTxt = u.tipo === "stealth" ? "Furtivo" : u.tipo === "signup" ? "Signup" : "Local";
               return (
-                <tr key={u.id} className="border-t border-white/5 hover:bg-white/[0.02]">
+                <tr key={u.id} className="border-t border-k-line hover:bg-k-paper">
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs ${tipoBadge}`}>{tipoTxt}</span>
+                    <span className={`rounded-k-pill border px-2 py-0.5 k-caption font-bold ${tipoBadge}`}>{tipoTxt}</span>
                   </td>
-                  <td className="px-4 py-3">{u.nome}</td>
-                  <td className="px-4 py-3 text-white/70">{u.email}</td>
-                  <td className="px-4 py-3 text-white/70">{u.regiao ?? "—"}</td>
-                  <td className="px-4 py-3 text-white/60 max-w-[220px] truncate" title={u.motivacao ?? ""}>
+                  <td className="px-4 py-3 text-k-ink">{u.nome}</td>
+                  <td className="px-4 py-3 text-k-ink-muted">{u.email}</td>
+                  <td className="px-4 py-3 text-k-ink-muted">{u.regiao ?? "—"}</td>
+                  <td className="px-4 py-3 text-k-ink-muted max-w-[220px] truncate" title={u.motivacao ?? ""}>
                     {u.motivacao ?? "—"}
                   </td>
-                  <td className="px-4 py-3 text-white/70">{u.nivel}</td>
-                  <td className="px-4 py-3 text-right font-mono">{u.xp}</td>
-                  <td className="px-4 py-3 text-right font-mono">{u.diamantes}</td>
-                  <td className="px-4 py-3 text-right font-mono">{u.streak}</td>
+                  <td className="px-4 py-3 text-k-ink-muted">{u.nivel}</td>
+                  <td className="px-4 py-3 text-right font-mono text-k-ink">{u.xp}</td>
+                  <td className="px-4 py-3 text-right font-mono text-k-ink">{u.diamantes}</td>
+                  <td className="px-4 py-3 text-right font-mono text-k-ink">{u.streak}</td>
                   <td className="px-4 py-3 text-right font-mono">
                     {exp ? (
-                      <span className={exp.danger ? "text-red-400" : "text-white/60"}>{exp.txt}</span>
+                      <span className={exp.danger ? "text-k-red-700 font-bold" : "text-k-ink-muted"}>{exp.txt}</span>
                     ) : (
-                      <span className="text-white/30">—</span>
+                      <span className="text-k-ink-subtle">—</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">
                     {u.premium ? (
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">Sim</span>
+                      <span className="rounded-k-pill border border-k-yellow-500 bg-k-yellow-50 px-2 py-0.5 k-caption font-bold text-k-yellow-800">Sim</span>
                     ) : (
-                      <span className="text-white/30">—</span>
+                      <span className="text-k-ink-subtle">—</span>
                     )}
                   </td>
                 </tr>
@@ -180,7 +191,7 @@ const AdminUsersScreen = () => {
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={11} className="px-4 py-8 text-center text-white/40">
+                <td colSpan={11} className="px-4 py-8 text-center text-k-ink-muted">
                   Sem resultados.
                 </td>
               </tr>

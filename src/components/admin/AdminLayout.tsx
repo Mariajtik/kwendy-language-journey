@@ -3,6 +3,7 @@ import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { getAdminDataSource } from "@/admin/dataSource";
 import { LayoutDashboard, Users, TrendingUp, Clock, Trophy, LogOut, MapPin, ExternalLink } from "lucide-react";
 import { startAdminTesting } from "@/lib/adminTesting";
+import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/grupo16Kwendi/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -12,6 +13,9 @@ const nav = [
   { to: "/grupo16Kwendi/sessoes", label: "Sessões", icon: Clock },
   { to: "/grupo16Kwendi/conquistas", label: "Conquistas", icon: Trophy },
 ];
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface";
 
 export const AdminLayout = () => {
   const { logout } = useAdminAuth();
@@ -29,12 +33,12 @@ export const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[hsl(220_20%_10%)] text-white font-sans">
-      <div className="flex min-h-screen">
-        <aside className="w-64 shrink-0 border-r border-white/5 bg-black/30 flex flex-col">
-          <div className="p-6 border-b border-white/5">
-            <div className="text-xs uppercase tracking-widest text-white/40">Kwendi</div>
-            <div className="mt-1 text-lg font-semibold" style={{ color: "hsl(5 84% 62%)" }}>
+    <div className="min-h-[100dvh] bg-k-paper text-k-ink font-sans">
+      <div className="flex min-h-[100dvh]">
+        <aside className="w-64 shrink-0 border-r-2 border-k-line bg-k-surface flex flex-col">
+          <div className="p-6 border-b-2 border-k-line">
+            <div className="k-overline text-k-ink-muted">Kwendi</div>
+            <div className="mt-1 k-h3 text-k-red-700">
               Painel Admin
             </div>
           </div>
@@ -44,34 +48,42 @@ export const AdminLayout = () => {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                  cn(
+                    "flex min-h-12 items-center gap-3 rounded-k-md border-2 px-3 k-body-sm font-bold transition-colors duration-kfast",
+                    focusRing,
                     isActive
-                      ? "bg-white/10 text-white"
-                      : "text-white/60 hover:text-white hover:bg-white/5"
-                  }`
+                      ? "border-k-line bg-k-red-50 text-k-red-700 shadow-[0_3px_0_hsl(var(--k-line))]"
+                      : "border-transparent text-k-ink-muted hover:bg-k-sunken hover:text-k-ink",
+                  )
                 }
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4" aria-hidden />
                 {label}
               </NavLink>
             ))}
           </nav>
-          <div className="p-3 border-t border-white/5">
-            <div className="mb-3 rounded-md bg-white/5 px-3 py-2 text-[10px] uppercase tracking-wider text-white/50">
+          <div className="p-3 border-t-2 border-k-line">
+            <div className="mb-3 rounded-k-md border border-k-line bg-k-sunken px-3 py-2 k-overline text-k-ink-muted">
               Fonte: {ds.kind === "localStorage" ? "LocalStorage (dispositivo atual)" : "Backend"}
             </div>
             <button
               onClick={openAppAsTester}
-              className="mb-2 flex w-full items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+              className={cn(
+                "mb-2 flex min-h-12 w-full items-center gap-2 rounded-k-md border-2 border-k-line bg-k-surface px-3 k-body-sm font-bold text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-colors duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0",
+                focusRing,
+              )}
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-4 w-4" aria-hidden />
               Abrir app (modo teste)
             </button>
             <button
               onClick={handleLogout}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"
+              className={cn(
+                "flex min-h-12 w-full items-center gap-2 rounded-k-md px-3 k-body-sm font-bold text-k-ink-muted transition-colors duration-kfast hover:bg-k-red-50 hover:text-k-red-700",
+                focusRing,
+              )}
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" aria-hidden />
               Sair
             </button>
           </div>

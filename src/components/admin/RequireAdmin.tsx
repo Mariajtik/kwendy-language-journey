@@ -7,8 +7,8 @@ export const RequireAdmin = ({ children }: { children: ReactNode }) => {
   const { authed, checking } = useAdminAuth();
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[hsl(220_20%_10%)] text-white/60">
-        <Loader2 className="w-6 h-6 animate-spin" />
+      <div className="min-h-[100dvh] flex items-center justify-center bg-k-paper text-k-ink-muted" role="status" aria-label="A verificar acesso">
+        <Loader2 className="w-6 h-6 animate-spin motion-reduce:animate-none text-k-red-600" aria-hidden />
       </div>
     );
   }

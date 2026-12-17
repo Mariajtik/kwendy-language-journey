@@ -22,6 +22,17 @@ const fmt = (ms: number) => {
   return `${s}s`;
 };
 
+const AXIS = { fill: "hsl(var(--k-ink-subtle))", fontSize: 12 };
+const GRID = "hsl(var(--k-line))";
+const RED = "hsl(var(--k-red-500))";
+const BLUE = "hsl(var(--k-blue-500))";
+const TOOLTIP = {
+  background: "hsl(var(--k-surface))",
+  border: "1px solid hsl(var(--k-line))",
+  borderRadius: 12,
+  color: "hsl(var(--k-ink))",
+};
+
 const AdminSessionsScreen = () => {
   const ds = getAdminDataSource();
   const [sess, setSess] = useState<SessionStats | null>(null);
@@ -35,8 +46,8 @@ const AdminSessionsScreen = () => {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-2xl font-semibold">Sessões</h1>
-        <p className="text-sm text-white/50">Tempo no app e frequência de uso.</p>
+        <h1 className="text-2xl font-extrabold text-k-ink">Sessões</h1>
+        <p className="k-body-sm text-k-ink-muted">Tempo no app e frequência de uso.</p>
       </header>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -46,37 +57,37 @@ const AdminSessionsScreen = () => {
         <StatCard label="Ativos hoje" value={sess?.ativosHoje ?? 0} />
       </div>
 
-      <section className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-        <h2 className="text-sm font-medium text-white/70 mb-4">Sessões por dia (30d)</h2>
+      <section className="rounded-k-lg border-2 border-k-line bg-k-surface p-5 shadow-[0_3px_0_hsl(var(--k-line))]">
+        <h2 className="k-body-sm font-extrabold text-k-ink-muted mb-4">Sessões por dia (30d)</h2>
         <div className="h-64">
           <ResponsiveContainer>
             <LineChart data={sess?.porDia ?? []}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-              <XAxis dataKey="dia" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} tickFormatter={(d) => d.slice(5)} />
-              <YAxis tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} allowDecimals={false} />
-              <Tooltip contentStyle={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }} />
-              <Line type="monotone" dataKey="sessoes" stroke="hsl(5 84% 62%)" strokeWidth={2} dot={false} />
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="dia" tick={AXIS} tickFormatter={(d) => d.slice(5)} />
+              <YAxis tick={AXIS} allowDecimals={false} />
+              <Tooltip contentStyle={TOOLTIP} labelStyle={{ color: "hsl(var(--k-ink))" }} />
+              <Line type="monotone" dataKey="sessoes" stroke={RED} strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </section>
 
-      <section className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-        <h2 className="text-sm font-medium text-white/70 mb-4">Minutos no app por dia</h2>
+      <section className="rounded-k-lg border-2 border-k-line bg-k-surface p-5 shadow-[0_3px_0_hsl(var(--k-line))]">
+        <h2 className="k-body-sm font-extrabold text-k-ink-muted mb-4">Minutos no app por dia</h2>
         <div className="h-64">
           <ResponsiveContainer>
             <AreaChart data={dataMin}>
               <defs>
                 <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.6} />
-                  <stop offset="100%" stopColor="#60a5fa" stopOpacity={0} />
+                  <stop offset="0%" stopColor={BLUE} stopOpacity={0.6} />
+                  <stop offset="100%" stopColor={BLUE} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-              <XAxis dataKey="dia" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} />
-              <YAxis tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#111", border: "1px solid rgba(255,255,255,0.1)" }} />
-              <Area type="monotone" dataKey="minutos" stroke="#60a5fa" fill="url(#grad)" strokeWidth={2} />
+              <CartesianGrid stroke={GRID} vertical={false} />
+              <XAxis dataKey="dia" tick={AXIS} />
+              <YAxis tick={AXIS} />
+              <Tooltip contentStyle={TOOLTIP} labelStyle={{ color: "hsl(var(--k-ink))" }} />
+              <Area type="monotone" dataKey="minutos" stroke={BLUE} fill="url(#grad)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
