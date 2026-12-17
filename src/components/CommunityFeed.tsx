@@ -7,18 +7,23 @@
  * se o conteúdo é aprovado/rejeitado com a IA.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  CircleCheck,
+  CircleX,
+  Clock,
   Crown,
+  Check,
   Flame,
+  Frown,
+  Heart,
   ImagePlus,
+  Laugh,
   MessageCircle,
   Send,
   ShieldCheck,
   Trophy,
   UserPlus,
-  Check,
-  Clock,
   X,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -26,11 +31,13 @@ import avatarFallback from "@/assets/avatar.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePremium } from "@/contexts/PremiumContext";
+import { Button } from "@/components/kwendi/Button";
+import { cn } from "@/lib/utils";
 
 const LANGUAGES = [
-  { key: "pt", label: "Português", flag: "🇵🇹", hint: "Falantes de português" },
-  { key: "en", label: "English", flag: "🇬🇧", hint: "English speakers" },
-  { key: "fr", label: "Français", flag: "🇫🇷", hint: "Francophones" },
+  { key: "pt", label: "Português", iso: "PT", hint: "Falantes de português" },
+  { key: "en", label: "English", iso: "GB", hint: "English speakers" },
+  { key: "fr", label: "Français", iso: "FR", hint: "Francophones" },
 ] as const;
 type LangKey = (typeof LANGUAGES)[number]["key"];
 
@@ -63,11 +70,11 @@ const ONLY_LABEL: Record<LangKey, string> = {
 const PUBLISH_LABEL: Record<LangKey, string> = { pt: "Publicar", en: "Post", fr: "Publier" };
 
 const REACTIONS = [
-  { key: "malaik", label: "Okô", emoji: "😕" },
-  { key: "mambo", label: "Granda mambo!", emoji: "❤️" },
-  { key: "concordo", label: "Tamo juntos", emoji: "✅" },
-  { key: "discordo", label: "Não me parece", emoji: "❌" },
-  { key: "erreh", label: "Erreh!", emoji: "😂" },
+  { key: "malaik", label: "Okô", Icon: Frown, tone: "text-k-yellow-700" },
+  { key: "mambo", label: "Granda mambo!", Icon: Heart, tone: "text-k-red-600" },
+  { key: "concordo", label: "Tamo juntos", Icon: CircleCheck, tone: "text-k-green-700" },
+  { key: "discordo", label: "Não me parece", Icon: CircleX, tone: "text-k-red-700" },
+  { key: "erreh", label: "Erreh!", Icon: Laugh, tone: "text-k-yellow-700" },
 ] as const;
 type ReactionKey = (typeof REACTIONS)[number]["key"];
 
@@ -87,6 +94,9 @@ type Reactions = Record<string, Record<ReactionKey, number>>;
 type MyReactions = Record<string, ReactionKey | null>;
 
 type SubTab = "feed" | "tribo" | "ranking";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
 
 const CommunityFeed = () => {
   const { user } = useAuth();
@@ -364,15 +374,27 @@ const CommunityFeed = () => {
             <button
               key={l.key}
               onClick={() => setLang(l.key)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border-2 transition-colors"
-              style={{
-                background: active ? "hsl(var(--primary))" : "hsl(var(--card))",
-                color: active ? "#fff" : "hsl(var(--foreground))",
-                borderColor: active ? "hsl(var(--primary))" : "hsl(var(--border))",
-              }}
               title={l.hint}
+              aria-pressed={active}
+              className={cn(
+                "flex min-h-12 items-center gap-2 px-3 rounded-k-pill text-xs font-extrabold whitespace-nowrap border-2 transition-colors duration-kfast",
+                focusRing,
+                active
+                  ? "bg-k-red-600 text-white border-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]"
+                  : "bg-k-surface text-k-ink border-k-line shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper",
+              )}
             >
-              <span className="text-sm leading-none">{l.flag}</span>
+              <span
+                aria-hidden
+                className={cn(
+                  "inline-flex h-6 min-w-8 items-center justify-center rounded-k-sm border px-1 k-overline",
+                  active
+                    ? "border-white/40 bg-white/15 text-white"
+                    : "border-k-line bg-k-paper text-k-ink-muted",
+                )}
+              >
+                {l.iso}
+              </span>
               {l.label}
             </button>
           );
@@ -380,22 +402,25 @@ const CommunityFeed = () => {
       </div>
 
       {/* Subtabs */}
-      <div className="flex items-center gap-4 overflow-x-auto border-b border-border mb-4">
+      <div className="flex items-center gap-1 overflow-x-auto border-b-2 border-k-line mb-4">
         {tabs.map((t) => {
           const active = tab === t.id;
           return (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className="relative pb-2 text-xs font-extrabold whitespace-nowrap transition-colors"
-              style={{ color: active ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative min-h-12 px-3 pb-2 text-xs font-extrabold whitespace-nowrap transition-colors duration-kfast rounded-t-k-sm",
+                focusRing,
+                active ? "text-k-red-700" : "text-k-ink-muted hover:text-k-ink",
+              )}
             >
               {t.label}
               {active && (
                 <motion.span
                   layoutId="profile-community-subtab"
-                  className="absolute -bottom-px left-0 right-0 h-0.5 rounded-full"
-                  style={{ background: "hsl(var(--primary))" }}
+                  className="absolute -bottom-0.5 left-0 right-0 h-1 rounded-full bg-k-red-600"
                 />
               )}
             </button>
@@ -405,15 +430,15 @@ const CommunityFeed = () => {
 
       {(tab === "feed" || tab === "tribo") && (
         <>
-          <div className="flex items-start gap-2 rounded-2xl border border-border bg-secondary/60 p-3 mb-4">
-            <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: "hsl(var(--primary))" }} />
-            <p className="text-[12px] leading-relaxed text-muted-foreground">
-              {ONLY_LABEL[lang]} <strong>{MOD_BANNER[lang].strong}</strong> {MOD_BANNER[lang].body}
+          <div className="flex items-start gap-2 rounded-k-md border-2 border-k-line bg-k-blue-50 p-3 mb-4">
+            <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0 text-k-blue-700" aria-hidden />
+            <p className="k-body-sm text-k-ink-muted">
+              {ONLY_LABEL[lang]} <strong className="text-k-ink">{MOD_BANNER[lang].strong}</strong> {MOD_BANNER[lang].body}
             </p>
           </div>
 
           {/* Composer */}
-          <div className="rounded-2xl border-2 border-border bg-card p-3 mb-5">
+          <div className="rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] p-3 mb-5">
             <div className="flex items-start gap-3">
               <img src={avatarFallback} alt="" className="w-9 h-9 rounded-full object-cover" />
               <textarea
@@ -422,24 +447,27 @@ const CommunityFeed = () => {
                 rows={2}
                 maxLength={280}
                 placeholder={PLACEHOLDERS[lang]}
-                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none resize-none"
+                className="flex-1 bg-transparent k-body-sm text-k-ink placeholder:text-k-ink-subtle outline-none resize-none py-1 focus-visible:ring-[3px] focus-visible:ring-k-blue-700 rounded-k-sm"
               />
             </div>
             {foto && (
-              <div className="relative mt-2 ml-12 rounded-xl overflow-hidden border border-border">
+              <div className="relative mt-2 ml-12 rounded-k-md overflow-hidden border-2 border-k-line">
                 <img src={foto} alt="" className="w-full max-h-56 object-cover" />
                 <button
                   type="button"
                   onClick={() => setFoto(null)}
                   aria-label="Remover foto"
-                  className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/60 text-white grid place-items-center"
+                  className={cn(
+                    "absolute top-1.5 right-1.5 w-12 h-12 rounded-k-pill bg-k-scrim/70 text-white grid place-items-center",
+                    focusRing,
+                  )}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden />
                 </button>
               </div>
             )}
-            <div className="flex items-center justify-between mt-2 pl-12">
-              <span className="text-[11px] text-muted-foreground">{draft.length}/280</span>
+            <div className="flex items-center justify-between mt-2 pl-12 gap-2">
+              <span className="k-caption text-k-ink-muted">{draft.length}/280</span>
               <div className="flex items-center gap-2">
                 {premium && (
                   <>
@@ -453,35 +481,38 @@ const CommunityFeed = () => {
                     <button
                       type="button"
                       onClick={() => fileRef.current?.click()}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-border bg-card text-muted-foreground hover:text-foreground"
+                      className={cn(
+                        "flex min-h-12 items-center gap-1.5 px-3 rounded-k-pill text-xs font-extrabold border-2 border-k-line bg-k-surface text-k-ink-muted hover:text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-colors duration-kfast",
+                        focusRing,
+                      )}
                     >
-                      <ImagePlus className="w-3.5 h-3.5" />
+                      <ImagePlus className="w-4 h-4" aria-hidden />
                       Foto
                     </button>
                   </>
                 )}
-                <button
+                <Button
                   onClick={handlePublish}
                   disabled={!draft.trim() || !user}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold text-white disabled:opacity-50"
-                  style={{ background: "hsl(var(--primary))" }}
+                  variant="green"
+                  className="rounded-k-pill min-h-12 px-4 k-caption font-extrabold"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5" aria-hidden />
                   {PUBLISH_LABEL[lang]}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
             {loading ? (
-              <div className="text-center py-12 text-muted-foreground text-sm">A carregar…</div>
+              <div className="k-body-sm text-center py-12 text-k-ink-muted">A carregar…</div>
             ) : visiblePosts.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <p className="font-bold">
+              <div className="text-center py-12 text-k-ink-muted">
+                <p className="k-body font-bold text-k-ink">
                   {tab === "tribo" ? "Ainda não segues ninguém." : "Ainda não há publicações."}
                 </p>
-                <p className="text-sm mt-1">
+                <p className="k-body-sm mt-1">
                   {tab === "tribo"
                     ? "Adiciona amigos no Ranking para veres o que partilham."
                     : "Sê o primeiro a partilhar algo com a comunidade."}
@@ -513,7 +544,7 @@ const CommunityFeed = () => {
       {tab === "ranking" && (
         <div className="space-y-2">
           {ranking.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground text-sm">
+            <div className="k-body-sm text-center py-12 text-k-ink-muted">
               O ranking aparece assim que os utilizadores ganharem XP.
             </div>
           ) : (
@@ -525,62 +556,62 @@ const CommunityFeed = () => {
               return (
                 <div
                   key={r.user_id}
-                  className="flex items-center gap-3 rounded-2xl px-4 py-3"
-                  style={{
-                    background: isMe ? "hsl(var(--primary) / 0.08)" : "hsl(var(--card))",
-                    border: `2px solid ${isMe ? "hsl(var(--primary) / 0.4)" : "hsl(var(--border))"}`,
-                  }}
+                  className={cn(
+                    "flex items-center gap-3 rounded-k-lg px-4 py-3 border-2",
+                    isMe
+                      ? "bg-k-red-50 border-k-red-500 shadow-[0_3px_0_hsl(var(--k-red-700))]"
+                      : "bg-k-surface border-k-line shadow-[0_3px_0_hsl(var(--k-line))]",
+                  )}
                 >
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-sm"
-                    style={{
-                      background:
-                        i === 0 ? "#FBBD12" : i === 1 ? "#C0C0C0" : i === 2 ? "#CD7F32" : "hsl(var(--muted))",
-                      color: i < 3 ? "#fff" : "hsl(var(--muted-foreground))",
-                    }}
+                    className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-sm border-2 border-k-line flex-shrink-0",
+                      i === 0
+                        ? "bg-k-yellow-500 text-k-yellow-800"
+                        : i === 2
+                          ? "bg-k-brown-50 text-k-brown-700"
+                          : "bg-k-sunken text-k-ink-muted",
+                    )}
                   >
                     {i + 1}
                   </div>
                   {r.avatar_url ? (
                     <img src={r.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
                   ) : (
-                    <div
-                      className="w-8 h-8 rounded-full grid place-items-center text-white font-extrabold text-xs"
-                      style={{ background: "hsl(var(--primary))" }}
-                    >
+                    <div className="w-8 h-8 rounded-full grid place-items-center bg-k-red-600 text-white font-extrabold text-xs border-2 border-k-red-700">
                       {(r.nome ?? "K")[0]?.toUpperCase()}
                     </div>
                   )}
-                  <span className="flex-1 min-w-0 font-extrabold text-foreground flex items-center gap-1.5 truncate">
+                  <span className="flex-1 min-w-0 k-body-sm font-extrabold text-k-ink flex items-center gap-1.5 truncate">
                     <span className="truncate">{r.nome ?? "Kwendian"}</span>
-                    {i === 0 && <Crown className="w-4 h-4 flex-shrink-0" style={{ color: "#FBBD12" }} fill="#FBBD12" />}
+                    {i === 0 && <Crown className="w-4 h-4 flex-shrink-0 text-k-yellow-700" fill="currentColor" aria-hidden />}
                   </span>
-                  <span className="text-sm font-bold text-muted-foreground">{r.xp} XP</span>
+                  <span className="k-body-sm font-bold text-k-ink-muted whitespace-nowrap">{r.xp} XP</span>
                   {!isMe && (
                     isFriend ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-primary">
-                        <Check className="w-3.5 h-3.5" /> Amigo
+                      <span className="inline-flex items-center gap-1 k-caption font-extrabold text-k-green-700 whitespace-nowrap">
+                        <Check className="w-3.5 h-3.5" aria-hidden /> Amigo
                       </span>
                     ) : wantsMe ? (
-                      <button
+                      <Button
                         onClick={() => aceitar(r.user_id)}
-                        className="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white"
-                        style={{ background: "hsl(var(--primary))" }}
+                        variant="green"
+                        className="min-h-12 px-3 rounded-k-pill k-caption"
                       >
                         Aceitar
-                      </button>
+                      </Button>
                     ) : isPending ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-muted-foreground">
-                        <Clock className="w-3.5 h-3.5" /> Enviado
+                      <span className="inline-flex items-center gap-1 k-caption font-extrabold text-k-ink-muted whitespace-nowrap">
+                        <Clock className="w-3.5 h-3.5" aria-hidden /> Enviado
                       </span>
                     ) : (
-                      <button
+                      <Button
                         onClick={() => seguir(r.user_id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border-2"
-                        style={{ borderColor: "hsl(var(--primary))", color: "hsl(var(--primary))" }}
+                        variant="secondary"
+                        className="min-h-12 px-3 rounded-k-pill k-caption"
                       >
-                        <UserPlus className="w-3.5 h-3.5" /> Seguir
-                      </button>
+                        <UserPlus className="w-3.5 h-3.5" aria-hidden /> Seguir
+                      </Button>
                     )
                   )}
                 </div>
@@ -616,18 +647,16 @@ const PostCard = ({
   onDraft: (v: string) => void;
   onSubmitComment: () => void;
 }) => {
+  const reduced = useReducedMotion();
   const [pickerOpen, setPickerOpen] = useState(false);
   const total = Object.values(reactions).reduce((a, b) => a + b, 0);
-  const active = myReaction ? REACTIONS.find((r) => r.key === myReaction)!.emoji : null;
+  const active = myReaction ? REACTIONS.find((r) => r.key === myReaction)! : null;
   const nome = post.author?.nome ?? "Kwendian";
 
   return (
-    <article className="rounded-2xl border-2 border-border bg-card p-4">
+    <article className="rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] p-4">
       <header className="flex items-center gap-3 mb-2">
-        <div
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white font-extrabold text-sm overflow-hidden"
-          style={{ background: "hsl(var(--primary))" }}
-        >
+        <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-extrabold text-sm overflow-hidden bg-k-red-600 border-2 border-k-red-700">
           {post.author?.avatar_url ? (
             <img src={post.author.avatar_url} alt="" className="w-full h-full object-cover" />
           ) : (
@@ -635,31 +664,36 @@ const PostCard = ({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-extrabold text-foreground text-sm">{nome}</div>
-          <div
-            className="inline-flex items-center gap-1 text-[11px] font-bold mt-0.5"
-            style={{ color: "hsl(var(--primary))" }}
-          >
-            <Trophy className="w-3 h-3" />
+          <div className="font-extrabold text-k-ink text-sm">{nome}</div>
+          <div className="inline-flex items-center gap-1 k-caption font-bold mt-0.5 text-k-red-700">
+            <Trophy className="w-3 h-3" aria-hidden />
             Kwendi
           </div>
         </div>
       </header>
-      <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{post.text}</p>
+      <p className="k-body-sm text-k-ink leading-relaxed whitespace-pre-wrap">{post.text}</p>
       {post.image_url && (
-        <img src={post.image_url} alt="" className="w-full mt-3 rounded-xl object-cover max-h-80" />
+        <img src={post.image_url} alt="" className="w-full mt-3 rounded-k-md object-cover max-h-80 border-2 border-k-line" />
       )}
-      <footer className="flex items-center gap-4 mt-3 pt-3 border-t border-border">
+      <footer className="flex items-center gap-4 mt-3 pt-3 border-t-2 border-k-line">
         <div className="relative">
           <button
             onClick={() => setPickerOpen((v) => !v)}
-            className="flex items-center gap-1.5 px-2 py-1 -ml-2 rounded-full text-xs font-bold transition-colors"
-            style={{
-              background: myReaction ? "hsl(var(--primary) / 0.1)" : "transparent",
-              color: myReaction ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
-            }}
+            aria-expanded={pickerOpen}
+            aria-label="Reacções"
+            className={cn(
+              "flex min-h-12 items-center gap-1.5 px-3 -ml-3 rounded-k-pill text-xs font-bold transition-colors duration-kfast",
+              focusRing,
+              myReaction
+                ? "bg-k-red-50 text-k-red-700"
+                : "text-k-ink-muted hover:bg-k-sunken hover:text-k-ink",
+            )}
           >
-            {active ? <span className="text-base leading-none">{active}</span> : <Flame className="w-4 h-4" />}
+            {active ? (
+              <active.Icon className={cn("w-4 h-4", active.tone)} aria-hidden />
+            ) : (
+              <Flame className="w-4 h-4" aria-hidden />
+            )}
             {total}
           </button>
           <AnimatePresence>
@@ -667,11 +701,11 @@ const PostCard = ({
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setPickerOpen(false)} />
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.7, y: 8 }}
+                  initial={reduced ? false : { opacity: 0, scale: 0.7, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.7, y: 8 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7, y: 8 }}
                   transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                  className="absolute bottom-full left-0 mb-2 z-20 flex items-center gap-1 rounded-full border-2 border-border bg-card shadow-lg px-2 py-1.5"
+                  className="absolute bottom-full left-0 mb-2 z-20 flex items-center gap-1 rounded-k-pill border-2 border-k-line bg-k-surface shadow-k-overlay px-2 py-1.5"
                 >
                   {REACTIONS.map((r) => {
                     const isActive = myReaction === r.key;
@@ -679,17 +713,19 @@ const PostCard = ({
                       <button
                         key={r.key}
                         title={r.label}
+                        aria-label={r.label}
+                        aria-pressed={isActive}
                         onClick={() => {
                           onReact(r.key);
                           setPickerOpen(false);
                         }}
-                        className="text-xl leading-none p-1 rounded-full transition-transform hover:scale-125"
-                        style={{
-                          background: isActive ? "hsl(var(--primary) / 0.15)" : "transparent",
-                          transform: isActive ? "scale(1.1)" : undefined,
-                        }}
+                        className={cn(
+                          "w-12 h-12 grid place-items-center rounded-k-pill transition-transform duration-kfast",
+                          focusRing,
+                          isActive ? "bg-k-red-50 scale-105" : "hover:bg-k-sunken hover:scale-110",
+                        )}
                       >
-                        {r.emoji}
+                        <r.Icon className={cn("w-6 h-6", r.tone)} aria-hidden />
                       </button>
                     );
                   })}
@@ -700,40 +736,41 @@ const PostCard = ({
         </div>
         <button
           onClick={onToggleComments}
-          className="flex items-center gap-1.5 text-xs font-bold transition-colors"
-          style={{ color: showComments ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))" }}
+          aria-expanded={showComments}
+          className={cn(
+            "flex min-h-12 items-center gap-1.5 px-2 rounded-k-pill text-xs font-bold transition-colors duration-kfast",
+            focusRing,
+            showComments ? "text-k-red-700" : "text-k-ink-muted hover:text-k-ink",
+          )}
         >
-          <MessageCircle className="w-4 h-4" />
+          <MessageCircle className="w-4 h-4" aria-hidden />
           {comments.length}
         </button>
       </footer>
       <AnimatePresence initial={false}>
         {showComments && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
+            initial={reduced ? false : { height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="mt-3 pt-3 border-t border-border space-y-2">
+            <div className="mt-3 pt-3 border-t-2 border-k-line space-y-2">
               {comments.map((c) => {
                 const cn = c.author?.nome ?? "Kwendian";
                 return (
                   <div key={c.id} className="flex items-start gap-2">
-                    <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-white font-extrabold text-[11px] flex-shrink-0 overflow-hidden"
-                      style={{ background: "hsl(var(--primary))" }}
-                    >
+                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-white font-extrabold text-xs flex-shrink-0 overflow-hidden bg-k-red-600">
                       {c.author?.avatar_url ? (
                         <img src={c.author.avatar_url} alt="" className="w-full h-full object-cover" />
                       ) : (
                         cn[0]?.toUpperCase()
                       )}
                     </div>
-                    <div className="flex-1 min-w-0 bg-secondary/60 rounded-2xl px-3 py-1.5">
-                      <div className="text-[11px] font-extrabold text-foreground">{cn}</div>
-                      <p className="text-xs text-foreground leading-snug break-words">{c.text}</p>
+                    <div className="flex-1 min-w-0 bg-k-sunken border border-k-line rounded-k-md px-3 py-1.5">
+                      <div className="k-caption font-extrabold text-k-ink">{cn}</div>
+                      <p className="k-body-sm text-k-ink leading-snug break-words">{c.text}</p>
                     </div>
                   </div>
                 );
@@ -751,18 +788,21 @@ const PostCard = ({
                   }}
                   maxLength={200}
                   placeholder="Escreve um comentário…"
-                  className="flex-1 min-w-0 bg-secondary/60 rounded-full px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none"
+                  className="flex-1 min-w-0 min-h-12 bg-k-sunken border-2 border-k-line rounded-k-pill px-3 text-sm text-k-ink placeholder:text-k-ink-subtle outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
                 />
                 <button
                   onClick={onSubmitComment}
                   disabled={!draft.trim()}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white disabled:opacity-40 flex-shrink-0"
-                  style={{ background: "hsl(var(--primary))" }}
+                  aria-label="Enviar comentário"
+                  className={cn(
+                    "w-12 h-12 rounded-k-pill flex items-center justify-center text-white border-2 border-k-red-700 bg-k-red-600 shadow-[0_3px_0_hsl(var(--k-red-700))] disabled:opacity-45 disabled:shadow-none flex-shrink-0 transition-transform active:translate-y-0.5 motion-reduce:transition-none motion-reduce:active:translate-y-0",
+                    focusRing,
+                  )}
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-4 h-4" aria-hidden />
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground pl-9">
+              <p className="k-caption text-k-ink-muted pl-9">
                 A IA Kwendi revê comentários antes de publicar.
               </p>
             </div>

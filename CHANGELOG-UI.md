@@ -430,3 +430,10 @@ Not changed on Home
 - `PasswordInput`: token colours for the strength meter, deeper text colours for AA, 48 dp show/hide button with focus ring.
 - `SocialAuthButtons`: token 3D buttons, 48 dp targets, focus rings and `motion-reduce` spinner. Brand logo SVGs keep their colours.
 - No emoji or legacy classes remain in these files. Copy, data, routes and logic did not change.
+
+## Chat screens — CommunityFeed, KwendiChatScreen, KwendiIaFloating (done)
+
+- `CommunityFeed`: tokens only, chunky 3D cards and pill buttons with focus rings and 48 dp targets. Language chips show ISO code tiles (PT, GB, FR) in place of flag emoji. The five reactions use lucide icons (Frown, Heart, CircleCheck, CircleX, Laugh) in place of emoji; the reaction picker buttons are 48 dp and carry an `aria-label`. Ranking medals use tokens (yellow, brown, sunken) and the follow/accept actions use `Button`. Reduced motion covers the reaction picker, comment panel and subtab indicator.
+- `KwendiChatScreen`: tokens only, 48 dp 3D back button, token icon plate, `k-h1` title, `k-paper-grain` shell and reduced motion for the entrance.
+- `KwendiIaFloating`: tokens only. FAB and send button use token 3D red, the BETA badge uses yellow tokens, the beta banner uses yellow tokens with `FlaskConical` (no test-tube emoji), the empty state drops the flag emoji, message bubbles use token colours, the close button is 48 dp and the input uses `input-duo`. Reduced motion covers the panel slide, FAB scale, tap and smooth scroll.
+- No emoji or legacy classes remain in these files (only token `hsl(var(--k-*))` shadows, same as `Button`). Copy, data, routes and logic did not change.

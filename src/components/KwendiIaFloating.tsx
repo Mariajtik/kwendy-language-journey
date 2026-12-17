@@ -3,16 +3,21 @@
  * Streaming de texto puro via edge function `kwendi-ia-beta`.
  */
 import { useEffect, useRef, useState } from "react";
-import { MessageSquare, Send, X, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { FlaskConical, MessageSquare, Send, X, Sparkles } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper";
+
 export default function KwendiIaFloating() {
   const { user, session, isStealth } = useAuth();
+  const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -20,8 +25,11 @@ export default function KwendiIaFloating() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, open]);
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [msgs, open, reduced]);
 
   // Ocultar em modo furtivo para poupar quota Gemini.
   if (!user || isStealth) return null;
@@ -78,25 +86,25 @@ export default function KwendiIaFloating() {
       {/* FAB */}
       <motion.button
         onClick={() => setOpen(true)}
-        initial={{ scale: 0 }}
+        initial={reduced ? false : { scale: 0 }}
         animate={{ scale: 1 }}
-        whileTap={{ scale: 0.92 }}
-        className="fixed z-40 rounded-full shadow-xl flex items-center justify-center"
+        whileTap={reduced ? undefined : { scale: 0.92 }}
+        className={cn(
+          "fixed z-40 rounded-k-pill flex items-center justify-center",
+          "bg-k-red-600 text-white border-2 border-k-red-700 shadow-[0_4px_0_hsl(var(--k-red-700))]",
+          "active:translate-y-1 active:shadow-none motion-reduce:active:translate-y-0",
+          focusRing,
+        )}
         style={{
           bottom: "calc(env(safe-area-inset-bottom, 0px) + 92px)",
           right: 18,
           width: 60,
           height: 60,
-          background: "hsl(var(--kwendi-red))",
-          color: "white",
         }}
         aria-label="Abrir Kwendi IA (beta)"
       >
-        <MessageSquare className="w-6 h-6" strokeWidth={2.5} />
-        <span
-          className="absolute -top-1 -right-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full"
-          style={{ background: "hsl(var(--kwendi-gold, 45 96% 55%))", color: "#000" }}
-        >
+        <MessageSquare className="w-6 h-6" strokeWidth={2.5} aria-hidden />
+        <span className="absolute -top-1 -right-1 k-overline font-extrabold px-1.5 py-0.5 rounded-k-pill border border-k-line bg-k-yellow-500 text-k-yellow-800">
           BETA
         </span>
       </motion.button>
@@ -105,63 +113,65 @@ export default function KwendiIaFloating() {
         {open && (
           <>
             <motion.div
-              className="fixed inset-0 bg-black/40 z-50"
-              initial={{ opacity: 0 }}
+              className="fixed inset-0 bg-k-scrim/60 z-50"
+              initial={reduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
             />
             <motion.div
-              className="fixed inset-x-0 bottom-0 z-50 bg-background rounded-t-3xl shadow-2xl flex flex-col"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Kwendi IA (beta)"
+              className="fixed inset-x-0 bottom-0 z-50 bg-k-paper rounded-t-k-lg border-t-2 border-x-2 border-k-line shadow-k-overlay flex flex-col"
               style={{ maxHeight: "80dvh", height: "80dvh" }}
-              initial={{ y: "100%" }}
+              initial={reduced ? false : { y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
+              exit={reduced ? { opacity: 0 } : { y: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
-              <div className="flex items-center justify-between px-4 py-3 border-b">
+              <div className="flex items-center justify-between px-4 py-3 border-b-2 border-k-line">
                 <div className="flex items-center gap-2">
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center"
-                    style={{ background: "hsl(var(--kwendi-red) / 0.12)", color: "hsl(var(--kwendi-red))" }}
-                  >
-                    <Sparkles className="w-5 h-5" />
+                  <div className="w-9 h-9 rounded-k-md flex items-center justify-center border-2 border-k-line bg-k-red-50 text-k-red-700">
+                    <Sparkles className="w-5 h-5" aria-hidden />
                   </div>
                   <div>
-                    <p className="text-sm font-extrabold leading-tight">Kwendi IA</p>
-                    <p className="text-[10px] text-muted-foreground">Powered by Gemini · Beta</p>
+                    <p className="k-h3 text-k-ink leading-tight">Kwendi IA</p>
+                    <p className="k-caption text-k-ink-muted">Powered by Gemini · Beta</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
-                  className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-muted"
+                  className={cn(
+                    "w-12 h-12 rounded-k-pill flex items-center justify-center text-k-ink-muted hover:bg-k-sunken hover:text-k-ink",
+                    focusRing,
+                  )}
                   aria-label="Fechar"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" strokeWidth={2.5} aria-hidden />
                 </button>
               </div>
 
-              <div
-                className="px-4 py-2 text-[11px] text-center"
-                style={{ background: "hsl(45 96% 90%)", color: "hsl(30 60% 25%)" }}
-              >
-                🧪 Versão beta — as respostas podem conter erros.
+              <div className="px-4 py-2 flex items-center justify-center gap-2 k-caption font-bold bg-k-yellow-50 text-k-yellow-800 border-b border-k-line">
+                <FlaskConical className="w-4 h-4 flex-shrink-0" aria-hidden />
+                Versão beta — as respostas podem conter erros.
               </div>
 
               <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
                 {msgs.length === 0 && (
-                  <div className="text-center text-sm text-muted-foreground py-8">
-                    Olá! Sou o Kwendi. Pergunta-me algo sobre Umbundu ou Angola. 🇦🇴
+                  <div className="k-body-sm text-center text-k-ink-muted py-8">
+                    Olá! Sou o Kwendi. Pergunta-me algo sobre Umbundu ou Angola.
                   </div>
                 )}
                 {msgs.map((m, i) => (
                   <div
                     key={i}
-                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap ${
+                    className={cn(
+                      "max-w-[85%] rounded-k-md px-3 py-2 k-body-sm whitespace-pre-wrap border-2",
                       m.role === "user"
-                        ? "ml-auto bg-primary text-primary-foreground"
-                        : "bg-muted"
-                    }`}
+                        ? "ml-auto bg-k-red-600 text-white border-k-red-700"
+                        : "bg-k-surface text-k-ink border-k-line",
+                    )}
                   >
                     {m.content || (busy && i === msgs.length - 1 ? "…" : "")}
                   </div>
@@ -173,7 +183,7 @@ export default function KwendiIaFloating() {
                   e.preventDefault();
                   enviar();
                 }}
-                className="flex items-center gap-2 p-3 border-t"
+                className="flex items-center gap-2 p-3 border-t-2 border-k-line"
                 style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}
               >
                 <input
@@ -181,16 +191,21 @@ export default function KwendiIaFloating() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Escreve a tua pergunta…"
                   disabled={busy}
-                  className="flex-1 rounded-full border px-4 py-2 text-sm bg-background outline-none focus:ring-2 focus:ring-primary"
+                  aria-label="Mensagem para o Kwendi IA"
+                  className="input-duo flex-1"
                 />
                 <button
                   type="submit"
                   disabled={busy || !input.trim()}
-                  className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-50"
-                  style={{ background: "hsl(var(--kwendi-red))", color: "white" }}
                   aria-label="Enviar"
+                  className={cn(
+                    "w-12 h-12 rounded-k-pill flex items-center justify-center flex-shrink-0",
+                    "bg-k-red-600 text-white border-2 border-k-red-700 shadow-[0_3px_0_hsl(var(--k-red-700))]",
+                    "active:translate-y-0.5 active:shadow-none disabled:opacity-45 disabled:shadow-none motion-reduce:active:translate-y-0",
+                    focusRing,
+                  )}
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4" aria-hidden />
                 </button>
               </form>
             </motion.div>
