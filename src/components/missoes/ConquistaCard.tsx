@@ -50,8 +50,8 @@ const ConquistaCard = ({ conquista, onClick }: Props) => {
         </motion.span>
       )}
 
-      <div className="relative">
-        {pronta && !reduce && (
+      <div className="relative grid aspect-[88/95] w-[4.5rem] place-items-center">
+        {pronta && !reduce ? (
           <motion.span
             aria-hidden
             className="absolute inset-[-0.35rem] rounded-k-pill"
@@ -62,33 +62,31 @@ const ConquistaCard = ({ conquista, onClick }: Props) => {
             animate={{ scale: [1, 1.18, 1], opacity: [0.55, 1, 0.55] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           />
+        ) : (
+          <span
+            aria-hidden
+            className="absolute inset-[-0.25rem] rounded-k-pill"
+            style={{
+              background: `radial-gradient(circle, hsl(${cor} / ${desbloqueada ? 0.22 : 0.16}), transparent 72%)`,
+            }}
+          />
         )}
-        <div
-          className="relative grid h-20 w-[4.5rem] place-items-center rounded-k-lg"
+        <motion.div
+          className="relative grid h-full w-full place-items-center"
+          animate={pronta && !reduce ? { y: [0, -3, 0] } : undefined}
+          transition={
+            pronta && !reduce
+              ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+              : undefined
+          }
           style={{
-            background: desbloqueada ? `hsl(${cor} / 0.16)` : `hsl(${cor} / 0.10)`,
-            boxShadow: desbloqueada
-              ? `0 3px 0 hsl(${cor} / 0.45)`
-              : `inset 0 0 0 2px hsl(${cor} / 0.38)`,
+            filter: desbloqueada
+              ? `drop-shadow(0 3px 5px hsl(${cor} / 0.4))`
+              : "drop-shadow(0 2px 3px hsl(var(--k-scrim) / 0.16))",
           }}
         >
-          <motion.div
-            className="grid h-full w-full place-items-center"
-            animate={pronta && !reduce ? { y: [0, -3, 0] } : undefined}
-            transition={
-              pronta && !reduce
-                ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
-                : undefined
-            }
-            style={{
-              filter: desbloqueada
-                ? `drop-shadow(0 3px 5px hsl(${cor} / 0.4))`
-                : "drop-shadow(0 2px 3px hsl(var(--k-scrim) / 0.16))",
-            }}
-          >
-            <BadgeStar cor={badge} locked={!desbloqueada} className="h-full w-full" />
-          </motion.div>
-        </div>
+          <BadgeStar cor={badge} locked={!desbloqueada} className="h-full w-full" />
+        </motion.div>
       </div>
 
       {!desbloqueada && (

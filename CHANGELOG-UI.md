@@ -565,3 +565,10 @@ Not changed on Home
 - `MissoesScreen`: o avatar do balão de fala passou a usar `src/assets/characters/suzana.jpg.asset.json` (Avó Suzana), no lugar do mascote Soba. O balão e a base 3D mantêm-se.
 - `ConquistaCard`: o suporte da medalha passou de círculo de 72×72 px com `p-1.5` para uma moldura de 72×80 px (`h-20 w-[4.5rem]`, `rounded-k-lg`) na proporção natural das medalhas 3D (87×96 px), sem padding. A medalha deixa de encolher e de cortar a sombra.
 - Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram; não visto no browser.
+
+## Conquistas — medalhas livres na proporção natural (done)
+
+- Verificado no browser (`/missoes` → Conquistas): a moldura retangular apertada tocava e cortava os cantos das medalhas 3D.
+- `ConquistaCard`: a moldura foi removida. Cada medalha fica livre num contentor `aspect-[88/95] w-[4.5rem]` (72×77,7 px, a proporção natural 88×95), sem padding e sem recorte. O brilho da categoria passa a um halo radial suave atrás da medalha; o halo dourado pulsante das prontas a resgatar mantém-se.
+- Alinhamento confirmado no browser: o centro da medalha, da barra e do título coincide em todos os cartões (x = 91,3 px na primeira coluna).
+- Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram.
