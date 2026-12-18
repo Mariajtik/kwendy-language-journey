@@ -3,7 +3,8 @@
  */
 import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { X, Quote } from "lucide-react";
+import { X } from "lucide-react";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
 import { useMissoes } from "@/hooks/useMissoes";
 import { setSaldo, getSaldo } from "@/hooks/useSaldo";
@@ -147,11 +148,7 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
               border: `2px solid hsl(var(${cat.token}) / 0.3)`,
             }}
           >
-            <Quote
-              className="w-5 h-5 flex-shrink-0 mt-0.5"
-              style={{ color: tinta }}
-              aria-hidden
-            />
+            <KwendiIcon name="aspas" className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p
               className="k-h3 italic leading-snug"
               style={{ color: tinta }}

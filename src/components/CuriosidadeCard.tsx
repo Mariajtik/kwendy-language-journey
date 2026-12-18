@@ -1,46 +1,25 @@
 /**
  * CuriosidadeCard — card premium para a grid de Curiosidades.
  */
-import type { ComponentType } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import KwendiIcon from "@/components/icons/KwendiIcon";
-import {
-  Trees,
-  Crown,
-  Sparkles,
-  Rabbit,
-  Flower2,
-  UtensilsCrossed,
-  BookOpen,
-  Scissors,
-  Languages,
-  Mountain,
-  TreePine,
-  Waves,
-  TreeDeciduous,
-  type LucideIcon,
-} from "lucide-react";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { CATEGORIAS, type Curiosidade } from "@/data/curiosidades";
 import { cn } from "@/lib/utils";
 
-const PensadorIcon = ({ className }: { className?: string; strokeWidth?: number }) => (
-  <KwendiIcon name="pensador" className={className} />
-);
-
-const ICON_MAP: Record<string, ComponentType<{ className?: string; strokeWidth?: number }> | LucideIcon> = {
-  imbondeiro: Trees,
-  nzinga: Crown,
-  pensador: PensadorIcon,
-  palanca: Rabbit,
-  welwitschia: Flower2,
-  mufete: UtensilsCrossed,
-  "agostinho-neto": BookOpen,
-  nontombi: Scissors,
-  umbundu: Languages,
-  tundavala: Mountain,
-  maiombe: TreePine,
-  kalandula: Waves,
-  mussivi: TreeDeciduous,
+const ICON_MAP: Record<string, KwendiIconName> = {
+  imbondeiro: "imbondeiro",
+  nzinga: "nzinga",
+  pensador: "pensador",
+  palanca: "palanca",
+  welwitschia: "welwitschia",
+  mufete: "mufete",
+  "agostinho-neto": "agostinhoNeto",
+  nontombi: "nontombi",
+  umbundu: "umbundu",
+  tundavala: "tundavala",
+  maiombe: "maiombe",
+  kalandula: "kalandula",
+  mussivi: "mussivi",
 };
 
 interface Props {
@@ -51,7 +30,7 @@ interface Props {
 const CuriosidadeCard = ({ item, onOpen }: Props) => {
   const reduced = useReducedMotion();
   const cat = CATEGORIAS[item.categoria];
-  const Icon = ICON_MAP[item.id] ?? Sparkles;
+  const iconName = ICON_MAP[item.id] ?? "estrela";
   const color = `hsl(var(${cat.token}))`;
   const tinta = `hsl(var(${cat.tinta}))`;
 
@@ -74,11 +53,10 @@ const CuriosidadeCard = ({ item, onOpen }: Props) => {
           background: `linear-gradient(135deg, ${color} 0%, hsl(var(${cat.token}) / 0.6) 100%)`,
         }}
       >
-        {/* Camada base: gradiente + ícone (revelado em hover) */}
-        <Icon
-          className="absolute -right-4 -bottom-4 w-40 h-40 pointer-events-none text-k-surface/35"
-          strokeWidth={1.5}
-          aria-hidden
+        {/* Camada base: gradiente + arte (revelada em hover) */}
+        <KwendiIcon
+          name={iconName}
+          className="pointer-events-none absolute -right-2 -bottom-2 h-36 w-36 opacity-90 drop-shadow-md"
         />
         {/* Camada de foto — desvanece no hover para revelar o gradiente */}
         {item.imagem && (

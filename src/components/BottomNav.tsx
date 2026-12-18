@@ -9,7 +9,6 @@
  */
 
 import { useNavigate } from "react-router-dom";
-import { Compass, type LucideIcon } from "lucide-react";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +17,7 @@ export type BottomNavKey = "home" | "chest" | "curious" | "book" | "user";
 type NavItem = {
   key: BottomNavKey;
   label: string;
-  icon: KwendiIconName | LucideIcon;
+  icon: KwendiIconName;
   activeIcon?: KwendiIconName;
   route: string;
 };
@@ -27,7 +26,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Início", icon: "home", route: "/home" },
   { key: "chest", label: "Missões", icon: "bau", route: "/missoes" },
-  { key: "curious", label: "Curiosidades", icon: Compass, route: "/curiosidades" },
+  { key: "curious", label: "Curiosidades", icon: "bussola", route: "/curiosidades" },
   { key: "book", label: "Histórias", icon: "livro", route: "/historias" },
   { key: "user", label: "Perfil", icon: "perfilSemCoroa", activeIcon: "perfilComCoroa", route: "/profile" },
 ];
@@ -48,7 +47,6 @@ const BottomNav = ({ active }: BottomNavProps) => {
         <div className="flex items-stretch justify-around border-t border-k-line bg-k-surface px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
           {NAV_ITEMS.map((item) => {
             const isActive = active === item.key;
-            const Icon = typeof item.icon === "string" ? null : item.icon;
             return (
               <button
                 key={item.key}
@@ -69,23 +67,14 @@ const BottomNav = ({ active }: BottomNavProps) => {
                     isActive ? "bg-k-red-600" : "bg-transparent",
                   )}
                 />
-                {Icon ? (
-                  <Icon
-                    className="h-6 w-6"
-                    style={{ opacity: isActive ? 1 : 0.72 }}
-                    strokeWidth={2.5}
-                    aria-hidden
-                  />
-                ) : (
-                  <KwendiIcon
-                    name={isActive && item.activeIcon ? item.activeIcon : (item.icon as KwendiIconName)}
-                    style={{
-                      height: item.key === "user" ? 26 : 24,
-                      width: "auto",
-                      opacity: isActive ? 1 : 0.72,
-                    }}
-                  />
-                )}
+                <KwendiIcon
+                  name={isActive && item.activeIcon ? item.activeIcon : item.icon}
+                  style={{
+                    height: item.key === "user" ? 26 : 24,
+                    width: "auto",
+                    opacity: isActive ? 1 : 0.72,
+                  }}
+                />
                 <span
                   className={cn(
                     "max-w-full truncate text-center text-xs leading-4",

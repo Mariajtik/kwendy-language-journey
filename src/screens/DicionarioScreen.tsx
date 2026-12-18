@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
-  Search,
   Mic,
   Volume2,
   Bookmark,
@@ -171,7 +170,7 @@ const DicionarioScreen = () => {
 
         {/* Search bar grande */}
         <div className="flex items-center gap-2 rounded-k-lg border-2 border-k-line bg-k-surface px-3 py-2 shadow-[0_4px_0_hsl(var(--k-line))]">
-          <Search className="h-5 w-5 flex-shrink-0 text-k-ink-subtle" aria-hidden />
+          <KwendiIcon name="lupa" className="h-5 w-5 flex-shrink-0" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}

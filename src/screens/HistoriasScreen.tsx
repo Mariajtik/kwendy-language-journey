@@ -3,9 +3,10 @@
  * Lista cards de cada história. Clique abre o detalhe.
  */
 import { motion, useReducedMotion } from "framer-motion";
-import { Lock, Clock, MapPin, Sparkles } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import { HISTORIAS } from "@/data/historias";
 import { ITENS_LOJA, type ItemId } from "@/data/loja";
@@ -97,13 +98,13 @@ const HistoriasScreen = () => {
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 k-caption text-k-ink-muted">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-4 w-4" aria-hidden /> {h.regiao}
+                    <KwendiIcon name="mapa" className="h-4 w-4" /> {h.regiao}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="h-4 w-4" aria-hidden /> {h.duracaoMin} min
+                    <KwendiIcon name="relogio" className="h-4 w-4" /> {h.duracaoMin} min
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Sparkles className="h-4 w-4" aria-hidden /> {h.nivel}
+                    <KwendiIcon name="estrela" className="h-4 w-4" /> {h.nivel}
                   </span>
                 </div>
               </div>

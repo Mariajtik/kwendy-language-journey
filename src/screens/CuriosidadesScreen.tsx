@@ -3,8 +3,8 @@
  */
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Search } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import CuriosidadeCard from "@/components/CuriosidadeCard";
 import CuriosidadeModal from "@/components/CuriosidadeModal";
 import {
@@ -74,7 +74,7 @@ const CuriosidadesScreen = () => {
 
         {/* Search */}
         <div className="relative mt-5">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-k-ink-muted" aria-hidden />
+          <KwendiIcon name="lupa" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}

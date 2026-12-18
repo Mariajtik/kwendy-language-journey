@@ -11,15 +11,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Share2,
   Settings,
-  Calendar,
   ChevronRight,
   User as UserIcon,
   Plus,
   Lock,
-  Crown,
-  Search,
-  NotebookPen,
-  BookOpen,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -27,7 +22,7 @@ import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
 import CommunityFeed from "@/components/CommunityFeed";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
-import KwendiIcon from "@/components/icons/KwendiIcon";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { useSaldo } from "@/hooks/useSaldo";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useMissoes } from "@/hooks/useMissoes";
@@ -180,10 +175,10 @@ const ProfileScreen = () => {
 
   const progressPct = (profile.moduleProgress.current / profile.moduleProgress.total) * 100;
 
-  const maisLinks = [
-    { label: t("profile.dicionario", "Dicionário"), icon: Search, route: "/dicionario" },
-    { label: t("profile.caderno", "Caderno"), icon: NotebookPen, route: "/secao/caderno" },
-    { label: t("profile.alfabeto", "Alfabeto"), icon: BookOpen, route: "/secao/alfabeto" },
+  const maisLinks: { label: string; icone: KwendiIconName; route: string }[] = [
+    { label: t("profile.dicionario", "Dicionário"), icone: "lupa", route: "/dicionario" },
+    { label: t("profile.caderno", "Caderno"), icone: "caderno", route: "/secao/caderno" },
+    { label: t("profile.alfabeto", "Alfabeto"), icone: "livro", route: "/secao/alfabeto" },
   ];
 
   return (
@@ -223,7 +218,7 @@ const ProfileScreen = () => {
                         className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
                         title={t("profile.membroPremiumTitle", "Membro Premium (degustação)")}
                       >
-                        <Crown className="h-3.5 w-3.5" aria-hidden />
+                        <KwendiIcon name="coroa" className="h-4 w-4" />
                         {t("profile.premium", "Premium")}
                       </span>
                     )}
@@ -269,7 +264,7 @@ const ProfileScreen = () => {
                   className="inline-flex shrink-0 items-center gap-1 rounded-k-pill bg-k-yellow-50 px-2 py-0.5 k-caption text-k-yellow-700"
                   title={t("profile.membroPremiumTitle", "Membro Premium (degustação)")}
                 >
-                  <Crown className="h-3.5 w-3.5" aria-hidden />
+                  <KwendiIcon name="coroa" className="h-4 w-4" />
                   {t("profile.premium", "Premium")}
                 </span>
               )}
@@ -371,7 +366,7 @@ const ProfileScreen = () => {
             <Card tone="flat" className="px-4">
               <InfoRow icon={<UserIcon className="h-4 w-4 text-k-ink-muted" strokeWidth={2.5} aria-hidden />} label={t("profile.nome", "Nome")} value={profile.username} />
               <InfoRow icon={<Diamond className="h-4 w-4" />} label={t("profile.diamantes", "Diamantes")} value={profile.diamonds.toLocaleString()} />
-              <InfoRow icon={<Calendar className="h-4 w-4 text-k-ink-muted" strokeWidth={2.5} aria-hidden />} label={t("profile.membroDesde", "Membro desde")} value={profile.memberSinceKey} last />
+              <InfoRow icon={<KwendiIcon name="calendario" className="h-4 w-4" />} label={t("profile.membroDesde", "Membro desde")} value={profile.memberSinceKey} last />
             </Card>
 
             {/* Seguir / Seguindo */}
@@ -517,14 +512,14 @@ const ProfileScreen = () => {
             <section>
               <h2 className="k-h3 mb-3 text-k-ink">{t("profile.mais", "Mais")}</h2>
               <Card tone="flat" className="overflow-hidden divide-y divide-k-line">
-                {maisLinks.map(({ label, icon: Icon, route }) => (
+                {maisLinks.map(({ label, icone, route }) => (
                   <button
                     key={route}
                     type="button"
                     onClick={() => navigate(route)}
                     className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-kfast hover:bg-k-paper focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset"
                   >
-                    <Icon className="h-5 w-5 shrink-0 text-k-ink-muted" strokeWidth={2.5} aria-hidden />
+                    <KwendiIcon name={icone} className="h-5 w-5 shrink-0" />
                     <span className="k-body flex-1 font-extrabold text-k-ink">{label}</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-k-ink-subtle" aria-hidden />
                   </button>

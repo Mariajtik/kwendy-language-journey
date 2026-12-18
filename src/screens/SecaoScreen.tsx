@@ -5,10 +5,10 @@
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Mic, Ear, Type, AudioLines, Volume2, Puzzle, Music2, Link2, HandHelping, Quote, Languages } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowLeft, Volume2 } from "lucide-react";
 import { useState } from "react";
 import BottomNav from "@/components/BottomNav";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { DICIONARIO } from "@/data/dicionario";
 import { bumpStat, STATS } from "@/lib/stats";
 import { falarKwendi } from "@/lib/kwendiVoice";
@@ -19,35 +19,35 @@ const BTN_VOLTAR =
 
 const config: Record<
   string,
-  { title: string; subtitle: string; tint: string; ink: string; Icon: typeof Mic }
+  { title: string; subtitle: string; tint: string; ink: string; icone: KwendiIconName }
 > = {
   fala: {
     title: "Fala",
     subtitle: "Pratica a tua pronúncia em Umbundu.",
     tint: "bg-k-red-50",
     ink: "text-k-red-700",
-    Icon: Mic,
+    icone: "microfone",
   },
   escuta: {
     title: "Escuta",
     subtitle: "Treina o ouvido com áudios de falantes nativos.",
     tint: "bg-k-blue-50",
     ink: "text-k-blue-700",
-    Icon: Ear,
+    icone: "fones",
   },
   palavras: {
     title: "Palavras",
     subtitle: "Aprende e revê o teu vocabulário.",
     tint: "bg-k-yellow-50",
     ink: "text-k-yellow-700",
-    Icon: Type,
+    icone: "letras",
   },
   alfabeto: {
     title: "Alfabeto / Pronúncia",
     subtitle: "Sons, sílabas e regras do Umbundu.",
     tint: "bg-k-brown-50",
     ink: "text-k-brown-700",
-    Icon: AudioLines,
+    icone: "som",
   },
 };
 
@@ -63,9 +63,9 @@ const SecaoScreen = () => {
     subtitle: "",
     tint: "bg-k-red-50",
     ink: "text-k-red-700",
-    Icon: Mic,
+    icone: "microfone" as KwendiIconName,
   };
-  const { Icon } = data;
+  const { icone } = data;
 
   return (
     <motion.div
@@ -92,7 +92,7 @@ const SecaoScreen = () => {
           <div
             className={`mx-auto mb-4 grid h-24 w-24 place-items-center rounded-k-pill border-2 border-k-line shadow-[0_4px_0_hsl(var(--k-line))] ${data.tint} ${data.ink}`}
           >
-            <Icon className="h-12 w-12" strokeWidth={2.5} aria-hidden />
+            <KwendiIcon name={icone} className="h-16 w-16" />
           </div>
           <p className="k-h3 text-k-ink">Em breve</p>
           <p className="k-body-sm mx-auto mt-1 max-w-xs text-k-ink-muted">
@@ -141,48 +141,48 @@ const LETRAS: { letra: string; leitura: string }[] = [
   { letra: "W",  leitura: "uê"   },
 ];
 
-const CARDS: { titulo: string; texto: string; cor: string; Icon: LucideIcon }[] = [
+const CARDS: { titulo: string; texto: string; cor: string; icone: KwendiIconName }[] = [
   {
     titulo: "24 letras no total",
     texto:
       "O alfabeto umbundu é composto por 24 letras: 16 consoantes (MB, C, ND, F, H, K, L, M, N, NY, NG, ÑG, P, S, T, V), 5 vogais (A, E, I, O, U) e 2 semivogais (y, w).",
     cor: "5 84% 42%",
-    Icon: Puzzle,
+    icone: "pecas",
   },
   {
     titulo: "Dígrafos são uma só letra",
     texto:
       "MB, ND, NJ, NY, NG e ÑG são consoantes. Cada dígrafo corresponde a uma só letra, igual a si mesma e inseparável — não se separam na translineação.",
     cor: "25 90% 55%",
-    Icon: Languages,
+    icone: "lingua",
   },
   {
     titulo: "Vogais orais e nasais",
     texto:
       "As vogais dividem-se em orais e nasais. As nasais levam o til (~) e as orais não. Apenas as vogais (a) e (o) são acentuadas com til. Ex.: mãyi (mãe).",
     cor: "265 60% 55%",
-    Icon: Music2,
+    icone: "som",
   },
   {
     titulo: 'Prefixo "oku" no infinitivo',
     texto:
       "Todo verbo umbundu no infinitivo tem o prefixo oku. Ex.: okukala = ser/estar — oku indica o infinitivo, kal é o radical, e (a) é a desinência que muda conforme o tempo e o modo.",
     cor: "150 55% 38%",
-    Icon: Link2,
+    icone: "elo",
   },
   {
     titulo: "Exemplos do dia-a-dia",
     texto:
       "Mãyi = mãe · Tate = pai · Ecelãla = oito · Ukwetu = companheiro. Repara como o til distingue as vogais nasais das orais.",
     cor: "330 75% 55%",
-    Icon: HandHelping,
+    icone: "coracao",
   },
   {
     titulo: "Sem alfabeto simples/composto",
     texto:
       "Um estudo filológico do próprio alfabeto conclui que não devemos analisá-lo em simples e composto tendo em conta o processo de translineação em português — cada letra é inseparável de si mesma.",
     cor: "28 55% 45%",
-    Icon: Quote,
+    icone: "pergaminho",
   },
 ];
 
@@ -308,7 +308,7 @@ const AlfabetoView = ({ onVoltar }: { onVoltar: () => void }) => {
                   style={{ boxShadow: `0 3px 0 hsl(${c.cor} / 0.5)` }}
                   aria-hidden
                 >
-                  <c.Icon className="h-5 w-5" strokeWidth={2.5} style={{ color: corIcone(c.cor) }} />
+                  <KwendiIcon name={c.icone} className="h-7 w-7" />
                 </span>
                 <h3
                   className="k-body font-extrabold leading-tight"

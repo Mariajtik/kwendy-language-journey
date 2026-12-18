@@ -8,9 +8,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Volume2, BookmarkCheck, NotebookPen, GraduationCap, RotateCcw } from "lucide-react";
+import { ArrowLeft, Volume2, BookmarkCheck, GraduationCap, RotateCcw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import { Button } from "@/components/kwendi/Button";
 import { DICIONARIO, type EntradaDic } from "@/data/dicionario";
 import { useProgresso } from "@/hooks/useProgresso";
@@ -22,7 +23,7 @@ const REVER_KEY = "kwendi.caderno.rever";
 
 type Tab = "guardadas" | "aprendidas" | "rever";
 
-const TABS: { id: Tab; label: string; Icon: typeof NotebookPen }[] = [
+const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
   { id: "guardadas", label: "Guardadas", Icon: BookmarkCheck },
   { id: "aprendidas", label: "Aprendidas", Icon: GraduationCap },
   { id: "rever", label: "Rever", Icon: RotateCcw },
@@ -108,7 +109,7 @@ const CadernoScreen = () => {
             <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </button>
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-green-50 text-k-green-700 shadow-[0_3px_0_hsl(var(--k-line))]">
-            <NotebookPen className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            <KwendiIcon name="caderno" className="h-7 w-7" />
           </div>
           <div className="min-w-0">
             <h1 className="k-h2 truncate text-k-ink">Caderno</h1>

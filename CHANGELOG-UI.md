@@ -534,3 +534,12 @@ Not changed on Home
 - New `MissaoArte` maps mission actions to KwendiIcon art or the 3D trophy. `MissaoCard`, Home daily missions and `src/data/missoes.ts` no longer use Lucide icons.
 - Shop tabs, premium cards, purchase success and reward modals, Dicionário IA button and Kwendi IA header now use KwendiIcon/3D trophy art.
 - Removed unused emoji fields from `src/data/loja.ts` and `src/data/paisesAfrica.ts`, removed `emojiDrop`, and removed emoji from notification text, audio logs and Supabase function strings.
+
+## Bespoke art for Curiosidades, Features and learner screens; conquistas cleanup (done)
+- New bespoke Kwendi SVGs in `src/assets/icons/`, registered in `KwendiIcon`: 12 Curiosidades artworks (imbondeiro, nzinga, palanca, welwitschia, mufete, agostinho Neto, nontombi, umbundu, tundavala, maiombe, kalandula, mussivi) plus bussola, coroa, dicionario, caderno, mapa, calendario, microfone, letras, som, pecas, elo, aspas and globo.
+- `CuriosidadeCard` uses Kwendi art for every item (Pensador kept), with `estrela` as fallback. `CuriosidadeModal` uses `aspas`, and the Curiosidades search field uses `lupa`.
+- `CardPalette` now uses Kwendi art for all six feature tones (mascara, livro, dicionario, tambor, diamante, coroa) and no longer renders inline stroke SVG. FeaturesScreen uses `som` and `aspas` for the word-of-the-day and quote hints.
+- BottomNav Curiosidades uses `bussola`. SecaoScreen uses `microfone`, `fones`, `letras`, `som`, `pecas`, `lingua`, `elo`, `coracao` and `pergaminho`. Historias and HistoriaDetalhe use `mapa`, `relogio`, `estrela`, `calendario` and `livro`. Profile links and badges use `lupa`, `caderno`, `livro`, `coroa` and `calendario`. Home uses `globo`, `pergaminho` and `coroa`. Dicionario search uses `lupa`; Caderno header uses `caderno`.
+- Removed the unused `icone` field, `LucideIcon` type and all Lucide imports from `src/data/conquistas.ts`.
+- Utility control icons (arrows, close, check, lock state, volume) stay Lucide. Admin back-office screens were not changed.
+- Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screens were not viewed in a browser.

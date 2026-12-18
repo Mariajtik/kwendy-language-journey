@@ -13,7 +13,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
 import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import { Lock, Check, ChevronUp, Crown, Settings, Globe2, ListChecks, ChevronRight } from "lucide-react";
+import { Lock, Check, ChevronUp, Settings, ChevronRight } from "lucide-react";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import MissaoArte from "@/components/missoes/MissaoArte";
 import trofeu from "@/assets/missoes/trofeu.png";
@@ -429,7 +429,7 @@ const HomeScreen = () => {
               aria-label="Jogar Para Além de Fronteiras"
               className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-k-md border border-k-line bg-k-surface text-k-ink-muted transition-colors duration-kfast hover:bg-k-sunken focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700"
             >
-              <Globe2 className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+              <KwendiIcon name="globo" className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -548,7 +548,7 @@ const HomeScreen = () => {
           <Card tone="flat" className="p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="k-overline flex items-center gap-1.5 text-k-ink-subtle">
-                <ListChecks className="h-4 w-4" aria-hidden /> Missões diárias
+                <KwendiIcon name="pergaminho" className="h-4 w-4" /> Missões diárias
               </h2>
               <span className="k-caption text-k-ink-muted">
                 {diariasConcluidas}/{missoes.diarias.length}
@@ -701,7 +701,7 @@ const HomeScreen = () => {
               }`}
             >
               {niv.ancao ? (
-                <Crown className="h-6 w-6 text-k-yellow-800" strokeWidth={2.5} aria-hidden />
+                <KwendiIcon name="coroa" className="h-7 w-7" />
               ) : (
                 <Settings className="h-6 w-6 text-white" strokeWidth={2.5} aria-hidden />
               )}

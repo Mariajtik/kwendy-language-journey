@@ -11,7 +11,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Check, Lock, Volume2, Quote, X } from "lucide-react";
+import { ArrowLeft, Check, Lock, X } from "lucide-react";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { Button } from "@/components/kwendi/Button";
@@ -250,7 +251,7 @@ const FeaturesScreen = () => {
                   <div className="ml-auto min-w-0 text-right">
                     <p className="k-overline text-k-ink-subtle">Palavra do dia</p>
                     <p className="flex items-center justify-end gap-1.5 k-body font-extrabold text-k-ink">
-                      <Volume2 className="h-4 w-4 text-k-green-800" aria-hidden />
+                      <KwendiIcon name="som" className="h-4 w-4" />
                       Kalunga!
                     </p>
                   </div>
@@ -484,7 +485,7 @@ const FeaturesScreen = () => {
               </h2>
 
               <div className="mt-3 rounded-k-lg rounded-tl-sm border border-k-line bg-k-paper px-4 py-3 text-left">
-                <Quote className="h-4 w-4 text-k-ink-subtle" aria-hidden />
+                <KwendiIcon name="aspas" className="h-4 w-4" />
                 <p className="k-body font-extrabold leading-snug text-k-ink">
                   “{selectedCharacter.saudacao}”
                 </p>

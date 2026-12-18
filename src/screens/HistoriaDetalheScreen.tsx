@@ -4,7 +4,8 @@
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, Clock, MapPin, Sparkles, Calendar } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import KwendiIcon from "@/components/icons/KwendiIcon";
 import { getHistoria } from "@/data/historias";
 
 const HistoriaDetalheScreen = () => {
@@ -84,10 +85,10 @@ const HistoriaDetalheScreen = () => {
         </motion.div>
 
         <motion.div className="mt-4 flex flex-wrap gap-2" {...fadeUp(0.12)}>
-          <Chip icon={<MapPin className="h-3.5 w-3.5" aria-hidden />} text={h.regiao} />
-          <Chip icon={<Calendar className="h-3.5 w-3.5" aria-hidden />} text={h.epoca} />
-          <Chip icon={<Clock className="h-3.5 w-3.5" aria-hidden />} text={`${h.duracaoMin} min`} />
-          <Chip icon={<Sparkles className="h-3.5 w-3.5" aria-hidden />} text={h.nivel} />
+          <Chip icon={<KwendiIcon name="mapa" className="h-3.5 w-3.5" />} text={h.regiao} />
+          <Chip icon={<KwendiIcon name="calendario" className="h-3.5 w-3.5" />} text={h.epoca} />
+          <Chip icon={<KwendiIcon name="relogio" className="h-3.5 w-3.5" />} text={`${h.duracaoMin} min`} />
+          <Chip icon={<KwendiIcon name="estrela" className="h-3.5 w-3.5" />} text={h.nivel} />
         </motion.div>
 
         <motion.div
@@ -129,7 +130,7 @@ const HistoriaDetalheScreen = () => {
             boxShadow: `0 5px 0 hsl(${h.corEscura})`,
           }}
         >
-          <BookOpen className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Começar a ler
+          <KwendiIcon name="livro" className="h-5 w-5" /> Começar a ler
         </motion.button>
 
         {h.referencia && (
