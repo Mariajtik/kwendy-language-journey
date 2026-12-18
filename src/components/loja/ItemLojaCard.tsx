@@ -1,7 +1,9 @@
 /**
  * ItemLojaCard — cartão 3D no estilo de jogo da Loja.
- * Ilustração ou ícone real num prato branco, nome, descrição, preço em
- * diamantes e CTA na cor do item com texto AA. Sem emoji.
+ * No telemóvel: azulejo horizontal (arte à esquerda, nome/descrição ao
+ * centro, botão de preço à direita). A partir de `sm`: cartão vertical
+ * de 2 colunas. Mostra um badge "Tens: N"/"Desbloqueado" quando o item
+ * já está na mochila.
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -13,14 +15,25 @@ import type { ItemLoja } from "@/data/loja";
 interface Props {
   item: ItemLoja;
   desbloqueado?: boolean;
+  /** Quantidade já possuída (power-ups, baús, vidas extra). */
+  quantidadePossuida?: number;
   onComprar: () => void;
   /** Posição na grelha, para a entrada em cascata. */
   indice?: number;
 }
 
-const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
+const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, onComprar, indice = 0 }: Props) => {
   const reduce = useReducedMotion() ?? false;
   const botao = botaoPorContraste(item.cor);
+  const temPossuido = desbloqueado || quantidadePossuida > 0;
+  const etiquetaPossuido = desbloqueado
+    ? "Desbloqueado"
+    : quantidadePossuida > 1
+    ? `Tens: ${quantidadePossuida}`
+    : quantidadePossuida === 1
+    ? "Tens: 1"
+    : null;
+
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
@@ -31,11 +44,11 @@ const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
           ? { duration: 0 }
           : { type: "spring", stiffness: 300, damping: 24, delay: indice * 0.05 }
       }
-      className="flex flex-col rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:p-4"
+      className="flex flex-row items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:flex-col sm:items-stretch sm:p-4"
       style={{ boxShadow: `0 5px 0 hsl(${item.cor} / 0.45)` }}
     >
       <div
-        className="mb-3 flex h-28 w-full items-center justify-center overflow-hidden rounded-k-md border-2"
+        className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2 sm:mb-3 sm:h-28 sm:w-full"
         style={{
           background: `linear-gradient(135deg, hsl(${item.cor} / 0.26), hsl(${item.cor} / 0.08))`,
           borderColor: `hsl(${item.cor} / 0.35)`,
@@ -45,7 +58,7 @@ const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
           <ItemLojaIcone item={item} tamanho="md" alt={item.nome} />
         ) : (
           <span
-            className="grid h-16 w-16 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))]"
+            className="grid h-12 w-12 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))] sm:h-16 sm:w-16"
             aria-hidden
           >
             <ItemLojaIcone item={item} tamanho="md" />
@@ -53,8 +66,17 @@ const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
         )}
       </div>
 
-      <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
-      <p className="k-body-sm mt-1 flex-1 leading-snug text-k-ink-muted">{item.descricao}</p>
+      <div className="min-w-0 flex-1 sm:flex-none">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
+          {etiquetaPossuido && (
+            <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-sunken px-2 py-0.5 k-caption font-extrabold text-k-ink-muted">
+              {etiquetaPossuido}
+            </span>
+          )}
+        </div>
+        <p className="k-body-sm mt-1 leading-snug text-k-ink-muted sm:flex-1">{item.descricao}</p>
+      </div>
 
       <motion.button
         type="button"
@@ -66,11 +88,7 @@ const ItemLojaCard = ({ item, desbloqueado, onComprar, indice = 0 }: Props) => {
             : `Comprar ${item.nome} por ${item.preco} diamantes`
         }
         whileTap={desbloqueado || reduce ? undefined : { scale: 0.97, y: 2 }}
-        className={`mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md px-3 text-base font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none ${
-          desbloqueado
-            ? "border-2 border-k-line bg-k-sunken text-k-ink-muted"
-            : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"
-        }`}
+        className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-k-md px-3 text-base font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none sm:mt-3 sm:w-full ${desbloqueado ? "border-2 border-k-line bg-k-sunken text-k-ink-muted" : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"}`}
         style={desbloqueado ? undefined : botao}
       >
         {desbloqueado ? (

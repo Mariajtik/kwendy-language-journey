@@ -17,6 +17,7 @@ import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
 import SaldoInsuficienteModal from "@/components/loja/SaldoInsuficienteModal";
 import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemLoja } from "@/data/loja";
+import { premiumAtivoStatic } from "@/contexts/PremiumContext";
 import { useLoja } from "@/hooks/useLoja";
 import { usarTextoClaro } from "@/lib/lojaCor";
 import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
@@ -31,6 +32,28 @@ const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
   cultura: "tambor",
   premium: "perfilComCoroa",
 };
+
+function quantidadePossuida(item: ItemLoja, inventario: any, saldo: any): number {
+  if (item.categoria === "cultura") {
+    return inventario?.desbloqueios?.includes(item.id) || premiumAtivoStatic() ? 1 : 0;
+  }
+  if (item.id === "vida-extra") return saldo?.vidasExtra ?? 0;
+  if (item.categoria === "bau") {
+    if (item.id === "pacote-fragmentos") return 0;
+    const map: Record<string, string> = {
+      "bau-comum": "comum",
+      "bau-raro": "raro",
+      "bau-lendario": "lendario",
+    };
+    const rar = map[item.id];
+    return rar ? (saldo?.baus?.[rar] ?? 0) : 0;
+  }
+  if (item.categoria === "powerup") {
+    const p = inventario?.powerUps?.find((x: any) => x.itemId === item.id);
+    return p?.quantidade ?? 0;
+  }
+  return 0;
+}
 
 const LojaScreen = () => {
   const nav = useNavigate();
@@ -166,7 +189,7 @@ const LojaScreen = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduce ? 0 : 0.2 }}
-            className="grid grid-cols-2 gap-3 sm:gap-4"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
           >
             {tab === "premium" ? (
               <PremiumSwitchCard />
@@ -177,8 +200,10 @@ const LojaScreen = () => {
                   item={it}
                   indice={i}
                   desbloqueado={
-                    it.categoria === "cultura" && inventario.desbloqueios.includes(it.id)
+                    it.categoria === "cultura" &&
+                    (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
                   }
+                  quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
                   onComprar={() => setConfirmar(it)}
                 />
               ))
