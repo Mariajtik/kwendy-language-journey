@@ -543,3 +543,11 @@ Not changed on Home
 - Removed the unused `icone` field, `LucideIcon` type and all Lucide imports from `src/data/conquistas.ts`.
 - Utility control icons (arrows, close, check, lock state, volume) stay Lucide. Admin back-office screens were not changed.
 - Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screens were not viewed in a browser.
+
+## Missões hub de recompensas (done)
+- `MissoesScreen`: header burocrático trocado por um banner ilustrado de Desafio Diário no topo, com o Baú do Dia (fechado/aberto), brilho radial dourado e barra de progresso "Conclui 3 missões hoje para abrir o Baú do Dia" com contador X/3. Quando 3 missões diárias estão concluídas, o baú abre e aparece o botão dourado "Resgatar prémios" (rola até às Diárias enquanto houver prémios por resgatar).
+- Abas "Missões" e "Conquistas" agora são botões 3D com ícones Kwendi (`pergaminho` e `estrela`), cor ativa (dourado/vermelho), sombra inferior e efeito de afundar ao tocar.
+- Alerta de baús pendentes deixou de ser caixa amarela tracejada: agora é um pedestal dourado com os baús 3D a flutuar e a pulsar, contagem em selo e texto "Tens N Baú(s) pronto(s) para desbloquear!". Tocar no baú abre-o.
+- `MissaoCard`: cartão com relevo 3D (`border-2` + sombra inferior), selo de arte com borda e sombra na cor da missão, brilho dourado em pulso e barra dourada quando está pronta a resgatar; botão de resgate dourado com ícone `estrela`. Tudo respeita `prefers-reduced-motion`.
+- `TimerBadge` usa `relogio` em vez do ícone Lucide Clock. Sem alterações a dados, recompensas ou lógica de resgate.
+- Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screen was not viewed in a browser.
