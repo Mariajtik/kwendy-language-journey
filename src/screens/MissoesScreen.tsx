@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import BottomNav from "@/components/BottomNav";
-import sobaMascote from "@/assets/missoes/soba-mascote.png.asset.json";
+import suzanaImg from "@/assets/characters/suzana.jpg.asset.json";
 import bauComum from "@/assets/missoes/bau-comum-fechado.png.asset.json";
 import bauComumAberto from "@/assets/missoes/bau-comum-aberto.png.asset.json";
 import bauRaro from "@/assets/missoes/bau-raro-fechado.png.asset.json";
@@ -451,7 +451,7 @@ const MissoesScreen = () => {
               {/* Avó Suzana — balão de fala lúdico */}
               <div className="flex items-end gap-2.5 pt-1">
                 <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-brown-500 bg-k-brown-50 shadow-[0_4px_0_hsl(var(--k-brown-700)/0.45)]">
-                  <img src={sobaMascote.url} alt="" className="h-full w-full object-cover object-top" />
+                  <img src={suzanaImg.url} alt="" className="h-full w-full object-cover object-top" />
                 </div>
                 <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
                   <span

@@ -559,3 +559,9 @@ Not changed on Home
 - O cartão da Avó Suzana passou a um balão de fala de jogo: avatar redondo com base 3D, rabicho apontado ao avatar e texto com relevo.
 - `ConquistaCard`: medalhas bloqueadas ganham moldura e anel na cor da categoria, barra de progresso com 10 px de altura e contagem "X/Y" visível. Medalhas prontas a resgatar mostram moldura dourada, brilho pulsante e selo "Resgatar!". O movimento desliga com `useReducedMotion`.
 - Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram; não visto no browser.
+
+## Conquistas — Avó Suzana e recorte das medalhas (done)
+
+- `MissoesScreen`: o avatar do balão de fala passou a usar `src/assets/characters/suzana.jpg.asset.json` (Avó Suzana), no lugar do mascote Soba. O balão e a base 3D mantêm-se.
+- `ConquistaCard`: o suporte da medalha passou de círculo de 72×72 px com `p-1.5` para uma moldura de 72×80 px (`h-20 w-[4.5rem]`, `rounded-k-lg`) na proporção natural das medalhas 3D (87×96 px), sem padding. A medalha deixa de encolher e de cortar a sombra.
+- Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram; não visto no browser.

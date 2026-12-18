@@ -64,7 +64,7 @@ const ConquistaCard = ({ conquista, onClick }: Props) => {
           />
         )}
         <div
-          className="relative grid h-[4.5rem] w-[4.5rem] place-items-center rounded-k-pill p-1.5"
+          className="relative grid h-20 w-[4.5rem] place-items-center rounded-k-lg"
           style={{
             background: desbloqueada ? `hsl(${cor} / 0.16)` : `hsl(${cor} / 0.10)`,
             boxShadow: desbloqueada
