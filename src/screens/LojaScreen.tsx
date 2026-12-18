@@ -4,8 +4,8 @@
  * Visual de jogo: brilho quente no topo, header 3D, tabs com ícone e cor da
  * categoria, cartões com prato de ícone e botões 3D.
  */
-import { useMemo, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -75,7 +75,18 @@ const LojaScreen = () => {
     inventario.desbloqueios.length +
     saldo.vidasExtra;
 
-  const itens = useMemo(() => ITENS_LOJA.filter((i) => i.categoria === tab), [tab]);
+  const itensPorCategoria = useMemo(() => {
+    const map = new Map<CategoriaLoja, ItemLoja[]>();
+    for (const c of CATEGORIAS) map.set(c.id, []);
+    for (const it of ITENS_LOJA) map.get(it.categoria)?.push(it);
+    return map;
+  }, []);
+
+  const irParaCategoria = (id: CategoriaLoja) => {
+    setTab(id);
+    const el = document.getElementById(`sec-${id}`);
+    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
 
   const saudacaoVendedor =
     ofensiva.chamaAcesa || ofensiva.ofensivaHoje
@@ -86,6 +97,26 @@ const LojaScreen = () => {
     "manter-chama": "Essencial",
     "dica-extra": "Mais Popular",
   };
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visiveis = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visiveis[0]) {
+          const id = visiveis[0].target.id.replace("sec-", "") as CategoriaLoja;
+          setTab(id);
+        }
+      },
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
+    );
+    for (const c of CATEGORIAS) {
+      const el = document.getElementById(`sec-${c.id}`);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const handleComprar = async () => {
     if (!confirmar) return;
@@ -168,7 +199,7 @@ const LojaScreen = () => {
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setTab(c.id)}
+                  onClick={() => irParaCategoria(c.id)}
                   aria-pressed={ativo}
                   className={`inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-k-pill border-2 px-3 k-caption transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     ativo
@@ -215,11 +246,11 @@ const LojaScreen = () => {
         </div>
 
         {/* Destaque do dia */}
-        {tab === "powerup" && destaqueDoDia && (
+        {destaqueDoDia && (
           <button
             type="button"
             onClick={() => setConfirmar(destaqueDoDia)}
-            className="mb-4 flex w-full items-center gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="mb-6 flex w-full items-center gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             style={{
               boxShadow:
                 "0 0 0 2px hsl(var(--k-yellow-500) / 0.35), 0 5px 0 hsl(var(--k-yellow-700) / 0.5)",
@@ -254,35 +285,50 @@ const LojaScreen = () => {
           </button>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tab}
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduce ? 0 : 0.2 }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
-          >
-            {tab === "premium" ? (
-              <PremiumSwitchCard />
-            ) : (
-              itens.map((it, i) => (
-                <ItemLojaCard
-                  key={it.id}
-                  item={it}
-                  indice={i}
-                  desbloqueado={
-                    it.categoria === "cultura" &&
-                    (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
-                  }
-                  quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
-                  microBadge={MICRO_BADGE[it.id]}
-                  onComprar={() => setConfirmar(it)}
-                />
-              ))
-            )}
-          </motion.div>
-        </AnimatePresence>
+        {/* Secções empilhadas */}
+        <div className="space-y-8">
+          {CATEGORIAS.map((c, idxSec) => (
+            <section
+              key={c.id}
+              id={`sec-${c.id}`}
+              className="scroll-mt-40"
+              aria-labelledby={`titulo-${c.id}`}
+            >
+              <div className="mb-3 flex items-center gap-2">
+                <span
+                  className="grid h-9 w-9 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface"
+                  style={{ color: `hsl(${c.cor})` }}
+                  aria-hidden
+                >
+                  <KwendiIcon name={ICONE_TAB[c.id]} className="h-5 w-5" />
+                </span>
+                <h2 id={`titulo-${c.id}`} className="k-h3 text-k-ink">
+                  {c.nome}
+                </h2>
+              </div>
+              {c.id === "premium" ? (
+                <PremiumSwitchCard />
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                  {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
+                    <ItemLojaCard
+                      key={it.id}
+                      item={it}
+                      indice={i}
+                      desbloqueado={
+                        it.categoria === "cultura" &&
+                        (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
+                      }
+                      quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
+                      microBadge={MICRO_BADGE[it.id]}
+                      onComprar={() => setConfirmar(it)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
       </div>
 
       <ConfirmarCompraModal
