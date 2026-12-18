@@ -1,18 +1,20 @@
 /**
  * BadgeStar — 3D achievement badge.
- * Uses the handcrafted badge PNGs from src/assets/missoes/ (one per colour,
- * plus a locked variant). The name stays for existing call sites.
+ * Uses the handcrafted badge PNGs in src/assets/missoes/ (one per colour,
+ * plus a locked variant). Each PNG is a tight, centred crop of the medal on a
+ * shared 88×96 canvas, so every badge aligns the same way in the cards.
+ * The name stays for existing call sites.
  */
 import type { BadgeCor } from "@/data/conquistas";
-import badgeAzul from "@/assets/missoes/badge-azul.png.asset.json";
-import badgeBloqueada from "@/assets/missoes/badge-bloqueada.png.asset.json";
-import badgeBranca from "@/assets/missoes/badge-branca.png.asset.json";
-import badgeLaranja from "@/assets/missoes/badge-laranja.png.asset.json";
-import badgeLaranjaEscuro from "@/assets/missoes/badge-laranja-escuro.png.asset.json";
-import badgeRosa from "@/assets/missoes/badge-rosa.png.asset.json";
-import badgeRoxa from "@/assets/missoes/badge-roxa.png.asset.json";
-import badgeVerde from "@/assets/missoes/badge-verde.png.asset.json";
-import badgeVermelha from "@/assets/missoes/badge-vermelha.png.asset.json";
+import badgeAzul from "@/assets/missoes/badge-azul.png";
+import badgeBloqueada from "@/assets/missoes/badge-bloqueada.png";
+import badgeBranca from "@/assets/missoes/badge-branca.png";
+import badgeLaranja from "@/assets/missoes/badge-laranja.png";
+import badgeLaranjaEscuro from "@/assets/missoes/badge-laranja-escuro.png";
+import badgeRosa from "@/assets/missoes/badge-rosa.png";
+import badgeRoxa from "@/assets/missoes/badge-roxa.png";
+import badgeVerde from "@/assets/missoes/badge-verde.png";
+import badgeVermelha from "@/assets/missoes/badge-vermelha.png";
 
 interface Props {
   cor?: BadgeCor;
@@ -21,19 +23,19 @@ interface Props {
 }
 
 const BADGES: Record<BadgeCor, string> = {
-  vermelha: badgeVermelha.url,
-  laranja: badgeLaranja.url,
-  "laranja-escuro": badgeLaranjaEscuro.url,
-  verde: badgeVerde.url,
-  azul: badgeAzul.url,
-  rosa: badgeRosa.url,
-  roxa: badgeRoxa.url,
-  branca: badgeBranca.url,
+  vermelha: badgeVermelha,
+  laranja: badgeLaranja,
+  "laranja-escuro": badgeLaranjaEscuro,
+  verde: badgeVerde,
+  azul: badgeAzul,
+  rosa: badgeRosa,
+  roxa: badgeRoxa,
+  branca: badgeBranca,
 };
 
 const BadgeStar = ({ cor = "vermelha", locked = false, className = "" }: Props) => (
   <img
-    src={locked ? badgeBloqueada.url : BADGES[cor]}
+    src={locked ? badgeBloqueada : BADGES[cor]}
     alt=""
     aria-hidden
     draggable={false}

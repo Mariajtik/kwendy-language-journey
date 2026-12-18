@@ -572,3 +572,10 @@ Not changed on Home
 - `ConquistaCard`: a moldura foi removida. Cada medalha fica livre num contentor `aspect-[88/95] w-[4.5rem]` (72×77,7 px, a proporção natural 88×95), sem padding e sem recorte. O brilho da categoria passa a um halo radial suave atrás da medalha; o halo dourado pulsante das prontas a resgatar mantém-se.
 - Alinhamento confirmado no browser: o centro da medalha, da barra e do título coincide em todos os cartões (x = 91,3 px na primeira coluna).
 - Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram.
+
+## Conquistas — medalhas recortadas uma a uma (done)
+
+- As imagens originais das medalhas (87×96 px, `public/media/.../badge-*.png`) eram recortes irregulares de uma grelha: cada medalha estava deslocada de forma diferente dentro do frame, algumas tocavam a borda e havia fragmentos das medalhas vizinhas (bocado rosa na verde, risco vermelho na vermelha).
+- Cada medalha foi recortada pelo seu próprio contorno, sem os fragmentos vizinhos, e centrada num canvas comum de 88×96 px com a mesma altura útil (86 px). Novos PNGs em `src/assets/missoes/badge-*.png` (9 ficheiros, incluindo `badge-bloqueada.png`).
+- `BadgeStar` passou a importar esses PNGs diretamente (como o troféu), no lugar dos `.png.asset.json`. Os ficheiros originais em `public/media/` ficam intactos.
+- Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram; verificado no browser o estado bloqueado (34 medalhas alinhadas e centradas). Estados desbloqueado e pronto a resgatar não foram vistos no browser.
