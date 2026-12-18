@@ -551,3 +551,11 @@ Not changed on Home
 - `MissaoCard`: cartão com relevo 3D (`border-2` + sombra inferior), selo de arte com borda e sombra na cor da missão, brilho dourado em pulso e barra dourada quando está pronta a resgatar; botão de resgate dourado com ícone `estrela`. Tudo respeita `prefers-reduced-motion`.
 - `TimerBadge` usa `relogio` em vez do ícone Lucide Clock. Sem alterações a dados, recompensas ou lógica de resgate.
 - Passed: `tsc -p tsconfig.app.json --noEmit` and `vite build`. Screen was not viewed in a browser.
+
+## Conquistas — Sala de Troféus (done)
+
+- `MissoesScreen` (aba Conquistas): o título passou a "Sala de Troféus" com a linha "Cada feito celebra a tua jornada pela cultura e língua de Angola." no lugar da nota técnica sobre badges de missão.
+- Novo Placar do Colecionador no topo: troféu 3D, contagem "X / Y troféus", barra dourada de progresso do álbum, percentagem e um selo com o número de conquistas prontas a resgatar.
+- O cartão da Avó Suzana passou a um balão de fala de jogo: avatar redondo com base 3D, rabicho apontado ao avatar e texto com relevo.
+- `ConquistaCard`: medalhas bloqueadas ganham moldura e anel na cor da categoria, barra de progresso com 10 px de altura e contagem "X/Y" visível. Medalhas prontas a resgatar mostram moldura dourada, brilho pulsante e selo "Resgatar!". O movimento desliga com `useReducedMotion`.
+- Sem alterações de dados, recompensas, lógica de resgate ou rotas. `tsc` e `vite build` passaram; não visto no browser.

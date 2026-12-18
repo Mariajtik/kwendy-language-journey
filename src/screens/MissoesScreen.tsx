@@ -10,6 +10,7 @@ import bauComum from "@/assets/missoes/bau-comum-fechado.png.asset.json";
 import bauComumAberto from "@/assets/missoes/bau-comum-aberto.png.asset.json";
 import bauRaro from "@/assets/missoes/bau-raro-fechado.png.asset.json";
 import bauLendario from "@/assets/missoes/bau-lendario-fechado.png.asset.json";
+import trofeu from "@/assets/missoes/trofeu.png";
 import HeaderRecursos from "@/components/missoes/HeaderRecursos";
 import MissaoCard from "@/components/missoes/MissaoCard";
 import MinhaOfensivaSheet from "@/components/MinhaOfensivaSheet";
@@ -127,6 +128,13 @@ const MissoesScreen = () => {
   }, [m.conquistas, conquista]);
 
   const totalBaus = m.saldo.baus.comum + m.saldo.baus.raro + m.saldo.baus.lendario;
+
+  // Placar do Colecionador — álbum de conquistas
+  const totalConquistas = m.conquistas.length;
+  const conquistasDesbloqueadas = m.conquistas.filter((c) => c.desbloqueada).length;
+  const conquistasPorResgatar = m.conquistas.filter((c) => c.desbloqueada && !c.resgatada).length;
+  const pctAlbum =
+    totalConquistas > 0 ? Math.round((conquistasDesbloqueadas / totalConquistas) * 100) : 0;
 
   // Desafio Diário: 3 missões diárias concluídas abrem o Baú do Dia.
   const diariasConcluidas = m.diarias.filter((d) => d.concluida).length;
@@ -388,22 +396,72 @@ const MissoesScreen = () => {
               </Secao>
             </>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div className="px-1">
-                <h2 className="k-h2 text-k-ink">Conquistas culturais</h2>
+                <h2 className="k-h2 text-k-ink">Sala de Troféus</h2>
                 <p className="k-body-sm mt-1 text-k-ink-muted">
-                  Feitos de longo prazo — distintos das badges de missão.
+                  Cada feito celebra a tua jornada pela cultura e língua de Angola.
                 </p>
               </div>
 
-              {/* Mascote Soba apresenta a aba */}
-              <div className="flex items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-[0_4px_0_hsl(var(--k-line))]">
-                <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-k-md bg-k-brown-50">
+              {/* Placar do Colecionador — álbum de conquistas */}
+              <div
+                className="relative overflow-hidden rounded-k-lg border-2 border-k-yellow-500 p-4 shadow-[0_5px_0_hsl(var(--k-yellow-700))]"
+                style={{
+                  background:
+                    "radial-gradient(110% 130% at 100% 0%, hsl(var(--k-yellow-500) / 0.35), hsl(var(--k-surface)) 68%)",
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    aria-hidden
+                    className="grid h-16 w-16 shrink-0 place-items-center rounded-k-pill border-2 border-k-yellow-500 bg-k-yellow-50 shadow-[0_3px_0_hsl(var(--k-yellow-700))]"
+                  >
+                    <img src={trofeu} alt="" className="h-11 w-11 object-contain" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="k-caption font-extrabold uppercase tracking-widest text-k-yellow-700">
+                      Placar do colecionador
+                    </p>
+                    <p className="k-h3 mt-0.5 text-k-ink">
+                      <span className="k-num">{conquistasDesbloqueadas} / {totalConquistas}</span>{" "}
+                      troféus
+                    </p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <ProgressBar
+                        value={pctAlbum}
+                        tone="yellow"
+                        label={`${conquistasDesbloqueadas} de ${totalConquistas} conquistas desbloqueadas`}
+                        className="flex-1"
+                      />
+                      <span className="k-num k-caption shrink-0 text-k-ink">{pctAlbum}%</span>
+                    </div>
+                  </div>
+                </div>
+                {conquistasPorResgatar > 0 && (
+                  <p className="mt-3 inline-flex items-center gap-1.5 rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-500 px-2.5 py-1 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+                    <KwendiIcon name="estrela" className="h-4 w-4" aria-hidden />
+                    {conquistasPorResgatar === 1
+                      ? "1 conquista pronta a resgatar"
+                      : `${conquistasPorResgatar} conquistas prontas a resgatar`}
+                  </p>
+                )}
+              </div>
+
+              {/* Avó Suzana — balão de fala lúdico */}
+              <div className="flex items-end gap-2.5 pt-1">
+                <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-brown-500 bg-k-brown-50 shadow-[0_4px_0_hsl(var(--k-brown-700)/0.45)]">
                   <img src={sobaMascote.url} alt="" className="h-full w-full object-cover object-top" />
                 </div>
-                <div className="flex-1">
-                  <p className="k-body-sm font-extrabold leading-tight text-k-ink">Avó Suzana</p>
-                  <p className="k-caption mt-1 leading-snug text-k-ink-muted">
+                <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
+                  <span
+                    aria-hidden
+                    className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
+                  />
+                  <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
+                    Avó Suzana
+                  </p>
+                  <p className="mt-0.5 k-body-sm leading-snug text-k-ink">
                     "Cada badge é uma história. Coleciona, Kwendi!"
                   </p>
                 </div>
@@ -428,7 +486,7 @@ const MissoesScreen = () => {
                         {desb}/{itens.length}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 gap-x-2 gap-y-5">
+                    <div className="grid grid-cols-3 gap-x-2 gap-y-6">
                       {itens.map((c) => (
                         <ConquistaCard
                           key={c.id}
