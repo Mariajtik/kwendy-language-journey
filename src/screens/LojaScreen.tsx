@@ -10,8 +10,12 @@ import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
+import suzanaImg from "@/assets/characters/suzana.jpg.asset.json";
+import { useOfensiva } from "@/hooks/useOfensiva";
+import { botaoPorContraste } from "@/lib/lojaCor";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
+import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import ConfirmarCompraModal from "@/components/loja/ConfirmarCompraModal";
 import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
 import SaldoInsuficienteModal from "@/components/loja/SaldoInsuficienteModal";
@@ -60,6 +64,7 @@ const LojaScreen = () => {
   const { t } = useTranslation();
   const reduce = useReducedMotion() ?? false;
   const { comprar, saldo, inventario } = useLoja();
+  const { estado: ofensiva } = useOfensiva();
   const [tab, setTab] = useState<CategoriaLoja>("powerup");
   const [confirmar, setConfirmar] = useState<ItemLoja | null>(null);
   const [sucesso, setSucesso] = useState<ItemLoja | null>(null);
@@ -71,6 +76,16 @@ const LojaScreen = () => {
     saldo.vidasExtra;
 
   const itens = useMemo(() => ITENS_LOJA.filter((i) => i.categoria === tab), [tab]);
+
+  const saudacaoVendedor =
+    ofensiva.chamaAcesa || ofensiva.ofensivaHoje
+      ? "Protege a tua ofensiva de hoje!"
+      : "Kalunga! O que precisas para a tua jornada?";
+  const destaqueDoDia = ITENS_LOJA.find((i) => i.id === "manter-chama");
+  const MICRO_BADGE: Partial<Record<string, string>> = {
+    "manter-chama": "Essencial",
+    "dica-extra": "Mais Popular",
+  };
 
   const handleComprar = async () => {
     if (!confirmar) return;
@@ -182,6 +197,63 @@ const LojaScreen = () => {
 
       {/* Grid */}
       <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:px-5">
+        {/* Vendedor */}
+        <div className="mb-4 flex items-end gap-2.5">
+          <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-brown-500 bg-k-brown-50 shadow-[0_4px_0_hsl(var(--k-brown-700)/0.45)]">
+            <img src={suzanaImg.url} alt="" className="h-full w-full object-cover object-top" />
+          </div>
+          <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
+            <span
+              aria-hidden
+              className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
+            />
+            <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
+              Avó Suzana
+            </p>
+            <p className="mt-0.5 k-body-sm leading-snug text-k-ink">"{saudacaoVendedor}"</p>
+          </div>
+        </div>
+
+        {/* Destaque do dia */}
+        {tab === "powerup" && destaqueDoDia && (
+          <button
+            type="button"
+            onClick={() => setConfirmar(destaqueDoDia)}
+            className="mb-4 flex w-full items-center gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            style={{
+              boxShadow:
+                "0 0 0 2px hsl(var(--k-yellow-500) / 0.35), 0 5px 0 hsl(var(--k-yellow-700) / 0.5)",
+              background:
+                "radial-gradient(120% 80% at 0% 0%, hsl(var(--k-yellow-500) / 0.18), transparent 60%), hsl(var(--k-surface))",
+            }}
+            aria-label={`Destaque do dia: ${destaqueDoDia.nome}`}
+          >
+            <span className="inline-flex shrink-0 items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2 py-0.5 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+              Destaque do dia
+            </span>
+            <div
+              className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2"
+              style={{
+                background: `linear-gradient(135deg, hsl(${destaqueDoDia.cor} / 0.26), hsl(${destaqueDoDia.cor} / 0.08))`,
+                borderColor: `hsl(${destaqueDoDia.cor} / 0.35)`,
+              }}
+            >
+              <ItemLojaIcone item={destaqueDoDia} tamanho="md" alt={destaqueDoDia.nome} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="k-body font-extrabold leading-tight text-k-ink">{destaqueDoDia.nome}</h3>
+              <p className="k-caption mt-0.5 leading-snug text-k-ink-muted">{destaqueDoDia.descricao}</p>
+            </div>
+            <span
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-md px-3 text-base font-extrabold"
+              style={botaoPorContraste(destaqueDoDia.cor)}
+            >
+              <DiamanteNegro className="h-4 w-4" aria-hidden />
+              <span className="k-num">{destaqueDoDia.preco.toLocaleString()}</span>
+            </span>
+          </button>
+        )}
+
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}
@@ -204,6 +276,7 @@ const LojaScreen = () => {
                     (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
                   }
                   quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
+                  microBadge={MICRO_BADGE[it.id]}
                   onComprar={() => setConfirmar(it)}
                 />
               ))

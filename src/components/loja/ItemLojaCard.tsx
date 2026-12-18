@@ -17,12 +17,14 @@ interface Props {
   desbloqueado?: boolean;
   /** Quantidade já possuída (power-ups, baús, vidas extra). */
   quantidadePossuida?: number;
+  /** Micro-badge de destaque (ex.: "Essencial", "Mais Popular"). */
+  microBadge?: string;
   onComprar: () => void;
   /** Posição na grelha, para a entrada em cascata. */
   indice?: number;
 }
 
-const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, onComprar, indice = 0 }: Props) => {
+const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, onComprar, indice = 0 }: Props) => {
   const reduce = useReducedMotion() ?? false;
   const botao = botaoPorContraste(item.cor);
   const temPossuido = desbloqueado || quantidadePossuida > 0;
@@ -69,6 +71,11 @@ const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, onComprar, i
       <div className="min-w-0 flex-1 sm:flex-none">
         <div className="flex flex-wrap items-center gap-1.5">
           <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
+          {microBadge && (
+            <span className="inline-flex items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2 py-0.5 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+              {microBadge}
+            </span>
+          )}
           {etiquetaPossuido && (
             <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-sunken px-2 py-0.5 k-caption font-extrabold text-k-ink-muted">
               {etiquetaPossuido}
