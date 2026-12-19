@@ -46,11 +46,11 @@ const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, 
           ? { duration: 0 }
           : { type: "spring", stiffness: 300, damping: 24, delay: indice * 0.05 }
       }
-      className="flex flex-row items-center gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:flex-col sm:items-stretch sm:p-4"
+      className="flex flex-row items-start gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:flex-col sm:items-stretch sm:p-4"
       style={{ boxShadow: `0 5px 0 hsl(${item.cor} / 0.45)` }}
     >
       <div
-        className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2 sm:mb-3 sm:h-28 sm:w-full"
+        className="flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2 sm:mb-3 sm:h-28 sm:w-full"
         style={{
           background: `linear-gradient(135deg, hsl(${item.cor} / 0.26), hsl(${item.cor} / 0.08))`,
           borderColor: `hsl(${item.cor} / 0.35)`,
@@ -68,47 +68,49 @@ const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, 
         )}
       </div>
 
-      <div className="min-w-0 flex-1 sm:flex-none">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
-          {microBadge && (
-            <span className="inline-flex items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2 py-0.5 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
-              {microBadge}
-            </span>
-          )}
-          {etiquetaPossuido && (
-            <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-sunken px-2 py-0.5 k-caption font-extrabold text-k-ink-muted">
-              {etiquetaPossuido}
-            </span>
-          )}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
+            {microBadge && (
+              <span className="inline-flex items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2 py-0.5 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+                {microBadge}
+              </span>
+            )}
+            {etiquetaPossuido && (
+              <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-sunken px-2 py-0.5 k-caption font-extrabold text-k-ink-muted">
+                {etiquetaPossuido}
+              </span>
+            )}
+          </div>
+          <p className="k-body-sm mt-1 leading-snug text-k-ink-muted">{item.descricao}</p>
         </div>
-        <p className="k-body-sm mt-1 leading-snug text-k-ink-muted sm:flex-1">{item.descricao}</p>
-      </div>
 
-      <motion.button
-        type="button"
-        onClick={onComprar}
-        disabled={desbloqueado}
-        aria-label={
-          desbloqueado
-            ? `${item.nome}: já tens`
-            : `Comprar ${item.nome} por ${item.preco} diamantes`
-        }
-        whileTap={desbloqueado || reduce ? undefined : { scale: 0.97, y: 2 }}
-        className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-k-md px-3 text-base font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none sm:mt-3 sm:w-full ${desbloqueado ? "border-2 border-k-line bg-k-sunken text-k-ink-muted" : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"}`}
-        style={desbloqueado ? undefined : botao}
-      >
-        {desbloqueado ? (
-          <>
-            <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Já tens
-          </>
-        ) : (
-          <>
-            <DiamanteNegro className="h-5 w-5" aria-hidden />
-            <span className="k-num">{item.preco.toLocaleString()}</span>
-          </>
-        )}
-      </motion.button>
+        <motion.button
+          type="button"
+          onClick={onComprar}
+          disabled={desbloqueado}
+          aria-label={
+            desbloqueado
+              ? `${item.nome}: já tens`
+              : `Comprar ${item.nome} por ${item.preco} diamantes`
+          }
+          whileTap={desbloqueado || reduce ? undefined : { scale: 0.97, y: 2 }}
+          className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-end rounded-k-md px-4 text-base font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none sm:mt-auto sm:w-full sm:self-stretch ${desbloqueado ? "border-2 border-k-line bg-k-sunken text-k-ink-muted" : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"}`}
+          style={desbloqueado ? undefined : botao}
+        >
+          {desbloqueado ? (
+            <>
+              <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Já tens
+            </>
+          ) : (
+            <>
+              <DiamanteNegro className="h-5 w-5" aria-hidden />
+              <span className="k-num">{item.preco.toLocaleString()}</span>
+            </>
+          )}
+        </motion.button>
+      </div>
     </motion.div>
   );
 };

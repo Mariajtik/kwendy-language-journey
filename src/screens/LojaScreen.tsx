@@ -4,13 +4,13 @@
  * Visual de jogo: brilho quente no topo, header 3D, tabs com ícone e cor da
  * categoria, cartões com prato de ícone e botões 3D.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
-import suzanaImg from "@/assets/characters/suzana.jpg.asset.json";
+import sobaMascote from "@/assets/missoes/soba-mascote.png.asset.json";
 import { useOfensiva } from "@/hooks/useOfensiva";
 import { botaoPorContraste } from "@/lib/lojaCor";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
@@ -24,11 +24,12 @@ import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemLoja } from "@/dat
 import { premiumAtivoStatic } from "@/contexts/PremiumContext";
 import { useLoja } from "@/hooks/useLoja";
 import { usarTextoClaro } from "@/lib/lojaCor";
-import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
 import { toast } from "sonner";
 
 const BTN_3D =
   "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
+
+const CATEGORIAS_LOJA = CATEGORIAS.filter((c) => c.id !== "premium");
 
 const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
   powerup: "raioxp",
@@ -70,6 +71,8 @@ const LojaScreen = () => {
   const [sucesso, setSucesso] = useState<ItemLoja | null>(null);
   const [faltam, setFaltam] = useState<number | null>(null);
   const [mochilaAberta, setMochilaAberta] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Partial<Record<CategoriaLoja, HTMLButtonElement | null>>>({});
   const totalMochila =
     inventario.powerUps.reduce((s, p) => s + p.quantidade, 0) +
     inventario.desbloqueios.length +
@@ -77,7 +80,7 @@ const LojaScreen = () => {
 
   const itensPorCategoria = useMemo(() => {
     const map = new Map<CategoriaLoja, ItemLoja[]>();
-    for (const c of CATEGORIAS) map.set(c.id, []);
+    for (const c of CATEGORIAS_LOJA) map.set(c.id, []);
     for (const it of ITENS_LOJA) map.get(it.categoria)?.push(it);
     return map;
   }, []);
@@ -111,12 +114,22 @@ const LojaScreen = () => {
       },
       { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
     );
-    for (const c of CATEGORIAS) {
+    for (const c of CATEGORIAS_LOJA) {
       const el = document.getElementById(`sec-${c.id}`);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const scroller = tabsRef.current;
+    const btn = tabRefs.current[tab];
+    if (!scroller || !btn) return;
+    const r = btn.getBoundingClientRect();
+    const sr = scroller.getBoundingClientRect();
+    const left = scroller.scrollLeft + (r.left - sr.left) - (sr.width - r.width) / 2;
+    scroller.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [tab, reduce]);
 
   const handleComprar = async () => {
     if (!confirmar) return;
@@ -190,18 +203,21 @@ const LojaScreen = () => {
           </div>
 
           {/* Tabs — ícone real + cor da categoria; texto AA via helper */}
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {CATEGORIAS.map((c) => {
+          <div ref={tabsRef} className="mt-3 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none sm:gap-2">
+            {CATEGORIAS_LOJA.map((c) => {
               const ativo = tab === c.id;
               const claro = usarTextoClaro(c.cor);
               const icone = ICONE_TAB[c.id];
               return (
                 <button
                   key={c.id}
+                  ref={(el) => {
+                    tabRefs.current[c.id] = el;
+                  }}
                   type="button"
                   onClick={() => irParaCategoria(c.id)}
                   aria-pressed={ativo}
-                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-k-pill border-2 px-3 k-caption transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-k-pill border-2 px-2.5 k-caption sm:px-3  transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     ativo
                       ? "font-extrabold"
                       : "border-k-line bg-k-surface font-extrabold text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
@@ -230,8 +246,8 @@ const LojaScreen = () => {
       <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:px-5">
         {/* Vendedor */}
         <div className="mb-4 flex items-end gap-2.5">
-          <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-brown-500 bg-k-brown-50 shadow-[0_4px_0_hsl(var(--k-brown-700)/0.45)]">
-            <img src={suzanaImg.url} alt="" className="h-full w-full object-cover object-top" />
+          <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-50 shadow-[0_4px_0_hsl(var(--k-yellow-700)/0.45)]">
+            <img src={sobaMascote.url} alt="" className="h-full w-full object-contain p-0.5" />
           </div>
           <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
             <span
@@ -239,7 +255,7 @@ const LojaScreen = () => {
               className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
             />
             <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
-              Avó Suzana
+              Soba
             </p>
             <p className="mt-0.5 k-body-sm leading-snug text-k-ink">"{saudacaoVendedor}"</p>
           </div>
@@ -250,7 +266,7 @@ const LojaScreen = () => {
           <button
             type="button"
             onClick={() => setConfirmar(destaqueDoDia)}
-            className="mb-6 flex w-full items-center gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="mb-6 flex w-full flex-col gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             style={{
               boxShadow:
                 "0 0 0 2px hsl(var(--k-yellow-500) / 0.35), 0 5px 0 hsl(var(--k-yellow-700) / 0.5)",
@@ -259,35 +275,37 @@ const LojaScreen = () => {
             }}
             aria-label={`Destaque do dia: ${destaqueDoDia.nome}`}
           >
-            <span className="inline-flex shrink-0 items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2 py-0.5 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+            <span className="inline-flex w-fit items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2.5 py-1 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
               Destaque do dia
             </span>
-            <div
-              className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2"
-              style={{
-                background: `linear-gradient(135deg, hsl(${destaqueDoDia.cor} / 0.26), hsl(${destaqueDoDia.cor} / 0.08))`,
-                borderColor: `hsl(${destaqueDoDia.cor} / 0.35)`,
-              }}
-            >
-              <ItemLojaIcone item={destaqueDoDia} tamanho="md" alt={destaqueDoDia.nome} />
+            <div className="flex items-center gap-3">
+              <div
+                className="flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${destaqueDoDia.cor} / 0.26), hsl(${destaqueDoDia.cor} / 0.08))`,
+                  borderColor: `hsl(${destaqueDoDia.cor} / 0.35)`,
+                }}
+              >
+                <ItemLojaIcone item={destaqueDoDia} tamanho="md" alt={destaqueDoDia.nome} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="k-body font-extrabold leading-tight text-k-ink">{destaqueDoDia.nome}</h3>
+                <p className="k-caption mt-0.5 leading-snug text-k-ink-muted">{destaqueDoDia.descricao}</p>
+              </div>
+              <span
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-md px-3 text-base font-extrabold"
+                style={botaoPorContraste(destaqueDoDia.cor)}
+              >
+                <DiamanteNegro className="h-4 w-4" aria-hidden />
+                <span className="k-num">{destaqueDoDia.preco.toLocaleString()}</span>
+              </span>
             </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="k-body font-extrabold leading-tight text-k-ink">{destaqueDoDia.nome}</h3>
-              <p className="k-caption mt-0.5 leading-snug text-k-ink-muted">{destaqueDoDia.descricao}</p>
-            </div>
-            <span
-              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-md px-3 text-base font-extrabold"
-              style={botaoPorContraste(destaqueDoDia.cor)}
-            >
-              <DiamanteNegro className="h-4 w-4" aria-hidden />
-              <span className="k-num">{destaqueDoDia.preco.toLocaleString()}</span>
-            </span>
           </button>
         )}
 
         {/* Secções empilhadas */}
         <div className="space-y-8">
-          {CATEGORIAS.map((c, idxSec) => (
+          {CATEGORIAS_LOJA.map((c) => (
             <section
               key={c.id}
               id={`sec-${c.id}`}
@@ -306,26 +324,22 @@ const LojaScreen = () => {
                   {c.nome}
                 </h2>
               </div>
-              {c.id === "premium" ? (
-                <PremiumSwitchCard />
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                  {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
-                    <ItemLojaCard
-                      key={it.id}
-                      item={it}
-                      indice={i}
-                      desbloqueado={
-                        it.categoria === "cultura" &&
-                        (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
-                      }
-                      quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
-                      microBadge={MICRO_BADGE[it.id]}
-                      onComprar={() => setConfirmar(it)}
-                    />
-                  ))}
-                </div>
-              )}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
+                  <ItemLojaCard
+                    key={it.id}
+                    item={it}
+                    indice={i}
+                    desbloqueado={
+                      it.categoria === "cultura" &&
+                      (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
+                    }
+                    quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
+                    microBadge={MICRO_BADGE[it.id]}
+                    onComprar={() => setConfirmar(it)}
+                  />
+                ))}
+              </div>
             </section>
           ))}
         </div>
