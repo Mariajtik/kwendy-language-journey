@@ -169,7 +169,7 @@ const CHARACTERS: Character[] = [
     saudacao: "Wakolapo? Vamos ver a tua terra.",
     traducao: "Como estás?",
     detalhe:
-      "Angola tem 18 províncias. Hossy conhece uma história em cada uma — começando pelo Bengo.",
+      "Angola tem 21 províncias. Hossy conhece uma história em cada uma — começando pelo Bengo.",
     destino: "Histórias · O Jacaré Bangão, lenda do Bengo",
     anel: "border-k-green-500 bg-k-green-50",
     selo: "bg-k-green-500 text-k-green-800",
