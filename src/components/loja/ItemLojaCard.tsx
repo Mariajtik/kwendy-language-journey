@@ -1,15 +1,16 @@
 /**
  * ItemLojaCard — cartão 3D no estilo de jogo da Loja.
- * No telemóvel: azulejo horizontal (arte à esquerda, nome/descrição ao
- * centro, botão de preço à direita). A partir de `sm`: cartão vertical
- * de 2 colunas. Mostra um badge "Tens: N"/"Desbloqueado" quando o item
+ * Estrutura em duas camadas em todos os ecrãs: topo com o azulejo do ícone
+ * (cor do item só aqui) e o texto; base com o botão de compra de largura
+ * total, para os botões ficarem sempre alinhados. Cartão neutro
+ * (k-surface + k-line) para cumprir a regra "um acento preenchido por ecrã"
+ * do DESIGN.md. Mostra um badge "Tens: N"/"Desbloqueado" quando o item
  * já está na mochila.
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
-import { botaoPorContraste } from "@/lib/lojaCor";
 import type { ItemLoja } from "@/data/loja";
 
 interface Props {
@@ -24,16 +25,19 @@ interface Props {
   indice?: number;
 }
 
-const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, onComprar, indice = 0 }: Props) => {
+const ItemLojaCard = ({
+  item,
+  desbloqueado,
+  quantidadePossuida = 0,
+  microBadge,
+  onComprar,
+  indice = 0,
+}: Props) => {
   const reduce = useReducedMotion() ?? false;
-  const botao = botaoPorContraste(item.cor);
-  const temPossuido = desbloqueado || quantidadePossuida > 0;
   const etiquetaPossuido = desbloqueado
     ? "Desbloqueado"
-    : quantidadePossuida > 1
+    : quantidadePossuida > 0
     ? `Tens: ${quantidadePossuida}`
-    : quantidadePossuida === 1
-    ? "Tens: 1"
     : null;
 
   return (
@@ -46,30 +50,29 @@ const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, 
           ? { duration: 0 }
           : { type: "spring", stiffness: 300, damping: 24, delay: indice * 0.05 }
       }
-      className="flex flex-row items-start gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 sm:flex-col sm:items-stretch sm:p-4"
-      style={{ boxShadow: `0 5px 0 hsl(${item.cor} / 0.45)` }}
+      className="flex h-full flex-col gap-3 rounded-k-lg border-2 border-k-line bg-k-surface p-3 shadow-k-rest sm:p-4"
     >
-      <div
-        className="flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2 sm:mb-3 sm:h-28 sm:w-full"
-        style={{
-          background: `linear-gradient(135deg, hsl(${item.cor} / 0.26), hsl(${item.cor} / 0.08))`,
-          borderColor: `hsl(${item.cor} / 0.35)`,
-        }}
-      >
-        {item.imagem ? (
-          <ItemLojaIcone item={item} tamanho="md" alt={item.nome} />
-        ) : (
-          <span
-            className="grid h-12 w-12 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))] sm:h-16 sm:w-16"
-            aria-hidden
-          >
-            <ItemLojaIcone item={item} tamanho="md" />
-          </span>
-        )}
-      </div>
+      <div className="flex items-start gap-3 sm:flex-col sm:gap-0">
+        <div
+          className="flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2 sm:mb-3 sm:h-28 sm:w-full"
+          style={{
+            background: `linear-gradient(135deg, hsl(${item.cor} / 0.26), hsl(${item.cor} / 0.08))`,
+            borderColor: `hsl(${item.cor} / 0.35)`,
+          }}
+        >
+          {item.imagem ? (
+            <ItemLojaIcone item={item} tamanho="md" alt={item.nome} />
+          ) : (
+            <span
+              className="grid h-14 w-14 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))]"
+              aria-hidden
+            >
+              <ItemLojaIcone item={item} tamanho="md" />
+            </span>
+          )}
+        </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 className="k-body font-extrabold leading-tight text-k-ink">{item.nome}</h3>
             {microBadge && (
@@ -85,32 +88,36 @@ const ItemLojaCard = ({ item, desbloqueado, quantidadePossuida = 0, microBadge, 
           </div>
           <p className="k-body-sm mt-1 leading-snug text-k-ink-muted">{item.descricao}</p>
         </div>
-
-        <motion.button
-          type="button"
-          onClick={onComprar}
-          disabled={desbloqueado}
-          aria-label={
-            desbloqueado
-              ? `${item.nome}: já tens`
-              : `Comprar ${item.nome} por ${item.preco} diamantes`
-          }
-          whileTap={desbloqueado || reduce ? undefined : { scale: 0.97, y: 2 }}
-          className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-end rounded-k-md px-4 text-base font-extrabold transition-[filter,box-shadow] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface disabled:cursor-default motion-reduce:transition-none sm:mt-auto sm:w-full sm:self-stretch ${desbloqueado ? "border-2 border-k-line bg-k-sunken text-k-ink-muted" : "hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none motion-reduce:active:translate-y-0"}`}
-          style={desbloqueado ? undefined : botao}
-        >
-          {desbloqueado ? (
-            <>
-              <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Já tens
-            </>
-          ) : (
-            <>
-              <DiamanteNegro className="h-5 w-5" aria-hidden />
-              <span className="k-num">{item.preco.toLocaleString()}</span>
-            </>
-          )}
-        </motion.button>
       </div>
+
+      <motion.button
+        type="button"
+        onClick={onComprar}
+        disabled={desbloqueado}
+        aria-label={
+          desbloqueado
+            ? `${item.nome}: já tens`
+            : `Comprar ${item.nome} por ${item.preco} diamantes`
+        }
+        whileTap={desbloqueado || reduce ? undefined : { scale: 0.98, y: 2 }}
+        className={`mt-auto inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md border-2 px-4 text-base font-extrabold transition-[transform,box-shadow,background-color] duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+          desbloqueado
+            ? "cursor-default border-k-line bg-k-sunken text-k-ink-muted"
+            : "border-k-line-strong bg-k-surface text-k-ink shadow-[0_4px_0_hsl(var(--k-line-strong))] hover:bg-k-paper active:translate-y-0.5 active:shadow-none"
+        }`}
+      >
+        {desbloqueado ? (
+          <>
+            <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden /> Já tens
+          </>
+        ) : (
+          <>
+            <span>Comprar</span>
+            <DiamanteNegro className="h-5 w-5" aria-hidden />
+            <span className="k-num">{item.preco.toLocaleString()}</span>
+          </>
+        )}
+      </motion.button>
     </motion.div>
   );
 };

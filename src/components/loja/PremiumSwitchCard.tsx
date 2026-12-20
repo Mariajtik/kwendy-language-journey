@@ -1,8 +1,9 @@
 /**
- * PremiumSwitchCard — card exclusivo da tab "Premium" na Loja.
+ * PremiumSwitchCard — card de degustação gratuita na secção Premium.
  * Um único switch global (persistido) liga/desliga todos os benefícios
  * viáveis do Pacote Premium. Está em degustação gratuita por tempo
- * indeterminado, portanto sem preço.
+ * indeterminado, portanto sem preço; o plano pago ($5 / 3 meses) vive no
+ * PremiumPackCard, logo acima.
  *
  * Desligado: castanho (k-brown-700) com texto claro.
  * Ligado: o gradiente laranja antigo, com texto escuro (AA ≥ 4.5:1).
@@ -89,7 +90,7 @@ const PremiumSwitchCard = () => {
             <KwendiIcon name="perfilComCoroa" className="h-11 w-11" />
           </div>
           <div className="min-w-0">
-            <h2 className="k-h2 leading-tight">Pacote Premium</h2>
+            <h3 className="k-h2 leading-tight">Degustação gratuita</h3>
             <p className={`k-caption leading-tight ${suave}`}>
               Ativa e desativa a qualquer momento.
             </p>

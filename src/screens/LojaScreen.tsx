@@ -1,10 +1,13 @@
 /**
  * LojaScreen — Loja Kwendi.
- * 3 tabs: Power-ups, Baús, Cultura. Compras via useLoja.
- * Visual de jogo: brilho quente no topo, header 3D, tabs com ícone e cor da
- * categoria, cartões com prato de ícone e botões 3D.
+ * 4 secções: Power-ups, Baús, Cultura e Premium. Compras via useLoja.
+ * Visual de jogo com as regras do DESIGN.md: cartões neutros, um só acento
+ * preenchido por ecrã (o Destaque do dia, amarelo de recompensa), cor do
+ * item só no azulejo do ícone e na tab ativa, alvos ≥ 48 dp e foco visível.
+ * A secção Premium junta o cartão pago ($5 / 3 meses, lista de interesse)
+ * e o switch de degustação gratuita.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -12,16 +15,18 @@ import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import sobaMascote from "@/assets/missoes/soba-mascote.png.asset.json";
 import { useOfensiva } from "@/hooks/useOfensiva";
-import { botaoPorContraste } from "@/lib/lojaCor";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
 import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import ConfirmarCompraModal from "@/components/loja/ConfirmarCompraModal";
 import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
 import SaldoInsuficienteModal from "@/components/loja/SaldoInsuficienteModal";
+import PremiumPackCard from "@/components/loja/PremiumPackCard";
+import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
+import PremiumInteresseModal from "@/components/loja/PremiumInteresseModal";
 import MochilaSheet from "@/components/inventario/MochilaSheet";
-import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemLoja } from "@/data/loja";
-import { premiumAtivoStatic } from "@/contexts/PremiumContext";
+import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemId, type ItemLoja } from "@/data/loja";
+import { usePremium } from "@/contexts/PremiumContext";
 import { useLoja } from "@/hooks/useLoja";
 import { usarTextoClaro } from "@/lib/lojaCor";
 import { toast } from "sonner";
@@ -29,7 +34,7 @@ import { toast } from "sonner";
 const BTN_3D =
   "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
-const CATEGORIAS_LOJA = CATEGORIAS.filter((c) => c.id !== "premium");
+const CATEGORIAS_LOJA = CATEGORIAS;
 
 const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
   powerup: "raioxp",
@@ -38,9 +43,60 @@ const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
   premium: "perfilComCoroa",
 };
 
-function quantidadePossuida(item: ItemLoja, inventario: any, saldo: any): number {
+/** Uma linha por secção: para que serve esta categoria (apoio à aprendizagem). */
+const AJUDA_SECCAO: Record<CategoriaLoja, string> = {
+  powerup: "Ajudas para manteres a tua rotina de prática.",
+  bau: "Recompensas para abrir quando quiseres.",
+  cultura: "Histórias e músicas para conhecer melhor Angola.",
+  premium: "Experimenta grátis agora. O plano pago de $5 está em pré-inscrição.",
+};
+
+/** O item em destaque vive só no cartão do topo, não se repete na grelha. */
+const DESTAQUE_ID: ItemId = "manter-chama";
+
+const MICRO_BADGE: Partial<Record<ItemId, string>> = {
+  "manter-chama": "Essencial",
+  "dica-extra": "Mais Popular",
+};
+
+const PREMIUM_KEY = "kwendi.premium.interessados";
+const PREMIUM_EU_KEY = "kwendi.premium.eu";
+
+function lerNumero(chave: string): number {
+  try {
+    return Number(window.localStorage.getItem(chave) ?? "0") || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function lerFlag(chave: string): boolean {
+  try {
+    return window.localStorage.getItem(chave) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function gravar(chave: string, valor: string) {
+  try {
+    window.localStorage.setItem(chave, valor);
+  } catch {
+    /* sem armazenamento: a lista fica só nesta sessão */
+  }
+}
+
+function remover(chave: string) {
+  try {
+    window.localStorage.removeItem(chave);
+  } catch {
+    /* ignorar */
+  }
+}
+
+function quantidadePossuida(item: ItemLoja, inventario: any, saldo: any, premium: boolean): number {
   if (item.categoria === "cultura") {
-    return inventario?.desbloqueios?.includes(item.id) || premiumAtivoStatic() ? 1 : 0;
+    return inventario?.desbloqueios?.includes(item.id) || premium ? 1 : 0;
   }
   if (item.id === "vida-extra") return saldo?.vidasExtra ?? 0;
   if (item.categoria === "bau") {
@@ -66,13 +122,14 @@ const LojaScreen = () => {
   const reduce = useReducedMotion() ?? false;
   const { comprar, saldo, inventario } = useLoja();
   const { estado: ofensiva } = useOfensiva();
+  const { ativo: premium } = usePremium();
   const [tab, setTab] = useState<CategoriaLoja>("powerup");
   const [confirmar, setConfirmar] = useState<ItemLoja | null>(null);
   const [sucesso, setSucesso] = useState<ItemLoja | null>(null);
   const [faltam, setFaltam] = useState<number | null>(null);
   const [mochilaAberta, setMochilaAberta] = useState(false);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Partial<Record<CategoriaLoja, HTMLButtonElement | null>>>({});
+  const [premiumPos, setPremiumPos] = useState<number | null>(null);
+  const [jaInteressado, setJaInteressado] = useState<boolean>(() => lerFlag(PREMIUM_EU_KEY));
   const totalMochila =
     inventario.powerUps.reduce((s, p) => s + p.quantidade, 0) +
     inventario.desbloqueios.length +
@@ -81,7 +138,10 @@ const LojaScreen = () => {
   const itensPorCategoria = useMemo(() => {
     const map = new Map<CategoriaLoja, ItemLoja[]>();
     for (const c of CATEGORIAS_LOJA) map.set(c.id, []);
-    for (const it of ITENS_LOJA) map.get(it.categoria)?.push(it);
+    for (const it of ITENS_LOJA) {
+      if (it.id === DESTAQUE_ID) continue;
+      map.get(it.categoria)?.push(it);
+    }
     return map;
   }, []);
 
@@ -91,45 +151,55 @@ const LojaScreen = () => {
     if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
+  const togglePremiumInteresse = () => {
+    const atual = lerNumero(PREMIUM_KEY);
+    if (jaInteressado) {
+      gravar(PREMIUM_KEY, String(Math.max(0, atual - 1)));
+      remover(PREMIUM_EU_KEY);
+      setJaInteressado(false);
+      toast("Interesse retirado", {
+        description: "Já não estás na fila do Pacote Premium.",
+      });
+    } else {
+      const pos = atual + 1;
+      gravar(PREMIUM_KEY, String(pos));
+      gravar(PREMIUM_EU_KEY, "1");
+      setJaInteressado(true);
+      setPremiumPos(pos);
+    }
+  };
+
   const saudacaoVendedor =
     ofensiva.chamaAcesa || ofensiva.ofensivaHoje
       ? "Protege a tua ofensiva de hoje!"
       : "Kalunga! O que precisas para a tua jornada?";
-  const destaqueDoDia = ITENS_LOJA.find((i) => i.id === "manter-chama");
-  const MICRO_BADGE: Partial<Record<string, string>> = {
-    "manter-chama": "Essencial",
-    "dica-extra": "Mais Popular",
-  };
+  const destaqueDoDia = ITENS_LOJA.find((i) => i.id === DESTAQUE_ID);
 
+  // Scroll spy: a secção ativa é a última que já passou o topo da área de leitura.
+  // Não usa só o IntersectionObserver porque a secção Premium é mais alta do que
+  // o ecrã e ficava presa na tab anterior.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visiveis = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visiveis[0]) {
-          const id = visiveis[0].target.id.replace("sec-", "") as CategoriaLoja;
-          setTab(id);
-        }
-      },
-      { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
-    );
-    for (const c of CATEGORIAS_LOJA) {
-      const el = document.getElementById(`sec-${c.id}`);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    let raf = 0;
+    const atualizar = () => {
+      raf = 0;
+      const limite = window.innerHeight * 0.28;
+      let ativa: CategoriaLoja | null = null;
+      for (const c of CATEGORIAS_LOJA) {
+        const el = document.getElementById(`sec-${c.id}`);
+        if (el && el.getBoundingClientRect().top <= limite) ativa = c.id;
+      }
+      if (ativa) setTab(ativa);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(atualizar);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    atualizar();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
-
-  useEffect(() => {
-    const scroller = tabsRef.current;
-    const btn = tabRefs.current[tab];
-    if (!scroller || !btn) return;
-    const r = btn.getBoundingClientRect();
-    const sr = scroller.getBoundingClientRect();
-    const left = scroller.scrollLeft + (r.left - sr.left) - (sr.width - r.width) / 2;
-    scroller.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
-  }, [tab, reduce]);
 
   const handleComprar = async () => {
     if (!confirmar) return;
@@ -156,27 +226,27 @@ const LojaScreen = () => {
       style={{
         minHeight: "100dvh",
         background:
-          "radial-gradient(120% 55% at 50% -10%, hsl(var(--k-yellow-500) / 0.26), transparent 65%), hsl(var(--k-paper))",
+          "radial-gradient(120% 55% at 50% -10%, hsl(var(--k-yellow-500) / 0.22), transparent 65%), hsl(var(--k-paper))",
       }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
     >
       {/* Header */}
-      <div className="sticky top-0 z-20 border-b-2 border-k-line bg-k-paper/90 backdrop-blur">
+      <div className="sticky top-0 z-20 border-b-2 border-k-line bg-k-paper/95 backdrop-blur">
         <div className="mx-auto w-full max-w-3xl px-4 pb-3 pt-4 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => nav(-1)}
               className={`${BTN_3D} text-k-ink`}
-              aria-label={t("comum.voltar", "Voltar")}
+              aria-label={t("loja.voltar", "Voltar")}
             >
               <ArrowLeft className="h-5 w-5" aria-hidden />
             </button>
             <div className="min-w-0 flex-1">
               <h1 className="k-h2 truncate text-k-ink">{t("loja.titulo", "Loja Kwendi")}</h1>
-              <p className="k-caption text-k-ink-muted">
+              <p className="k-caption truncate text-k-ink-muted">
                 {t("loja.subtitulo", "Power-ups, baús e cultura")}
               </p>
             </div>
@@ -194,7 +264,10 @@ const LojaScreen = () => {
                 </span>
               )}
             </motion.button>
-            <div className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 shadow-[0_3px_0_hsl(var(--k-line))]">
+            <div
+              className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-pill border-2 border-k-line bg-k-surface px-3 shadow-[0_3px_0_hsl(var(--k-line))]"
+              aria-label={`${saldo.diamantes.toLocaleString()} diamantes`}
+            >
               <DiamanteNegro className="h-4 w-4" aria-hidden />
               <span className="k-num text-sm font-extrabold text-k-ink">
                 {saldo.diamantes.toLocaleString()}
@@ -202,25 +275,21 @@ const LojaScreen = () => {
             </div>
           </div>
 
-          {/* Tabs — ícone real + cor da categoria; texto AA via helper */}
-          <div ref={tabsRef} className="mt-3 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none sm:gap-2">
+          {/* Categorias — 4 segmentos iguais (48 dp+), ícone + palavra */}
+          <nav className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Categorias da loja">
             {CATEGORIAS_LOJA.map((c) => {
               const ativo = tab === c.id;
               const claro = usarTextoClaro(c.cor);
-              const icone = ICONE_TAB[c.id];
               return (
                 <button
                   key={c.id}
-                  ref={(el) => {
-                    tabRefs.current[c.id] = el;
-                  }}
                   type="button"
                   onClick={() => irParaCategoria(c.id)}
                   aria-pressed={ativo}
-                  className={`inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-k-pill border-2 px-2.5 k-caption sm:px-3  transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
+                  className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-k-md border-2 px-1 py-1 k-caption font-extrabold leading-none transition-[transform,box-shadow,background-color,color] duration-kfast active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0 ${
                     ativo
-                      ? "font-extrabold"
-                      : "border-k-line bg-k-surface font-extrabold text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
+                      ? ""
+                      : "border-k-line bg-k-surface text-k-ink-muted hover:bg-k-paper hover:text-k-ink"
                   }`}
                   style={
                     ativo
@@ -233,18 +302,18 @@ const LojaScreen = () => {
                       : undefined
                   }
                 >
-                  <KwendiIcon name={icone} className="h-5 w-5 shrink-0" />
-                  {c.nome}
+                  <KwendiIcon name={ICONE_TAB[c.id]} className="h-5 w-5 shrink-0" />
+                  <span className="max-w-full truncate">{c.nome}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Conteúdo */}
       <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:px-5">
-        {/* Vendedor */}
+        {/* Vendedor: Soba */}
         <div className="mb-4 flex items-end gap-2.5">
           <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-50 shadow-[0_4px_0_hsl(var(--k-yellow-700)/0.45)]">
             <img src={sobaMascote.url} alt="" className="h-full w-full object-contain p-0.5" />
@@ -254,33 +323,35 @@ const LojaScreen = () => {
               aria-hidden
               className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
             />
-            <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
-              Soba
-            </p>
+            <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">Soba</p>
             <p className="mt-0.5 k-body-sm leading-snug text-k-ink">"{saudacaoVendedor}"</p>
           </div>
         </div>
 
-        {/* Destaque do dia */}
+        {/* Destaque do dia — o único acento preenchido do ecrã (amarelo = recompensa) */}
         {destaqueDoDia && (
-          <button
-            type="button"
-            onClick={() => setConfirmar(destaqueDoDia)}
-            className="mb-6 flex w-full flex-col gap-3 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3 text-left transition-[transform,box-shadow] duration-kfast hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          <div
+            className="mb-6 rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-3"
             style={{
-              boxShadow:
-                "0 0 0 2px hsl(var(--k-yellow-500) / 0.35), 0 5px 0 hsl(var(--k-yellow-700) / 0.5)",
+              boxShadow: "0 5px 0 hsl(var(--k-yellow-700) / 0.5)",
               background:
-                "radial-gradient(120% 80% at 0% 0%, hsl(var(--k-yellow-500) / 0.18), transparent 60%), hsl(var(--k-surface))",
+                "radial-gradient(120% 80% at 0% 0%, hsl(var(--k-yellow-500) / 0.2), transparent 60%), hsl(var(--k-surface))",
             }}
-            aria-label={`Destaque do dia: ${destaqueDoDia.nome}`}
           >
-            <span className="inline-flex w-fit items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2.5 py-1 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
-              Destaque do dia
-            </span>
-            <div className="flex items-center gap-3">
+            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2.5 py-1 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+                <KwendiIcon name="estrela" className="h-4 w-4" />
+                Destaque do dia
+              </span>
+              {MICRO_BADGE[destaqueDoDia.id] && (
+                <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-surface px-2 py-1 k-caption font-extrabold uppercase tracking-wide text-k-ink-muted">
+                  {MICRO_BADGE[destaqueDoDia.id]}
+                </span>
+              )}
+            </div>
+            <div className="flex items-start gap-3">
               <div
-                className="flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2"
+                className="flex h-[5.5rem] w-[5.5rem] shrink-0 items-center justify-center overflow-hidden rounded-k-md border-2"
                 style={{
                   background: `linear-gradient(135deg, hsl(${destaqueDoDia.cor} / 0.26), hsl(${destaqueDoDia.cor} / 0.08))`,
                   borderColor: `hsl(${destaqueDoDia.cor} / 0.35)`,
@@ -288,19 +359,26 @@ const LojaScreen = () => {
               >
                 <ItemLojaIcone item={destaqueDoDia} tamanho="md" alt={destaqueDoDia.nome} />
               </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="k-body font-extrabold leading-tight text-k-ink">{destaqueDoDia.nome}</h3>
-                <p className="k-caption mt-0.5 leading-snug text-k-ink-muted">{destaqueDoDia.descricao}</p>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h3 className="k-body font-extrabold leading-tight text-k-ink">
+                  {destaqueDoDia.nome}
+                </h3>
+                <p className="k-body-sm mt-1 leading-snug text-k-ink-muted">
+                  {destaqueDoDia.descricao}
+                </p>
               </div>
-              <span
-                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-k-md px-3 text-base font-extrabold"
-                style={botaoPorContraste(destaqueDoDia.cor)}
-              >
-                <DiamanteNegro className="h-4 w-4" aria-hidden />
-                <span className="k-num">{destaqueDoDia.preco.toLocaleString()}</span>
-              </span>
             </div>
-          </button>
+            <button
+              type="button"
+              onClick={() => setConfirmar(destaqueDoDia)}
+              aria-label={`Comprar ${destaqueDoDia.nome} por ${destaqueDoDia.preco} diamantes`}
+              className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md border-2 border-k-yellow-700 bg-k-yellow-500 px-4 text-base font-extrabold text-k-yellow-800 shadow-[0_4px_0_hsl(var(--k-yellow-700))] transition-[filter,transform,box-shadow] duration-kfast hover:brightness-[0.97] active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface motion-reduce:transition-none motion-reduce:active:translate-y-0"
+            >
+              <span>Comprar por</span>
+              <DiamanteNegro className="h-5 w-5" aria-hidden />
+              <span className="k-num">{destaqueDoDia.preco.toLocaleString()}</span>
+            </button>
+          </div>
         )}
 
         {/* Secções empilhadas */}
@@ -312,34 +390,48 @@ const LojaScreen = () => {
               className="scroll-mt-40"
               aria-labelledby={`titulo-${c.id}`}
             >
-              <div className="mb-3 flex items-center gap-2">
+              <div className="mb-3 flex items-center gap-2.5">
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-k-pill border-2 border-k-line bg-k-surface"
                   style={{ color: `hsl(${c.cor})` }}
                   aria-hidden
                 >
-                  <KwendiIcon name={ICONE_TAB[c.id]} className="h-5 w-5" />
+                  <KwendiIcon name={ICONE_TAB[c.id]} className="h-6 w-6" />
                 </span>
-                <h2 id={`titulo-${c.id}`} className="k-h3 text-k-ink">
-                  {c.nome}
-                </h2>
+                <div className="min-w-0">
+                  <h2 id={`titulo-${c.id}`} className="k-h3 text-k-ink">
+                    {c.nome}
+                  </h2>
+                  <p className="k-caption text-k-ink-muted">{AJUDA_SECCAO[c.id]}</p>
+                </div>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
-                  <ItemLojaCard
-                    key={it.id}
-                    item={it}
-                    indice={i}
-                    desbloqueado={
-                      it.categoria === "cultura" &&
-                      (inventario.desbloqueios.includes(it.id) || premiumAtivoStatic())
-                    }
-                    quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
-                    microBadge={MICRO_BADGE[it.id]}
-                    onComprar={() => setConfirmar(it)}
+
+              {c.id === "premium" ? (
+                <div className="flex flex-col gap-4">
+                  <PremiumPackCard
+                    onInteresse={togglePremiumInteresse}
+                    jaInteressado={jaInteressado}
                   />
-                ))}
-              </div>
+                  <PremiumSwitchCard />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                  {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
+                    <ItemLojaCard
+                      key={it.id}
+                      item={it}
+                      indice={i}
+                      desbloqueado={
+                        it.categoria === "cultura" &&
+                        (inventario.desbloqueios.includes(it.id) || premium)
+                      }
+                      quantidadePossuida={quantidadePossuida(it, inventario, saldo, premium)}
+                      microBadge={MICRO_BADGE[it.id]}
+                      onComprar={() => setConfirmar(it)}
+                    />
+                  ))}
+                </div>
+              )}
             </section>
           ))}
         </div>
@@ -357,6 +449,7 @@ const LojaScreen = () => {
         faltam={faltam ?? 0}
         onFechar={() => setFaltam(null)}
       />
+      <PremiumInteresseModal posicao={premiumPos} onFechar={() => setPremiumPos(null)} />
       <MochilaSheet aberto={mochilaAberta} onFechar={() => setMochilaAberta(false)} />
     </motion.div>
   );

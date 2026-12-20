@@ -69,7 +69,7 @@ const PremiumPackCard = ({ onInteresse, jaInteressado = false }: Props) => {
           </div>
           <div>
             <p className="k-overline font-extrabold">EXCLUSIVO · $5 / 3 MESES</p>
-            <h2 className="k-h2 leading-tight">Pacote Premium</h2>
+            <h3 className="k-h2 leading-tight">Pacote Premium</h3>
           </div>
         </div>
 
