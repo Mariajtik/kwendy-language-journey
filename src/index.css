@@ -610,6 +610,7 @@
   --k-orange-500: 22 100% 70%; /* #FFA767 */
   --k-brown-500: 19 38% 53%;   /* #B87656 */
   --k-brown-700: 19 42% 30%;
+  --k-brown-800: 19 46% 20%;   /* lower edge / pressed for clay action */
   --k-brown-50: 24 48% 94%;
   --k-purple-500: 282 100% 74%; /* #DA7FFF */
   --k-purple-700: 282 55% 42%; /* deep purple text on light tints */

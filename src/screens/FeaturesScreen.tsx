@@ -5,7 +5,7 @@
  *
  * Structure (one real product moment, not a mockup):
  *   1. Primeira palavra — "Kalunga! / Bom dia!" with pronunciation audio and one learning promise.
- *   2. Descobre Angola — a miniature card of the first real story ("Sumbé, o Cágado Sábio").
+ *   2. Descobre Angola — a miniature card of "O Jacaré Bangão" (Caxito, Bengo).
  *   3. As tuas ferramentas — Dicionário Vivo (live word + save), Gemas & Missões, Modo Furtivo.
  *   4. Conhece a família Kwendi — swipe rail on phones, composed cast board on desktop.
  *
@@ -73,7 +73,7 @@ function gravarGuardadas(ids: string[]) {
   }
 }
 
-const HISTORIA_DESTAQUE = getHistoria("sumbi");
+const HISTORIA_DESTAQUE = getHistoria("jacare-bangao");
 
 type Character = {
   name: string;
@@ -424,17 +424,17 @@ const FeaturesScreen = () => {
                         {HISTORIA_DESTAQUE.titulo}
                       </h3>
                       <p className="k-caption mt-1 leading-snug text-k-ink-muted">
-                        Uma lenda sobre paciência e inteligência.
+                        {HISTORIA_DESTAQUE.subtitulo}.
                       </p>
                       <p className="k-caption mt-1.5 font-bold text-k-brown-700">
-                        Capítulo 1 de {HISTORIA_DESTAQUE.capitulos.length} ·{" "}
-                        {HISTORIA_DESTAQUE.duracaoMin} min
+                        {HISTORIA_DESTAQUE.regiao.replace("Província do ", "")} · Cap. 1 de{" "}
+                        {HISTORIA_DESTAQUE.capitulos.length} · {HISTORIA_DESTAQUE.duracaoMin} min
                       </p>
                     </div>
                   </div>
-                  <Button variant="secondary" className="mt-3 w-full sm:w-auto" onClick={abrirHistoria}>
+                  <Button variant="clay" size="lg" block className="mt-3" onClick={abrirHistoria}>
                     <BookOpen className="h-5 w-5" strokeWidth={2.5} aria-hidden />
-                    Abrir uma lenda
+                    Começar esta lenda
                   </Button>
                 </>
               )}

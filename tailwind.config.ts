@@ -99,6 +99,7 @@ export default {
             50: "hsl(var(--k-brown-50))",
             DEFAULT: "hsl(var(--k-brown-500))",
             700: "hsl(var(--k-brown-700))",
+            800: "hsl(var(--k-brown-800))",
           },
           purple: {
             DEFAULT: "hsl(var(--k-purple-500))",

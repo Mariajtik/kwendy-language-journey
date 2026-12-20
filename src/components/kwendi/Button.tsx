@@ -8,7 +8,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "gold" | "green" | "ghost";
+type Variant = "primary" | "secondary" | "gold" | "green" | "clay" | "ghost";
 type Size = "md" | "lg";
 
 const VARIANT: Record<Variant, string> = {
@@ -20,6 +20,8 @@ const VARIANT: Record<Variant, string> = {
     "bg-k-yellow-500 text-k-yellow-800 shadow-[0_4px_0_hsl(var(--k-yellow-700))] hover:brightness-[0.97] active:shadow-none",
   green:
     "bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))] hover:brightness-[0.97] active:shadow-none",
+  clay:
+    "bg-k-brown-700 text-k-surface border-2 border-k-brown-800 shadow-[0_4px_0_hsl(var(--k-brown-800))] hover:brightness-[1.08] active:shadow-none",
   ghost: "bg-transparent text-k-ink-muted hover:bg-k-sunken active:bg-k-line",
 };
 
