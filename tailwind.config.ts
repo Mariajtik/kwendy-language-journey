@@ -105,6 +105,11 @@ export default {
             500: "hsl(var(--k-purple-500))",
             700: "hsl(var(--k-purple-700))",
           },
+          indigo: {
+            50: "hsl(var(--k-indigo-50))",
+            500: "hsl(var(--k-indigo-500))",
+            700: "hsl(var(--k-indigo-700))",
+          },
           pink: "hsl(var(--k-pink-500))",
           scrim: "hsl(var(--k-scrim) / <alpha-value>)",
         },
