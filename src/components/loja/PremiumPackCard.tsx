@@ -1,149 +1,108 @@
 /**
- * PremiumPackCard — destaque exclusivo da Loja para o Pacote Premium ($5).
- * Não consome diamantes: regista intenção de compra (lead) em localStorage
- * e mostra a posição do utilizador na fila de interessados.
- * Gradiente laranja antigo com texto escuro (AA); ícones reais em vez de emoji.
+ * PremiumPackCard — cartão único do clube Kwendi Ouro (acesso antecipado).
+ * Apresenta os 3 benefícios principais e uma só ação: entrar na lista VIP
+ * ($5 / 3 meses). O registo fica em localStorage e mostra quantos
+ * exploradores já estão na lista.
+ * Superfície plana, só com tokens semânticos e um único acento (amarelo).
  */
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  AlertTriangle,
-  Ban,
-  BarChart3,
-  CalendarDays,
-  Camera,
-  Info,
-  MessageCircle,
-  MessagesSquare,
-  type LucideIcon,
-} from "lucide-react";
+import { Users } from "lucide-react";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
+import { Button } from "@/components/kwendi/Button";
 
-const FUNDO =
-  "linear-gradient(135deg, hsl(28 92% 50%) 0%, hsl(35 94% 51%) 55%, hsl(45 96% 53%) 100%)";
-
-const BULLETS: { arte?: KwendiIconName; Icone?: LucideIcon; txt: string }[] = [
-  { Icone: CalendarDays, txt: "3 meses completos por apenas $5" },
-  { arte: "chamaAcesa", txt: "Chama eterna — nunca perdes ofensiva" },
-  { arte: "coracao", txt: "Vidas infinitas — pratica sem parar" },
-  { arte: "raioxp", txt: "XP em dobro, para sempre" },
-  { arte: "tambor", txt: "Todas as músicas e histórias desbloqueadas" },
-  { arte: "pensador", txt: "Dicionário IA ilimitado" },
-  { Icone: MessageCircle, txt: "IA Kwendi com sotaque angolano — fala e escrita mais nossa" },
-  { arte: "lingua", txt: "Inglês e espanhol além do português" },
-  { Icone: MessagesSquare, txt: "Conversa, chama e troca msgs com a IA Kwendi" },
-  { Icone: Camera, txt: "Posta com foto na comunidade" },
-  { arte: "estrela", txt: "Acesso a mais eventos exclusivos" },
-  { Icone: BarChart3, txt: "Estatísticas avançadas do teu progresso" },
-  { arte: "perfilComCoroa", txt: "Badge Premium no teu perfil" },
-  { Icone: Ban, txt: "Sem anúncios. Para sempre." },
+const PERKS: { arte: KwendiIconName; titulo: string; txt: string }[] = [
+  {
+    arte: "coracao",
+    titulo: "Vidas infinitas e chama protegida",
+    txt: "Pratica ao teu ritmo, sem medo de errar ou perder a ofensiva.",
+  },
+  {
+    arte: "pensador",
+    titulo: "IA com sotaque angolano",
+    txt: "Conversa e pronúncia como se estivesses em Luanda, Huambo ou Benguela.",
+  },
+  {
+    arte: "tambor",
+    titulo: "Biblioteca cultural completa",
+    txt: "Todas as lendas, músicas e provérbios, sem bloqueio de gemas.",
+  },
 ];
 
 interface Props {
   onInteresse: () => void;
   jaInteressado?: boolean;
+  totalInteressados: number;
 }
 
-const PremiumPackCard = ({ onInteresse, jaInteressado = false }: Props) => {
+const PremiumPackCard = ({ onInteresse, jaInteressado = false, totalInteressados }: Props) => {
   const reduce = useReducedMotion() ?? false;
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduce ? 0 : 0.2 }}
-      className="relative col-span-2 overflow-hidden rounded-k-lg border-2 border-k-line p-5 text-k-ink shadow-[0_6px_0_hsl(18_80%_35%)]"
-      style={{ background: FUNDO }}
+      className="rounded-k-lg border-2 border-k-yellow-700 bg-k-surface p-4 sm:p-5"
     >
-      <div
-        className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-k-pill bg-k-surface/15"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-k-pill bg-k-scrim/10"
-        aria-hidden
-      />
-
-      <div className="relative">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="grid h-14 w-14 place-items-center rounded-k-md border-2 border-k-ink/25 bg-k-surface/35 backdrop-blur">
-            <KwendiIcon name="chamaAcesa" className="h-10 w-10" />
-          </div>
-          <div>
-            <p className="k-overline font-extrabold">EXCLUSIVO · $5 / 3 MESES</p>
-            <h3 className="k-h2 leading-tight">Pacote Premium</h3>
-          </div>
+      <div className="mb-3 flex items-start gap-3">
+        <span
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-yellow-700 bg-k-yellow-500 text-k-yellow-800"
+          aria-hidden
+        >
+          <KwendiIcon name="perfilComCoroa" className="h-7 w-7" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="k-overline font-extrabold text-k-brown-700">Kwendi Ouro</p>
+          <h3 className="k-h2 leading-tight text-k-ink">Acesso antecipado</h3>
         </div>
-
-        <p className="k-body-sm mb-3 font-bold leading-snug">
-          Desbloqueia o teu poder total. <span className="underline">$5 por 3 meses</span> —
-          mais controle, mais opções, zero limites. A IA Kwendi ganha
-          <b> sotaque angolano</b> — fala e escreve como em Luanda, Huambo, Benguela.
-        </p>
-
-        <ul className="mb-4 space-y-2">
-          {BULLETS.map((b) => (
-            <li key={b.txt} className="flex items-start gap-2 k-body-sm leading-snug">
-              {b.arte ? (
-                <KwendiIcon name={b.arte} className="mt-0.5 h-5 w-5 shrink-0" />
-              ) : (
-                b.Icone && <b.Icone className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-              )}
-              <span>{b.txt}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mb-2 rounded-k-md border-2 border-k-ink/25 bg-k-surface/35 p-3 backdrop-blur">
-          <p className="flex items-center gap-1.5 k-overline font-extrabold">
-            <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-            Importante
-          </p>
-          <p className="mt-1 k-caption font-bold leading-snug">
-            Só toca em <b>"Tenho interesse"</b> se realmente compravas agora por
-            $5 · 3 meses. Estamos a medir o desejo real do mercado.
-          </p>
-        </div>
-
-        <div className="mb-3 rounded-k-md border-2 border-k-ink/20 bg-k-surface/25 p-3">
-          <p className="flex items-start gap-1.5 k-caption font-bold leading-snug">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-            <span>
-              $5 dão-te <b>3 meses completos</b> de Premium. Renovação opcional, sem
-              cobrança automática.
-            </span>
-          </p>
-        </div>
-
-        {jaInteressado ? (
-          <>
-            <motion.button
-              type="button"
-              onClick={onInteresse}
-              whileTap={reduce ? undefined : { scale: 0.98, y: 2 }}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-k-md border-2 border-k-ink/40 bg-k-surface/25 px-4 k-body-sm font-extrabold uppercase tracking-wide text-k-ink backdrop-blur transition-colors duration-kfast hover:bg-k-surface/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface"
-            >
-              Pensei melhor, retirar interesse
-            </motion.button>
-            <p className="mt-2 text-center k-caption font-bold">
-              Já pertences à família — podes sair quando quiseres.
-            </p>
-          </>
-        ) : (
-          <>
-            <motion.button
-              type="button"
-              onClick={onInteresse}
-              whileTap={reduce ? undefined : { scale: 0.98, y: 2 }}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-k-md bg-k-surface px-4 k-body font-extrabold uppercase tracking-wide text-k-ink shadow-[0_4px_0_hsl(var(--k-scrim))] transition-colors duration-kfast hover:bg-k-paper focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-surface active:translate-y-0.5 active:shadow-none"
-            >
-              <KwendiIcon name="chamaAcesa" className="h-6 w-6" />
-              Tenho interesse — 3 meses por $5
-            </motion.button>
-            <p className="mt-2 text-center k-caption font-bold">
-              Quanto mais pessoas querem, mais rápido construímos.
-            </p>
-          </>
-        )}
+        <span className="inline-flex shrink-0 items-center rounded-k-pill border border-k-yellow-700 bg-k-yellow-500 px-2.5 py-1 k-caption font-extrabold uppercase tracking-wide text-k-yellow-800">
+          Vagas limitadas
+        </span>
       </div>
+
+      <p className="mb-4 k-body-sm leading-snug text-k-ink-muted">
+        O clube para quem quer ir mais longe. Entra na lista VIP e garante o teu lugar.
+      </p>
+
+      <ul className="mb-4 space-y-3">
+        {PERKS.map((p) => (
+          <li key={p.titulo} className="flex items-start gap-3">
+            <span
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-k-md border border-k-line bg-k-paper text-k-brown-700"
+              aria-hidden
+            >
+              <KwendiIcon name={p.arte} className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 pt-0.5">
+              <span className="block k-body-sm font-extrabold leading-snug text-k-ink">{p.titulo}</span>
+              <span className="block k-caption leading-snug text-k-ink-muted">{p.txt}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mb-4 flex items-baseline justify-between gap-2 border-t border-k-line pt-3">
+        <p className="k-body font-extrabold text-k-ink">
+          $5 <span className="k-body-sm font-bold text-k-ink-muted">/ 3 meses</span>
+        </p>
+        <p className="k-caption text-k-ink-muted">Sem renovação automática.</p>
+      </div>
+
+      {jaInteressado ? (
+        <Button variant="secondary" block onClick={onInteresse}>
+          Estás na lista VIP · Retirar
+        </Button>
+      ) : (
+        <Button variant="gold" block onClick={onInteresse}>
+          Entrar na lista VIP
+        </Button>
+      )}
+
+      <p className="mt-2.5 flex items-center justify-center gap-1.5 k-caption font-bold text-k-ink-muted">
+        <Users className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+        <span>
+          Já somos <span className="k-num text-k-ink">{totalInteressados}</span> exploradores
+        </span>
+      </p>
     </motion.div>
   );
 };

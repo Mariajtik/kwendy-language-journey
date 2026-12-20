@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import DefHeader from "@/screens/definicoes/_DefHeader";
 import SairConfirmModal from "@/screens/definicoes/SairConfirmModal";
 import { Card } from "@/components/kwendi/Card";
+import { usePremium } from "@/contexts/PremiumContext";
 import { cn } from "@/lib/utils";
 
 const DefinicoesScreen = () => {
@@ -17,6 +18,7 @@ const DefinicoesScreen = () => {
   const { t } = useTranslation();
   const reduce = useReducedMotion() ?? false;
   const [sairAberto, setSairAberto] = useState(false);
+  const { ativo: premiumAtivo, toggle: togglePremium } = usePremium();
 
   const items = [
     { icon: UserIcon, label: t("def.conta", "Conta"), onClick: () => nav("/profile/conta") },
@@ -62,6 +64,44 @@ const DefinicoesScreen = () => {
               </button>
             );
           })}
+        </Card>
+
+        {/* Degustação Premium: fora da loja, só nas definições. */}
+        <p className="mb-2 mt-6 px-1 k-overline font-extrabold text-k-ink-muted">Beta</p>
+        <Card tone="flat" className="p-4">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={premiumAtivo}
+            onClick={togglePremium}
+            className="flex min-h-12 w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset"
+          >
+            <span className="min-w-0">
+              <span className="block k-body font-extrabold text-k-ink">Degustação Kwendi Ouro</span>
+              <span className="block k-caption leading-snug text-k-ink-muted">
+                {premiumAtivo
+                  ? "Ligada neste dispositivo. Toca para desligar."
+                  : "Liga os benefícios do clube neste dispositivo."}
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "relative h-9 w-16 shrink-0 rounded-k-pill border-2 transition-colors duration-kfast",
+                premiumAtivo ? "border-k-yellow-700 bg-k-yellow-500" : "border-k-line bg-k-sunken",
+              )}
+            >
+              <motion.span
+                className={cn(
+                  "absolute left-1 top-1 h-6 w-6 rounded-k-pill border-2",
+                  premiumAtivo ? "border-k-yellow-700 bg-k-surface" : "border-k-line bg-k-surface",
+                )}
+                initial={false}
+                animate={{ x: premiumAtivo ? 28 : 0 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }}
+              />
+            </span>
+          </button>
         </Card>
       </div>
 

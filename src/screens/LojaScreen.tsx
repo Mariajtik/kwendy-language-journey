@@ -5,8 +5,8 @@
  * preenchido por ecrã (o Destaque do dia, amarelo de recompensa), cor do
  * item só no azulejo do ícone e na tab ativa, alvos ≥ 48 dp e foco visível.
  * A banca é dos vendedores Keke & Han (recorte + piscar), em superfície plana.
- * A secção Premium junta o cartão pago ($5 / 3 meses, lista de interesse)
- * e o switch de degustação gratuita.
+ * A secção Premium é um cartão único do clube Kwendi Ouro (lista VIP).
+ * A degustação gratuita vive nas Definições, fora da loja.
  */
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -24,7 +24,6 @@ import ConfirmarCompraModal from "@/components/loja/ConfirmarCompraModal";
 import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
 import SaldoInsuficienteModal from "@/components/loja/SaldoInsuficienteModal";
 import PremiumPackCard from "@/components/loja/PremiumPackCard";
-import PremiumSwitchCard from "@/components/loja/PremiumSwitchCard";
 import PremiumInteresseModal from "@/components/loja/PremiumInteresseModal";
 import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemId, type ItemLoja } from "@/data/loja";
@@ -50,7 +49,7 @@ const AJUDA_SECCAO: Record<CategoriaLoja, string> = {
   powerup: "Ajudas para manteres a tua rotina de prática.",
   bau: "Recompensas para abrir quando quiseres.",
   cultura: "Histórias e músicas para conhecer melhor Angola.",
-  premium: "Experimenta grátis agora. O plano pago de $5 está em pré-inscrição.",
+  premium: "Clube Kwendi Ouro: entra na lista VIP do acesso antecipado.",
 };
 
 /** O item em destaque vive só no cartão do topo, não se repete na grelha. */
@@ -63,6 +62,8 @@ const MICRO_BADGE: Partial<Record<ItemId, string>> = {
 
 const PREMIUM_KEY = "kwendi.premium.interessados";
 const PREMIUM_EU_KEY = "kwendi.premium.eu";
+/** Exploradores já na lista VIP antes deste dispositivo. */
+const VIP_BASE = 142;
 
 function lerNumero(chave: string): number {
   try {
@@ -130,8 +131,9 @@ const LojaScreen = () => {
   const [sucesso, setSucesso] = useState<ItemLoja | null>(null);
   const [faltam, setFaltam] = useState<number | null>(null);
   const [mochilaAberta, setMochilaAberta] = useState(false);
-  const [premiumPos, setPremiumPos] = useState<number | null>(null);
+  const [vipModalAberto, setVipModalAberto] = useState(false);
   const [jaInteressado, setJaInteressado] = useState<boolean>(() => lerFlag(PREMIUM_EU_KEY));
+  const [totalVip, setTotalVip] = useState<number>(() => VIP_BASE + lerNumero(PREMIUM_KEY));
   const totalMochila =
     inventario.powerUps.reduce((s, p) => s + p.quantidade, 0) +
     inventario.desbloqueios.length +
@@ -159,15 +161,17 @@ const LojaScreen = () => {
       gravar(PREMIUM_KEY, String(Math.max(0, atual - 1)));
       remover(PREMIUM_EU_KEY);
       setJaInteressado(false);
+      setTotalVip(VIP_BASE + Math.max(0, atual - 1));
       toast("Interesse retirado", {
-        description: "Já não estás na fila do Pacote Premium.",
+        description: "Já não estás na lista VIP do Kwendi Ouro.",
       });
     } else {
       const pos = atual + 1;
       gravar(PREMIUM_KEY, String(pos));
       gravar(PREMIUM_EU_KEY, "1");
       setJaInteressado(true);
-      setPremiumPos(pos);
+      setTotalVip(VIP_BASE + pos);
+      setVipModalAberto(true);
     }
   };
 
@@ -434,13 +438,11 @@ const LojaScreen = () => {
               </div>
 
               {c.id === "premium" ? (
-                <div className="flex flex-col gap-4">
-                  <PremiumPackCard
-                    onInteresse={togglePremiumInteresse}
-                    jaInteressado={jaInteressado}
-                  />
-                  <PremiumSwitchCard />
-                </div>
+                <PremiumPackCard
+                  onInteresse={togglePremiumInteresse}
+                  jaInteressado={jaInteressado}
+                  totalInteressados={totalVip}
+                />
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                   {(itensPorCategoria.get(c.id) ?? []).map((it, i) => (
@@ -476,7 +478,11 @@ const LojaScreen = () => {
         faltam={faltam ?? 0}
         onFechar={() => setFaltam(null)}
       />
-      <PremiumInteresseModal posicao={premiumPos} onFechar={() => setPremiumPos(null)} />
+      <PremiumInteresseModal
+        aberto={vipModalAberto}
+        total={totalVip}
+        onFechar={() => setVipModalAberto(false)}
+      />
       <MochilaSheet aberto={mochilaAberta} onFechar={() => setMochilaAberta(false)} />
     </motion.div>
   );
