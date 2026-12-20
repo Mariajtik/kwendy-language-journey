@@ -4,6 +4,7 @@
  * Visual de jogo com as regras do DESIGN.md: cartões neutros, um só acento
  * preenchido por ecrã (o Destaque do dia, amarelo de recompensa), cor do
  * item só no azulejo do ícone e na tab ativa, alvos ≥ 48 dp e foco visível.
+ * A banca é dos vendedores Keke & Han (recorte + piscar), em superfície plana.
  * A secção Premium junta o cartão pago ($5 / 3 meses, lista de interesse)
  * e o switch de degustação gratuita.
  */
@@ -13,7 +14,8 @@ import { ArrowLeft, Backpack } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
-import sobaMascote from "@/assets/missoes/soba-mascote.png.asset.json";
+import kekehanCutout from "@/assets/characters/kekehan-cutout.png";
+import kekehanBlink from "@/assets/characters/kekehan-cutout-blink.png";
 import { useOfensiva } from "@/hooks/useOfensiva";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
@@ -171,8 +173,8 @@ const LojaScreen = () => {
 
   const saudacaoVendedor =
     ofensiva.chamaAcesa || ofensiva.ofensivaHoje
-      ? "Protege a tua ofensiva de hoje!"
-      : "Kalunga! O que precisas para a tua jornada?";
+      ? "Precisas de uma chama congelada hoje?"
+      : "Kalunga! Temos power-ups, baús e histórias para ti.";
   const destaqueDoDia = ITENS_LOJA.find((i) => i.id === DESTAQUE_ID);
 
   // Scroll spy: a secção ativa é a última que já passou o topo da área de leitura.
@@ -313,17 +315,42 @@ const LojaScreen = () => {
 
       {/* Conteúdo */}
       <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:px-5">
-        {/* Vendedor: Soba */}
+        {/* Vendedores: Keke & Han — banca plana, sem relevo */}
         <div className="mb-4 flex items-end gap-2.5">
-          <div className="relative z-10 h-14 w-14 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-yellow-700 bg-k-yellow-50 shadow-[0_4px_0_hsl(var(--k-yellow-700)/0.45)]">
-            <img src={sobaMascote.url} alt="" className="h-full w-full object-contain p-0.5" />
+          <div className="relative h-24 w-24 shrink-0 select-none">
+            <img
+              src={kekehanCutout}
+              alt=""
+              className="h-full w-full object-contain object-bottom"
+              draggable={false}
+            />
+            {!reduce && (
+              <motion.img
+                src={kekehanBlink}
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom select-none"
+                draggable={false}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0, 1, 1, 0, 0] }}
+                transition={{
+                  duration: 3.6,
+                  times: [0, 0.92, 0.94, 0.98, 1, 1],
+                  repeat: Infinity,
+                  delay: 0.6,
+                  ease: "linear",
+                }}
+              />
+            )}
           </div>
-          <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
+          <div className="relative mb-1 min-w-0 flex-1 rounded-k-lg border border-k-line bg-k-surface px-4 py-3">
             <span
               aria-hidden
-              className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
+              className="absolute -left-[7px] bottom-4 h-3.5 w-3.5 rotate-45 border-b border-l border-k-line bg-k-surface"
             />
-            <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">Soba</p>
+            <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
+              Keke &amp; Han
+            </p>
             <p className="mt-0.5 k-body-sm leading-snug text-k-ink">"{saudacaoVendedor}"</p>
           </div>
         </div>

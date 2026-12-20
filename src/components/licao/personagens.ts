@@ -33,7 +33,7 @@ export const PERSONAGENS: Record<
   otchali: { nome: "Otchali", avatar: otchali.url, cutout: otchaliCutout, cutoutBlink: otchaliBlink },
   yellen: { nome: "Yellen", avatar: yellen.url, cutout: yellenCutout, cutoutBlink: yellenBlink },
   hossy: { nome: "Hossy", avatar: hossy.url, cutout: hossyCutout, cutoutBlink: hossyBlink },
-  suzana: { nome: "Vovó Suzana", avatar: suzana.url, cutout: suzanaCutout, cutoutBlink: suzanaBlink },
+  suzana: { nome: "Avó Suzana", avatar: suzana.url, cutout: suzanaCutout, cutoutBlink: suzanaBlink },
   kiame: { nome: "Kiame", avatar: kiame.url, cutout: kiameCutout, cutoutBlink: kiameBlink },
   kekehan: { nome: "Keke & Han", avatar: kekehan.url, cutout: kekehanCutout, cutoutBlink: kekehanBlink },
   kapt: { nome: "Kapt", avatar: null, cutout: null, cutoutBlink: null },
