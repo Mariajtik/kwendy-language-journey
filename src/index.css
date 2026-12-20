@@ -614,6 +614,9 @@
   --k-purple-500: 282 100% 74%; /* #DA7FFF */
   --k-purple-700: 282 55% 42%; /* deep purple text on light tints */
   --k-pink-500: 326 100% 74%;   /* #FF7BBF */
+  --k-indigo-50: 230 60% 95%;
+  --k-indigo-500: 231 38% 42%;  /* noite calma — Modo Furtivo */
+  --k-indigo-700: 231 45% 28%;
 
   /* Semantic aliases */
   --k-paper: 33 44% 96%;        /* warm off-white app surface */

@@ -23,10 +23,11 @@ export type FeatureTone =
 type Tones = { fill: string; edge: string; ink: string };
 
 const TONE: Record<FeatureTone, Tones> = {
+  // Modo Furtivo: noite calma (índigo) em vez de vermelho de alerta.
   shield: {
-    fill: "hsl(var(--k-red-500))",
-    edge: "hsl(var(--k-red-700))",
-    ink: "hsl(var(--k-red-700))",
+    fill: "hsl(var(--k-indigo-500))",
+    edge: "hsl(var(--k-indigo-700))",
+    ink: "hsl(var(--k-indigo-50))",
   },
   book: {
     fill: "hsl(var(--k-green-500))",

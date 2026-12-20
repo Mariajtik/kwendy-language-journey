@@ -3,16 +3,24 @@
  * -------------------
  * Onboarding: what the app offers, and who the learner meets.
  *
- * Built on the Kwendi design system: paper surface, one accent per block,
- * no stickers, no emoji, no tilt. Every text size comes from the type scale
- * and every colour from the tokens (see DESIGN.md).
+ * Hierarchy:
+ *   1. Aprende Umbundu — main interactive preview (green, expressive)
+ *   2. Descobre Angola — story/culture preview (warm)
+ *   3. Ferramentas para a tua viagem — Modo Furtivo, Dicionário Vivo, Gemas & Loja
+ *   4. Premium — quieter aside, not a core feature
+ *   5. A tua família Kwendi — strip carousel on phones, gallery grid on desktop.
+ *      Each card shows only portrait, name and one symbolic detail; the modal
+ *      reveals role, greeting, translation, a cultural detail and a destination.
+ *
+ * Built on the Kwendi design system (see DESIGN.md): tokens only, type scale,
+ * 48 dp targets, focus rings and reduced-motion support.
  */
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Check, Lock, X } from "lucide-react";
-import KwendiIcon from "@/components/icons/KwendiIcon";
+import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { Button } from "@/components/kwendi/Button";
@@ -28,14 +36,15 @@ import hossyImg from "@/assets/characters/hossy.jpg.asset.json";
 import yellenImg from "@/assets/characters/yellen.jpg.asset.json";
 import kekeHanImg from "@/assets/characters/keke-han.jpg.asset.json";
 
-type CompactFeature = {
+type ToolFeature = {
   tone: FeatureTone;
   title: string;
   tag: string;
   desc: string;
 };
 
-const COMPACT_FEATURES: CompactFeature[] = [
+/** Ferramentas do dia-a-dia — apoio à aprendizagem, não o percurso principal. */
+const TOOLS: ToolFeature[] = [
   {
     tone: "shield",
     title: "Modo Furtivo",
@@ -51,24 +60,43 @@ const COMPACT_FEATURES: CompactFeature[] = [
   {
     tone: "gem",
     title: "Gemas & Loja",
-    tag: "Mwangolé",
+    tag: "Recompensas",
     desc: "Ganha gemas nas missões e decora a tua casa.",
-  },
-  {
-    tone: "premium",
-    title: "Premium",
-    tag: "Offline",
-    desc: "Sem anúncios, IA de conversação e lições exclusivas.",
   },
 ];
 
-const CHARACTERS = [
+type Character = {
+  name: string;
+  img: string;
+  papel: string;
+  /** Detalhe simbólico curto mostrado no cartão (uma palavra). */
+  pista: string;
+  pistaIcone: KwendiIconName;
+  /** Cor AA do texto da pista (o ícone Kwendi mantém a arte original). */
+  corPista: string;
+  saudacao: string;
+  traducao: string;
+  /** Detalhe cultural revelado no modal. */
+  detalhe: string;
+  /** "Encontra-me em…" — onde esta personagem vive na app. */
+  destino: string;
+  anel: string;
+  selo: string;
+};
+
+const CHARACTERS: Character[] = [
   {
     name: "Kwendi",
     img: kwendiImg.url,
     papel: "Guia da viagem",
+    pista: "Guia",
+    pistaIcone: "chamaAcesa",
+    corPista: "text-k-red-700",
     saudacao: "Kalunga! Vem comigo, vamos aprender Umbundu.",
     traducao: "Bom dia! Vem comigo.",
+    detalhe:
+      "«Kalunga» quer dizer «mar» em Umbundu — e é também a primeira palavra que vais dizer.",
+    destino: "Lição 1 · A tua primeira palavra",
     anel: "border-k-red-500 bg-k-red-50",
     selo: "bg-k-red-600 text-k-surface",
   },
@@ -76,8 +104,14 @@ const CHARACTERS = [
     name: "Avó Suzana",
     img: suzanaImg.url,
     papel: "Guardiã dos provérbios",
+    pista: "Provérbios",
+    pistaIcone: "aspas",
+    corPista: "text-k-brown-700",
     saudacao: "Kalunga, meu filho! Trago histórias dos mais velhos.",
     traducao: "Bom dia!",
+    detalhe:
+      "Os provérbios Ovimbundu passam de avó para neto no planalto central, entre o Huambo e Benguela.",
+    destino: "Módulo 13 · Provérbios e sabedoria Ovimbundu",
     anel: "border-k-brown bg-k-brown-50",
     selo: "border border-k-brown/40 bg-k-brown-50 text-k-brown-700",
   },
@@ -85,8 +119,14 @@ const CHARACTERS = [
     name: "Kiame",
     img: kiameImg.url,
     papel: "Contadora de histórias",
+    pista: "Histórias",
+    pistaIcone: "livro",
+    corPista: "text-k-yellow-700",
     saudacao: "Wakolapo? Senta, que eu conto uma história.",
     traducao: "Como estás?",
+    detalhe:
+      "As histórias angolanas vivem da tradição oral: contam-se em voz alta, de boca em boca, há gerações.",
+    destino: "Histórias · A Kianda, Rainha dos Mares",
     anel: "border-k-yellow-500 bg-k-yellow-50",
     selo: "bg-k-yellow-500 text-k-yellow-800",
   },
@@ -94,8 +134,14 @@ const CHARACTERS = [
     name: "Otchali",
     img: otchaliImg.url,
     papel: "Amiga das conversas",
+    pista: "Conversas",
+    pistaIcone: "lingua",
+    corPista: "text-k-blue-700",
     saudacao: "Ame Otchali. Ove wakolapo?",
     traducao: "Eu sou a Otchali. E tu, como estás?",
+    detalhe:
+      "Em Umbundu, «Wakolapo?» é «Como estás?». É a pergunta que abre qualquer conversa.",
+    destino: "Lição 1 · Diálogo com a Otchali",
     anel: "border-k-blue-500 bg-k-blue-50",
     selo: "bg-k-blue-500 text-k-blue-700",
   },
@@ -103,8 +149,14 @@ const CHARACTERS = [
     name: "Hossy",
     img: hossyImg.url,
     papel: "Exploradora das províncias",
+    pista: "Províncias",
+    pistaIcone: "mapa",
+    corPista: "text-k-green-800",
     saudacao: "Wakolapo? Vamos ver a tua terra.",
     traducao: "Como estás?",
+    detalhe:
+      "Angola tem 18 províncias. Hossy conhece uma história em cada uma — começando pelo Bengo.",
+    destino: "Histórias · O Jacaré Bangão, lenda do Bengo",
     anel: "border-k-green-500 bg-k-green-50",
     selo: "bg-k-green-500 text-k-green-800",
   },
@@ -112,8 +164,14 @@ const CHARACTERS = [
     name: "Yellen",
     img: yellenImg.url,
     papel: "Voz da música e das festas",
+    pista: "Música",
+    pistaIcone: "tambor",
+    corPista: "text-k-red-700",
     saudacao: "Kalunga! Hoje há festa e música.",
     traducao: "Bom dia!",
+    detalhe:
+      "A kissange é o «piano de dedos» angolano: lâminas de metal presas a uma tábua de madeira.",
+    destino: "Para Além de Fronteiras · Músicas tradicionais",
     anel: "border-k-red-500 bg-k-red-50",
     selo: "bg-k-red-600 text-k-surface",
   },
@@ -121,14 +179,18 @@ const CHARACTERS = [
     name: "Keke & Han",
     img: kekeHanImg.url,
     papel: "Companheiros de aventura",
+    pista: "Aventura",
+    pistaIcone: "coracao",
+    corPista: "text-k-purple-700",
     saudacao: "Ndapandula calwa! Contigo a viagem é melhor.",
     traducao: "Muito obrigado!",
+    detalhe:
+      "«Ndapandula» quer dizer «obrigado». Em Umbundu, agradecer também é criar amizade.",
+    destino: "Módulo 1 · Diálogos da rua e do mercado",
     anel: "border-k-purple-500 bg-k-surface",
     selo: "bg-k-purple-500 text-k-ink",
   },
 ];
-
-type Character = (typeof CHARACTERS)[number];
 
 const FeaturesScreen = () => {
   const navigate = useNavigate();
@@ -188,7 +250,7 @@ const FeaturesScreen = () => {
       >
         {/* ---- Header ---- */}
         <header className="sticky top-0 z-20 border-b border-k-line bg-k-paper/95 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-start gap-3 px-4 pt-3 pb-4">
+          <div className="mx-auto flex max-w-3xl items-start gap-3 px-4 pt-3 pb-4 sm:px-5 lg:max-w-5xl">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -208,23 +270,23 @@ const FeaturesScreen = () => {
         </header>
 
         {/* ---- Content ---- */}
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-5 pb-40">
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-5 pb-40 sm:px-5 lg:max-w-5xl">
           <section aria-labelledby="kwendi-features-title">
             <h2 id="kwendi-features-title" className="k-overline text-k-ink-subtle">
               A viagem começa aqui
             </h2>
 
-            <div className="mt-3 flex flex-col gap-3">
-              {/* ---- Learning trail: main, expressive card ---- */}
+            <div className="mt-3 flex flex-col gap-7 lg:gap-8">
+              {/* ---- 1. Aprender: main interactive preview ---- */}
               <motion.article
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.2, 0, 0, 1] }}
-                className="relative overflow-hidden rounded-k-lg border-2 border-k-green-500 bg-k-green-50 p-4 shadow-[0_4px_0_hsl(var(--k-green-700))]"
+                className="relative overflow-hidden rounded-k-lg border-2 border-k-green-500 bg-k-green-50 p-4 shadow-[0_4px_0_hsl(var(--k-green-700))] sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="k-overline text-k-green-800">Trilha de aprendizagem</p>
+                    <p className="k-overline text-k-green-800">Aprender</p>
                     <h3 className="k-h2 mt-1 text-k-green-800">Aprende Umbundu</h3>
                     <p className="k-body-sm mt-1 text-k-green-800">
                       Começa com um «Kalunga!» e chega à tua primeira conversa.
@@ -269,17 +331,17 @@ const FeaturesScreen = () => {
                 </ul>
               </motion.article>
 
-              {/* ---- Culture & legends: warm card ---- */}
+              {/* ---- 2. Discover Angola: story/culture preview ---- */}
               <motion.article
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: reduceMotion ? 0 : 0.24, delay: reduceMotion ? 0 : 0.05, ease: [0.2, 0, 0, 1] }}
-                className="relative overflow-hidden rounded-k-lg border-2 border-k-brown bg-k-brown-50 p-4 shadow-[0_4px_0_hsl(var(--k-brown-700))]"
+                className="relative overflow-hidden rounded-k-lg border-2 border-k-brown bg-k-brown-50 p-4 shadow-[0_4px_0_hsl(var(--k-brown-700))] sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="k-overline text-k-brown-700">Cultura & lendas</p>
-                    <h3 className="k-h2 mt-1 text-k-ink">Cultura Angolana</h3>
+                    <h3 className="k-h2 mt-1 text-k-ink">Descobre Angola</h3>
                     <p className="k-body-sm mt-1 text-k-ink">
                       Provérbios, cozinha, música e festas das províncias Umbundu.
                     </p>
@@ -304,100 +366,134 @@ const FeaturesScreen = () => {
                 </div>
               </motion.article>
 
-              {/* ---- Compact extras: four small tactile pills ---- */}
-              <ul className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
-                {COMPACT_FEATURES.map((feature, index) => (
-                  <motion.li
-                    key={feature.title}
-                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: reduceMotion ? 0 : 0.22,
-                      delay: reduceMotion ? 0 : 0.08 + index * 0.04,
-                    }}
-                  >
-                    <Card
-                      as="article"
-                      tone="raised"
-                      className="flex h-full items-start gap-3 p-3 transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:shadow-k-raised active:translate-y-1 active:shadow-none motion-reduce:transform-none"
+              {/* ---- 3. Tools for your journey ---- */}
+              <section aria-labelledby="kwendi-tools-title">
+                <h3 id="kwendi-tools-title" className="k-overline text-k-ink-subtle">
+                  Ferramentas para a tua viagem
+                </h3>
+                <ul className="mt-3 grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-3">
+                  {TOOLS.map((feature, index) => (
+                    <motion.li
+                      key={feature.title}
+                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.22,
+                        delay: reduceMotion ? 0 : 0.08 + index * 0.04,
+                      }}
                     >
-                      <CardPalette
-                        tone={feature.tone}
-                        className="h-11 w-11 rounded-k-sm"
-                        iconClassName="h-5 w-5"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="k-body-sm font-extrabold leading-tight text-k-ink">
-                            {feature.title}
-                          </h3>
-                          <span className="rounded-k-pill border border-k-line bg-k-paper px-2 py-0.5 k-caption font-bold text-k-ink-muted">
-                            {feature.tag}
-                          </span>
+                      <Card
+                        as="article"
+                        tone="raised"
+                        className="flex h-full items-start gap-3 p-3 transition-[transform,box-shadow] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:shadow-k-raised active:translate-y-1 active:shadow-none motion-reduce:transform-none"
+                      >
+                        <CardPalette
+                          tone={feature.tone}
+                          className="h-11 w-11 rounded-k-sm"
+                          iconClassName="h-5 w-5"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h4 className="k-body-sm font-extrabold leading-tight text-k-ink">
+                              {feature.title}
+                            </h4>
+                            <span className="rounded-k-pill border border-k-line bg-k-paper px-2 py-0.5 k-caption font-bold text-k-ink-muted">
+                              {feature.tag}
+                            </span>
+                          </div>
+                          <p className="k-caption mt-1 leading-snug text-k-ink-muted">
+                            {feature.desc}
+                          </p>
                         </div>
-                        <p className="k-caption mt-1 leading-snug text-k-ink-muted">
-                          {feature.desc}
-                        </p>
-                      </div>
-                    </Card>
-                  </motion.li>
-                ))}
-              </ul>
+                      </Card>
+                    </motion.li>
+                  ))}
+                </ul>
+              </section>
+
+              {/* ---- 4. Premium: separate and quieter ---- */}
+              <aside
+                aria-labelledby="kwendi-premium-title"
+                className="flex items-start gap-3 rounded-k-lg border border-k-line bg-k-surface/70 p-3"
+              >
+                <span
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-k-sm border border-k-line bg-k-paper"
+                  aria-hidden
+                >
+                  <KwendiIcon name="coroa" className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="k-overline text-k-ink-subtle">Para ir mais longe</p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <h3 id="kwendi-premium-title" className="k-body-sm font-extrabold leading-tight text-k-ink">
+                      Premium
+                    </h3>
+                    <span className="rounded-k-pill border border-k-line bg-k-paper px-2 py-0.5 k-caption font-bold text-k-ink-muted">
+                      Mais liberdade
+                    </span>
+                  </div>
+                  <p className="k-caption mt-1 leading-snug text-k-ink-muted">
+                    Sem anúncios, IA de conversação e lições exclusivas.
+                  </p>
+                </div>
+              </aside>
             </div>
           </section>
 
-          <section aria-labelledby="kwendi-family-title" className="mt-8">
+          <section aria-labelledby="kwendi-family-title" className="mt-10">
             <div className="flex items-end justify-between gap-3">
               <h2 id="kwendi-family-title" className="k-overline text-k-ink-subtle">
                 A tua família Kwendi
               </h2>
               <span className="k-caption flex-shrink-0 text-k-ink-subtle">
-                Toca numa personagem
+                <span className="sm:hidden">Toca numa personagem</span>
+                <span className="hidden sm:inline">Escolhe uma personagem</span>
               </span>
             </div>
 
-            <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2 scrollbar-none">
-              {CHARACTERS.map((character) => (
-                <button
+            <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7">
+              {CHARACTERS.map((character, index) => (
+                <motion.button
                   key={character.name}
                   type="button"
                   onClick={() => openCharacter(character)}
                   aria-label={`Conhecer ${character.name}, ${character.papel}`}
-                  className="flex w-40 flex-shrink-0 snap-start flex-col rounded-k-lg border-2 border-k-line bg-k-surface p-2.5 text-left shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:bg-k-paper hover:shadow-[0_5px_0_hsl(var(--k-line))] active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transform-none"
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.22,
+                    delay: reduceMotion ? 0 : 0.05 + index * 0.03,
+                    ease: [0.2, 0, 0, 1],
+                  }}
+                  className="flex w-36 flex-shrink-0 snap-start flex-col items-center gap-2 rounded-k-lg border-2 border-k-line bg-k-surface p-3 text-center shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] hover:-translate-y-0.5 hover:bg-k-paper hover:shadow-[0_5px_0_hsl(var(--k-line))] active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transform-none sm:w-auto sm:min-w-0 sm:p-4"
                 >
                   <span
                     className={cn(
-                      "inline-flex max-w-full self-start rounded-k-pill px-2 py-0.5 k-caption font-extrabold leading-tight",
-                      character.selo,
+                      "h-16 w-16 shrink-0 overflow-hidden rounded-k-pill border-2 sm:h-20 sm:w-20",
+                      character.anel,
                     )}
                   >
-                    {character.papel}
+                    <img
+                      src={character.img}
+                      alt=""
+                      width={80}
+                      height={80}
+                      className="h-full w-full object-cover object-top"
+                    />
                   </span>
-                  <span className="mt-2 flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "h-12 w-12 shrink-0 overflow-hidden rounded-k-pill border-2",
-                        character.anel,
-                      )}
-                    >
-                      <img
-                        src={character.img}
-                        alt=""
-                        width={48}
-                        height={48}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    </span>
-                    <span className="min-w-0 k-body-sm font-extrabold leading-tight text-k-ink">
-                      {character.name}
-                    </span>
+                  <span className="k-body-sm max-w-full font-extrabold leading-tight text-k-ink">
+                    {character.name}
                   </span>
-                  <span className="mt-2 block rounded-k-md rounded-tl-none border border-k-line bg-k-paper px-2 py-1.5">
-                    <span className="block k-caption leading-snug text-k-ink">
-                      “{character.saudacao}”
-                    </span>
+                  <span
+                    className={cn(
+                      "inline-flex max-w-full items-center gap-1 k-caption font-bold leading-tight",
+                      character.corPista,
+                    )}
+                  >
+                    <KwendiIcon name={character.pistaIcone} className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{character.pista}</span>
                   </span>
-                </button>
+                </motion.button>
               ))}
             </div>
           </section>
@@ -409,10 +505,10 @@ const FeaturesScreen = () => {
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : 0.15, ease: [0.2, 0, 0, 1] }}
-            className="mx-auto w-full max-w-3xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className="mx-auto w-full max-w-3xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 lg:max-w-5xl"
           >
             <Button block size="lg" onClick={handleContinue}>
-              Continuar
+              Começar a minha jornada
             </Button>
             <p className="k-caption mt-2 text-center text-k-ink-subtle">
               <Link to="/privacy" className="underline underline-offset-2 hover:text-k-ink">
@@ -448,7 +544,7 @@ const FeaturesScreen = () => {
               exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.96, y: reduceMotion ? 0 : 8 }}
               transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
               onClick={(event) => event.stopPropagation()}
-              className="relative w-full max-w-sm rounded-k-lg border-2 border-k-line bg-k-surface p-5 text-center shadow-k-overlay"
+              className="relative max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-k-lg border-2 border-k-line bg-k-surface p-5 text-center shadow-k-overlay"
             >
               <button
                 ref={closeButtonRef}
@@ -492,8 +588,19 @@ const FeaturesScreen = () => {
                 <p className="k-caption mt-1 text-k-ink-muted">{selectedCharacter.traducao}</p>
               </div>
 
-              <p className="k-body-sm mt-3 text-k-ink-muted">
-                Encontras {selectedCharacter.name} nas lições de Umbundu.
+              <div className="mt-3 rounded-k-lg border border-k-line bg-k-surface px-4 py-3 text-left">
+                <p className="k-overline text-k-brown-700">Sabias que…</p>
+                <p className="k-body-sm mt-1 leading-snug text-k-ink">
+                  {selectedCharacter.detalhe}
+                </p>
+              </div>
+
+              <p className="mt-3 flex items-start justify-center gap-1.5 k-caption leading-snug text-k-ink-muted">
+                <KwendiIcon name="mapa" className="h-4 w-4 shrink-0" />
+                <span>
+                  <span className="font-extrabold text-k-ink">Encontras-me em:</span>{" "}
+                  {selectedCharacter.destino}
+                </span>
               </p>
             </motion.div>
           </motion.div>
