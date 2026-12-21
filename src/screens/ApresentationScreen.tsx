@@ -15,22 +15,27 @@ import { useNavigate } from "react-router-dom";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Volume2, VolumeX, ArrowRight } from "lucide-react";
+import { Volume2, VolumeX, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/kwendi/Button";
 import mountainAsset from "@/assets/mountain.mp4.asset.json";
 import { KwendiAvatar } from "@/components/kwendi/KwendiAvatar";
 
-type Slide = { bold?: string; text: string };
+type Slide = { bold?: string; text: string; nota?: string; autor?: string };
 const SLIDES: Slide[] = [
-  { bold: "Olá, eu sou a Kwendi", text: "Vem comigo nesta viagem pela nossa língua." },
   {
-    text: "Este fundo relaxante é para refletirmos. As línguas são como a natureza, concordas comigo?",
+    bold: "Kalunga! Eu sou a Kwendi",
+    text: "Vem comigo nesta viagem pela nossa língua.",
+    nota: "Kalunga = Olá / Bem-vindo",
+  },
+  {
+    text: "Tal como as montanhas e os rios de Angola, as nossas línguas guardam a nossa história mais profunda.",
   },
   {
     text: "Cada região tem fauna e flora únicas. É lindo, é majestoso — mas quando não cuidamos, entram em extinção.",
   },
   {
     text: "O mesmo acontece com as línguas: são a expressão mais perfeita da identidade cultural de um povo. «Línguas africanas são a base essencial para a descolonização da mente do africano.»",
+    autor: "Alberto Graves Chacusanga",
   },
   {
     text: "Que ninguém poupe esforço! Angola precisa de ser igual a si mesma. Tenha orgulho da herança do seu povo.",
@@ -100,7 +105,12 @@ const ApresentationScreen = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") goNext();
       else if (e.key === "ArrowLeft") goPrev();
-      else if (e.key === "Escape") handleSkip();
+      else if (e.key === " " || e.code === "Space") {
+        const alvo = e.target as HTMLElement | null;
+        if (alvo?.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "Escape") handleSkip();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -210,6 +220,39 @@ const ApresentationScreen = () => {
             </button>
           </div>
 
+          {/* ---- Setas de navegação (desktop com rato) ---- */}
+          <button
+            type="button"
+            aria-label={index === 0 && !finished ? "Primeiro slide" : "Slide anterior"}
+            disabled={index === 0 && !finished}
+            onClick={(e) => {
+              e.stopPropagation();
+              videoRef.current?.play().catch(() => undefined);
+              goPrev();
+            }}
+            className="apresentation-nav apresentation-nav--prev"
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label="Slide seguinte"
+            disabled={finished}
+            onClick={(e) => {
+              e.stopPropagation();
+              videoRef.current?.play().catch(() => undefined);
+              goNext();
+            }}
+            className="apresentation-nav apresentation-nav--next"
+          >
+            <ChevronRight className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+          </button>
+          {!finished && (
+            <p className="apresentation-keyhint" aria-hidden="true">
+              ← → ou Espaço
+            </p>
+          )}
+
           {/* ---- Mascote ---- */}
           <motion.div
             className="apresentation-mascot"
@@ -235,6 +278,12 @@ const ApresentationScreen = () => {
                   >
                     {current.bold && <p className="k-overline text-k-yellow-500">{current.bold}</p>}
                     <p className="k-body mt-1 text-k-surface">{current.text}</p>
+                    {current.nota && (
+                      <p className="k-caption mt-2 font-bold text-k-yellow-500">{current.nota}</p>
+                    )}
+                    {current.autor && (
+                      <p className="k-caption mt-2 text-k-surface/80">— {current.autor}</p>
+                    )}
                     {index === 0 && (
                       <p className="k-caption mt-3 flex items-center gap-1.5 text-k-surface/80">
                         Toca no lado direito para continuar

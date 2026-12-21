@@ -430,6 +430,7 @@
 
 /* Painel de leitura: fundo escuro fixo, para o texto passar AAA sobre qualquer vídeo. */
 .apresentation-panel {
+  position: relative;
   width: 100%;
   max-width: 44rem;
   min-height: 6.75rem;
@@ -440,6 +441,65 @@
   background-color: hsl(var(--k-scrim) / 0.78);
   backdrop-filter: blur(0.5rem);
   box-shadow: var(--k-shadow-overlay);
+}
+
+/* Cauda de balão: em mobile aponta para cima (Kwendi acima do painel);
+   em desktop aponta para a direita (Kwendi em pé no canto inferior direito). */
+.apresentation-panel::after {
+  content: "";
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border-top: 1px solid hsl(var(--k-surface) / 0.16);
+  border-left: 1px solid hsl(var(--k-surface) / 0.16);
+  background-color: hsl(var(--k-scrim) / 0.78);
+  transform: rotate(45deg);
+  pointer-events: none;
+  top: -0.5rem;
+  right: 2.5rem;
+}
+
+.apresentation-nav {
+  display: none;
+  position: absolute;
+  z-index: 21;
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--k-surface) / 0.18);
+  background-color: hsl(var(--k-scrim) / 0.35);
+  color: hsl(var(--k-surface));
+  backdrop-filter: blur(0.5rem);
+  transform: translateY(-50%);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.apresentation-nav--prev {
+  left: 1.5rem;
+}
+
+.apresentation-nav--next {
+  right: 1.5rem;
+}
+
+.apresentation-keyhint {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: 4.25rem;
+  right: 3rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--k-surface) / 0.18);
+  background-color: hsl(var(--k-scrim) / 0.35);
+  backdrop-filter: blur(0.5rem);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: hsl(var(--k-surface) / 0.95);
 }
 
 /* Kwendi stands above the text panel on phones, and grows on wider screens. */
@@ -532,6 +592,58 @@
   .apresentation-panel {
     max-width: none;
   }
+
+  .apresentation-panel::after {
+    top: 50%;
+    right: -0.5rem;
+    margin-top: -0.5rem;
+    border-left: 0;
+    border-top: 1px solid hsl(var(--k-surface) / 0.16);
+    border-right: 1px solid hsl(var(--k-surface) / 0.16);
+  }
+
+  /* A seta seguinte fica ao lado da Kwendi, sem lhe tapar o corpo. */
+  .apresentation-nav--next {
+    right: calc(2.5rem + 36vw + 1rem);
+  }
+}
+
+@media (min-width: 80rem) {
+  .apresentation-nav--next {
+    right: calc(4rem + 36vw + 1rem);
+  }
+}
+
+/* Setas e dica de teclado: só em ecrãs com rato e largura de desktop. */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+  .apresentation-nav {
+    display: grid;
+    opacity: 0.55;
+  }
+
+  .apresentation-scene:hover .apresentation-nav {
+    opacity: 0.85;
+  }
+
+  .apresentation-nav:hover {
+    background-color: hsl(var(--k-scrim) / 0.65);
+    opacity: 1;
+  }
+
+  .apresentation-nav:focus-visible {
+    opacity: 1;
+    outline: 3px solid hsl(var(--k-blue-500));
+    outline-offset: 2px;
+  }
+
+  .apresentation-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .apresentation-keyhint {
+    display: block;
+  }
 }
 
 /* Kwendi's right arm turns up from the shoulder when she waves. */
@@ -557,6 +669,18 @@
     bottom: calc(11rem + env(safe-area-inset-bottom));
     height: min(52svh, 24rem);
     height: min(52dvh, 24rem);
+  }
+}
+
+/* 1024px+: o texto passa para a esquerda, por isso a Kwendi fica em pé
+   na aresta inferior direita (em vez de flutuar a meio do cenário). */
+@media (min-width: 64rem) {
+  .apresentation-mascot {
+    right: 2.5rem;
+    bottom: 0;
+    height: min(62svh, 31rem);
+    height: min(62dvh, 31rem);
+    max-width: 36vw;
   }
 }
 
