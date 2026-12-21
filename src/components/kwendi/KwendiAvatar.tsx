@@ -4,7 +4,9 @@
  * Kwendi as parts, not one flat picture. Parts let her act:
  *   - blink now and then (sometimes twice);
  *   - look at the pointer;
- *   - open and close her mouth while a line is "spoken";
+ *   - speak in syllable bursts with a matching brow lift;
+ *   - wave with three glad hand swings and a happy eye squint;
+ *   - breathe, with the hair buns swaying a beat behind.
  *   - wave soon after she appears.
  *
  * Every silhouette below is traced from the character card `kwendi.jpg`
@@ -80,6 +82,8 @@ export const KwendiAvatar = ({
 
   const [blinking, setBlinking] = useState(false);
   const [waving, setWaving] = useState(false);
+  const [bocaAberta, setBocaAberta] = useState(false);
+  const [sobrancelhaPulso, setSobrancelhaPulso] = useState(false);
 
   /* ---- Look at the pointer ---- */
   const gazeRawX = useMotionValue(0);
@@ -151,6 +155,47 @@ export const KwendiAvatar = ({
     };
   }, [reduce, waveOnMount]);
 
+  /* ---- Speech cadence: 2-3 quick syllables, then a short pause ---- */
+  useEffect(() => {
+    if (!speaking || reduce) {
+      setBocaAberta(false);
+      setSobrancelhaPulso(false);
+      return;
+    }
+    let alive = true;
+    const timers: number[] = [];
+    const later = (fn: () => void, ms: number) => {
+      timers.push(
+        window.setTimeout(() => {
+          if (alive) fn();
+        }, ms),
+      );
+    };
+    const burst = () => {
+      const silabas = 2 + Math.floor(Math.random() * 2);
+      later(() => setSobrancelhaPulso(true), 0);
+      later(() => setSobrancelhaPulso(false), 320);
+      let t = 0;
+      for (let i = 0; i < silabas; i += 1) {
+        const abre = 95 + Math.random() * 45;
+        const fecha = 75 + Math.random() * 35;
+        later(() => setBocaAberta(true), t);
+        t += abre;
+        later(() => setBocaAberta(false), t);
+        t += fecha;
+      }
+      later(burst, t + 320 + Math.random() * 380);
+    };
+    later(burst, 160);
+    return () => {
+      alive = false;
+      timers.forEach(window.clearTimeout);
+    };
+  }, [speaking, reduce]);
+
+  const sobrancelhasErguidas = waving || sobrancelhaPulso;
+  const olhosFelizes = waving && !reduce && !blinking;
+
   const eye = (side: "L" | "R", { cx, cy }: { cx: number; cy: number }) => (
     <g>
       <defs>
@@ -159,9 +204,13 @@ export const KwendiAvatar = ({
         </clipPath>
       </defs>
       <circle cx={cx} cy={cy} r={EYE_RADIUS} fill={WHITE} />
-      {blinking ? (
+      {blinking || olhosFelizes ? (
         <path
-          d={`M ${cx - 23} ${cy + 1} Q ${cx} ${cy + 13} ${cx + 23} ${cy + 1}`}
+          d={
+            olhosFelizes
+              ? `M ${cx - 22} ${cy + 5} Q ${cx} ${cy - 15} ${cx + 22} ${cy + 5}`
+              : `M ${cx - 23} ${cy + 1} Q ${cx} ${cy + 13} ${cx + 23} ${cy + 1}`
+          }
           fill="none"
           stroke={LID}
           strokeWidth={5}
@@ -185,8 +234,11 @@ export const KwendiAvatar = ({
     <div ref={wrapRef} className={className}>
       <svg viewBox="56 91 560 900" role="img" aria-label="Kwendi" className="h-full w-full">
         {/* ---------------- hair behind + body base ---------------- */}
-        <path d={BUN_L} fill={HAIR} />
-        <path d={BUN_R} fill={HAIR} />
+        <g className="k-breathe">
+          <g className="k-buns">
+            <path d={BUN_L} fill={HAIR} />
+            <path d={BUN_R} fill={HAIR} />
+          </g>
         {/* skin backing: fills hairline gaps so the video never shows through */}
         <rect x={270} y={392} width={120} height={170} rx={28} fill={SKIN} />
         <rect x={308} y={380} width={56} height={56} fill={SKIN} />
@@ -195,8 +247,12 @@ export const KwendiAvatar = ({
         {/* ---------------- head ---------------- */}
         <motion.g
           style={{ originX: 0.495, originY: 0.833 }}
-          animate={reduce ? {} : { y: [0, -2, 0] }}
-          transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduce ? undefined : { rotate: waving ? -2.4 : 0 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 16 }}
+        >
+        <motion.g
+          animate={reduce ? undefined : { y: [0, -2, 0] }}
+          transition={reduce ? undefined : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
         >
           {/* solid skin under the face and fringe: removes traced-in gaps */}
           <ellipse cx={330} cy={302} rx={114} ry={88} fill={SKIN} />
@@ -219,8 +275,13 @@ export const KwendiAvatar = ({
             strokeLinecap="round"
             opacity={0.65}
           />
-          <path d="M 277 269 Q 289 259 302 268" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
-          <path d="M 360 268 Q 374 259 386 269" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
+          <motion.g
+            animate={reduce ? undefined : { y: sobrancelhasErguidas ? -3 : 0 }}
+            transition={{ duration: reduce ? 0 : 0.15, ease: "easeOut" }}
+          >
+            <path d="M 277 269 Q 289 259 302 268" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
+            <path d="M 360 268 Q 374 259 386 269" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
+          </motion.g>
 
           {eye("L", EYE_L)}
           {eye("R", EYE_R)}
@@ -245,14 +306,14 @@ export const KwendiAvatar = ({
                 initial={false}
                 animate={
                   speaking
-                    ? { opacity: 1, scaleY: [0.35, 1, 0.5, 0.95, 0.4, 0.85, 0.35], scaleX: [1, 1.05, 0.95, 1.02, 1] }
+                    ? {
+                        opacity: 1,
+                        scaleY: bocaAberta ? 1 : 0.28,
+                        scaleX: bocaAberta ? 1.04 : 0.94,
+                      }
                     : { opacity: 0, scaleY: 0.2, scaleX: 1 }
                 }
-                transition={
-                  speaking
-                    ? { duration: 3.1, repeat: Infinity, ease: "easeInOut", repeatType: "loop" }
-                    : { duration: 0.2 }
-                }
+                transition={speaking ? { duration: 0.07, ease: "easeOut" } : { duration: 0.2 }}
                 style={{ originX: 0.5, originY: 0.5 }}
               >
                 <ellipse cx={0} cy={1} rx={13} ry={10} fill={MOUTH_DARK} />
@@ -265,6 +326,7 @@ export const KwendiAvatar = ({
           <Blush cx={394.5} />
 
           <path d={CLIP} fill={GOLD} />
+        </motion.g>
         </motion.g>
 
         {/* ---------------- arms (behind the top) ---------------- */}
@@ -282,6 +344,7 @@ export const KwendiAvatar = ({
           fill={INK}
         />
         <path d={starPath(378, 571.5, 11)} fill={GOLD} />
+        </g>
 
         {/* ---------------- legs + boots ---------------- */}
         <rect x={284} y={721} width={105} height={148} fill={SKIN} />

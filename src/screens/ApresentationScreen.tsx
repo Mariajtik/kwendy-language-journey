@@ -256,9 +256,28 @@ const ApresentationScreen = () => {
           {/* ---- Mascote ---- */}
           <motion.div
             className="apresentation-mascot"
-            initial={reduceMotion ? false : { opacity: 0, y: 34 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.7, ease: "easeOut", delay: reduceMotion ? 0 : 0.2 }}
+            style={{ originX: 0.5, originY: 1 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 26, scaleY: 0.92, scaleX: 1.06 }}
+            animate={
+              reduceMotion
+                ? { opacity: 1, y: 0, scaleY: 1, scaleX: 1 }
+                : {
+                    opacity: 1,
+                    y: [26, -14, 0, 0],
+                    scaleY: [0.92, 1.08, 0.95, 1],
+                    scaleX: [1.06, 0.96, 1.03, 1],
+                  }
+            }
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : {
+                    duration: 0.85,
+                    times: [0, 0.38, 0.78, 1],
+                    ease: [0.22, 1, 0.36, 1],
+                    delay: 0.15,
+                  }
+            }
           >
             <KwendiAvatar speaking={!finished} waveOnMount />
           </motion.div>
