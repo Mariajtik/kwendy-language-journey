@@ -8,7 +8,7 @@
  * shadows come from the Kwendi tokens (see DESIGN.md).
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getLegacyFlag } from "@/lib/backend/prefsFlags";
 import { motion, useReducedMotion } from "framer-motion";
@@ -20,6 +20,7 @@ import trofeu from "@/assets/missoes/trofeu.png";
 import defaultAvatar from "@/assets/avatar.jpg";
 import BottomNav from "@/components/BottomNav";
 import KwendiIaFloating from "@/components/KwendiIaFloating";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import { useSaldo } from "@/hooks/useSaldo";
 import { useProgresso } from "@/hooks/useProgresso";
@@ -122,6 +123,21 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
     };
   }, [unidade.seccoes.length]);
 
+  /* Kwendi guides the current unit; Avó Suzana waits by the chest. */
+  const totalSeccoes = unidade.seccoes.length;
+  const concluidas = unidade.seccoes.filter(
+    (s) => !visualizacao && statusSeccaoNa(unidade, s.id) === "concluida",
+  ).length;
+  const restantes = totalSeccoes - concluidas;
+  const falaKwendi =
+    restantes <= 0
+      ? "Concluíste a unidade! Que orgulho."
+      : restantes === 1
+        ? "Quase lá! Falta só uma lição."
+        : concluidas > 0
+          ? "Já vais a meio. Continua, vais bem!"
+          : "Kalunga! Vem comigo. Hoje começamos esta unidade.";
+
   const segmentos = coords.slice(0, -1).map((a, i) => {
     const b = coords[i + 1];
     const midY = a.y + (b.y - a.y) * 0.5;
@@ -154,6 +170,15 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
         </svg>
       )}
       <div data-trail-inner className="relative z-10 flex flex-col items-center gap-8 pb-2 pt-10">
+        {!visualizacao && (
+          <FalaPersonagem
+            personagem="kwendi"
+            corRotulo="text-k-red-700"
+            fala={falaKwendi}
+            tamanho="md"
+            className="w-full max-w-[19rem] pb-4"
+          />
+        )}
         {unidade.seccoes.map((sec, idx) => {
           const status = visualizacao ? "bloqueada" : statusSeccaoNa(unidade, sec.id);
           const isActive = status === "ativa";
@@ -163,8 +188,18 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
           const offset = OFFSETS[idx % OFFSETS.length];
 
           return (
+            <Fragment key={sec.id}>
+            {!visualizacao && sec.tipo === "bau" && (
+              <FalaPersonagem
+                personagem="suzana"
+                lado="direita"
+                tamanho="sm"
+                blinkDelay={1.9}
+                fala="O baú desta unidade guarda o tesouro. Chega até ele!"
+                className="w-full max-w-[19rem] pb-4"
+              />
+            )}
             <div
-              key={sec.id}
               data-trail-row
               className="relative"
               style={{ transform: `translateX(${offset}px)` }}
@@ -218,6 +253,7 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
                 )}
               </motion.button>
             </div>
+            </Fragment>
           );
         })}
       </div>

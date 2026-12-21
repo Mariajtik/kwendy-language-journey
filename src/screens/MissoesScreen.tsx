@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import BottomNav from "@/components/BottomNav";
-import suzanaImg from "@/assets/characters/suzana.jpg.asset.json";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
+import { FONTE_PROVERBIOS, proverbioPara } from "@/data/proverbios";
 import bauComum from "@/assets/missoes/bau-comum-fechado.png.asset.json";
 import bauComumAberto from "@/assets/missoes/bau-comum-aberto.png.asset.json";
 import bauRaro from "@/assets/missoes/bau-raro-fechado.png.asset.json";
@@ -135,6 +136,9 @@ const MissoesScreen = () => {
   const conquistasPorResgatar = m.conquistas.filter((c) => c.desbloqueada && !c.resgatada).length;
   const pctAlbum =
     totalConquistas > 0 ? Math.round((conquistasDesbloqueadas / totalConquistas) * 100) : 0;
+
+  // Avó Suzana entrega um provérbio conforme o progresso do explorador.
+  const proverbio = proverbioPara(conquistasDesbloqueadas);
 
   // Desafio Diário: 3 missões diárias concluídas abrem o Baú do Dia.
   const diariasConcluidas = m.diarias.filter((d) => d.concluida).length;
@@ -358,6 +362,25 @@ const MissoesScreen = () => {
         <div className="mt-5">
           {aba === "missoes" ? (
             <>
+              {/* Avó Suzana — provérbio do dia conforme o progresso */}
+              <div className="mb-7">
+                <FalaPersonagem
+                  personagem="suzana"
+                  tamanho="md"
+                  fala={
+                    <>
+                      <span className="block font-extrabold text-k-ink">«{proverbio.umbundu}»</span>
+                      <span className="mt-0.5 block k-caption text-k-ink-muted">
+                        {proverbio.traducao}
+                      </span>
+                    </>
+                  }
+                />
+                <p className="mt-1.5 px-1 k-caption text-k-ink-subtle">
+                  Fonte: {FONTE_PROVERBIOS}
+                </p>
+              </div>
+
               <Secao
                 id="diarias"
                 titulo="Diárias"
@@ -449,23 +472,11 @@ const MissoesScreen = () => {
               </div>
 
               {/* Avó Suzana — balão de fala lúdico */}
-              <div className="flex items-end gap-2.5 pt-1">
-                <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-k-pill border-2 border-k-brown-500 bg-k-brown-50 shadow-[0_4px_0_hsl(var(--k-brown-700)/0.45)]">
-                  <img src={suzanaImg.url} alt="" className="h-full w-full object-cover object-top" />
-                </div>
-                <div className="relative mb-1 flex-1 rounded-k-lg border-2 border-k-line bg-k-surface px-4 py-3 shadow-[0_4px_0_hsl(var(--k-line))]">
-                  <span
-                    aria-hidden
-                    className="absolute -left-[9px] bottom-4 h-4 w-4 rotate-45 border-b-2 border-l-2 border-k-line bg-k-surface"
-                  />
-                  <p className="k-caption font-extrabold uppercase tracking-wide text-k-brown-700">
-                    Avó Suzana
-                  </p>
-                  <p className="mt-0.5 k-body-sm leading-snug text-k-ink">
-                    "Cada badge é uma história. Coleciona, Kwendi!"
-                  </p>
-                </div>
-              </div>
+              <FalaPersonagem
+                personagem="suzana"
+                blinkDelay={1.9}
+                fala={'"Cada badge é uma história. Coleciona, Kwendi!"'}
+              />
 
               {(Object.keys(CATEGORIA_INFO) as ConquistaCategoria[]).map((cat) => {
                 const itens = m.conquistas.filter((c) => c.categoria === cat);

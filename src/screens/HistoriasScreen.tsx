@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import { HISTORIAS } from "@/data/historias";
 import { ITENS_LOJA, type ItemId } from "@/data/loja";
 import { useInventario } from "@/hooks/useInventario";
@@ -31,9 +32,28 @@ const HistoriasScreen = () => {
     >
       <div className="mx-auto w-full max-w-3xl px-4 pb-32 pt-6 sm:px-5">
         <h1 className="k-h1 text-k-ink">Histórias</h1>
-        <p className="k-body-sm mb-6 mt-1 text-k-ink-muted">
+        <p className="k-body-sm mb-5 mt-1 text-k-ink-muted">
           Contos e lendas tradicionais para praticar Umbundu.
         </p>
+
+        {/* Kiame — anfitriã do cantinho das histórias */}
+        <div className="mb-6">
+          <FalaPersonagem
+            personagem="kiame"
+            corRotulo="text-k-yellow-700"
+            tamanho="md"
+            fala={
+              <>
+                <span className="block font-extrabold text-k-ink">
+                  Hoje contamos a lenda do Jacaré Bangão.
+                </span>
+                <span className="mt-0.5 block k-caption text-k-ink-muted">
+                  Wakolapo? Senta, que eu conto uma história.
+                </span>
+              </>
+            }
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {HISTORIAS.map((h, i) => {
