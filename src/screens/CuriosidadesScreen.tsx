@@ -7,6 +7,7 @@ import BottomNav from "@/components/BottomNav";
 import KwendiIcon from "@/components/icons/KwendiIcon";
 import CuriosidadeCard from "@/components/CuriosidadeCard";
 import CuriosidadeModal from "@/components/CuriosidadeModal";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import {
   CATEGORIAS,
   curiosidades,
@@ -71,6 +72,25 @@ const CuriosidadesScreen = () => {
         <p className="k-body-sm text-k-ink-muted mt-1 leading-snug">
           Descubra histórias, símbolos, sabores e tradições que fazem parte da alma angolana.
         </p>
+
+        {/* Hossy — guia das províncias */}
+        <div className="mt-5">
+          <FalaPersonagem
+            personagem="hossy"
+            corRotulo="text-k-green-800"
+            tamanho="md"
+            fala={
+              <>
+                <span className="block font-extrabold text-k-ink">
+                  Angola tem 21 províncias. Vamos ver a tua terra?
+                </span>
+                <span className="mt-0.5 block k-caption text-k-ink-muted">
+                  Escolhe uma curiosidade e eu conto-te o que se passa por lá.
+                </span>
+              </>
+            }
+          />
+        </div>
 
         {/* Search */}
         <div className="relative mt-5">
