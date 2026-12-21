@@ -337,6 +337,11 @@ export const KwendiAvatar = ({
 
         {/* ---------------- top ---------------- */}
         <path d={TOP} fill={RED} />
+        {/* neck: connects chin to the shirt neckline, as on the character card */}
+        <path
+          d="M 316.5 390 L 359.5 390 L 359.5 424 Q 338 437 316.5 424 Z"
+          fill={SKIN}
+        />
 
         {/* ---------------- skirt ---------------- */}
         <path
