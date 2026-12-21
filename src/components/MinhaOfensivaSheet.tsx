@@ -8,6 +8,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, Snowflake, Users, Flame, BarChart3, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import { useNavigate } from "react-router-dom";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -59,6 +60,21 @@ const MinhaOfensivaSheet = ({ aberto, onFechar, ofensiva, chamaAcesa, chamasCong
     })();
   }, [aberto, user, premium]);
 
+  /* Kwendi ao lado dos detalhes: fala do estado da chama e do próximo marco. */
+  const MARCOS = [7, 30];
+  const proximoMarco = MARCOS.find((m) => m > ofensiva);
+  const emMarco = chamaAcesa && MARCOS.includes(ofensiva);
+  const falaKwendi =
+    ofensiva <= 0
+      ? chamaAcesa
+        ? "Faz uma lição hoje para manteres a chama acesa."
+        : "A tua chama está apagada. Faz uma lição para a acender."
+      : emMarco
+        ? `${ofensiva} dias seguidos! Kwendi celebra contigo.`
+        : proximoMarco
+          ? `${ofensiva} ${ofensiva === 1 ? "dia" : "dias"} de chama. Faltam ${proximoMarco - ofensiva} para o marco de ${proximoMarco} dias.`
+          : `${ofensiva} dias de chama. Continua — cada dia conta.`;
+
   return (
     <AnimatePresence>
       {aberto && (
@@ -94,6 +110,14 @@ const MinhaOfensivaSheet = ({ aberto, onFechar, ofensiva, chamaAcesa, chamasCong
                 <X className="w-5 h-5" strokeWidth={2.5} aria-hidden />
               </button>
             </div>
+
+            <FalaPersonagem
+              personagem="kwendi"
+              corRotulo="text-k-red-700"
+              tamanho="md"
+              fala={falaKwendi}
+              className="mb-4"
+            />
 
             {/* Card próprio */}
             <div className="rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))] p-4 mb-4 flex items-center gap-4">
