@@ -187,6 +187,8 @@ export const KwendiAvatar = ({
         {/* ---------------- hair behind + body base ---------------- */}
         <path d={BUN_L} fill={HAIR} />
         <path d={BUN_R} fill={HAIR} />
+        {/* skin backing: fills hairline gaps so the video never shows through */}
+        <rect x={270} y={392} width={120} height={170} rx={28} fill={SKIN} />
         <rect x={308} y={380} width={56} height={56} fill={SKIN} />
         <rect x={266} y={530} width={126} height={32} fill={SKIN} />
 
@@ -196,6 +198,8 @@ export const KwendiAvatar = ({
           animate={reduce ? {} : { y: [0, -2, 0] }}
           transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
         >
+          {/* solid skin under the face and fringe: removes traced-in gaps */}
+          <ellipse cx={330} cy={302} rx={114} ry={88} fill={SKIN} />
           <path d={FACE} fill={SKIN} />
           {/* fill the eye sockets so no background shows around the whites */}
           <circle cx={EYE_L.cx} cy={EYE_L.cy} r={32.5} fill={SKIN} />
@@ -204,6 +208,8 @@ export const KwendiAvatar = ({
           <circle cx={461.5} cy={292.5} r={6} fill={EAR} />
 
           <path d={HAIR_PATH} fill={HAIR} />
+          {/* soft fringe lobe where the trace left a narrow notch */}
+          <path d="M 354 250 C 362 236 371 226 380 222 C 389 228 394 240 398 253 C 388 254.5 376 252.5 364 251 Z" fill={HAIR} />
           <path d="M 356 150 L 396 150 L 383 236 L 371 236 Z" fill={HAIR} />
           <path
             d="M 374 151 C 372 175 370 198 367 216"
@@ -278,6 +284,7 @@ export const KwendiAvatar = ({
         <path d={starPath(378, 571.5, 11)} fill={GOLD} />
 
         {/* ---------------- legs + boots ---------------- */}
+        <rect x={284} y={721} width={105} height={148} fill={SKIN} />
         <rect x={284} y={721} width={53} height={148} fill={SKIN} />
         <rect x={339} y={721} width={50} height={148} fill={SKIN} />
         <rect x={304} y={757} width={24} height={32} rx={8} fill={SKIN_SHADE} />

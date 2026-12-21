@@ -175,40 +175,40 @@ const ApresentationScreen = () => {
                 </div>
               ))}
             </div>
+            <p className="apresentation-counter" aria-live="polite">
+              {finished ? SLIDES.length : index + 1} de {SLIDES.length}
+            </p>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const v = videoRef.current;
+                const next = !muted;
+                setMuted(next);
+                if (v) {
+                  v.muted = next;
+                  if (!next) v.play().catch(() => undefined);
+                }
+              }}
+              aria-label={muted ? "Ativar som do vídeo" : "Desativar som do vídeo"}
+              aria-pressed={!muted}
+              className="apresentation-control apresentation-sound focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
+            >
+              {muted ? <VolumeX className="h-5 w-5" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
+            </button>
+
             <button
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
                 handleSkip();
               }}
-              className="apresentation-control flex min-h-12 items-center rounded-k-pill px-4 k-overline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
+              className="apresentation-control flex min-h-12 shrink-0 items-center rounded-k-pill px-4 k-overline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
             >
               Pular
             </button>
           </div>
-
-          <p className="apresentation-counter" aria-live="polite">
-            {finished ? SLIDES.length : index + 1} de {SLIDES.length}
-          </p>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              const v = videoRef.current;
-              const next = !muted;
-              setMuted(next);
-              if (v) {
-                v.muted = next;
-                if (!next) v.play().catch(() => undefined);
-              }
-            }}
-            aria-label={muted ? "Ativar som do vídeo" : "Desativar som do vídeo"}
-            aria-pressed={!muted}
-            className="apresentation-control apresentation-sound focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
-          >
-            {muted ? <VolumeX className="h-5 w-5" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
-          </button>
 
           {/* ---- Mascote ---- */}
           <motion.div
