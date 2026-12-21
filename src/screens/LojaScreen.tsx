@@ -5,7 +5,7 @@
  * preenchido por ecrã (o Destaque do dia, amarelo de recompensa), cor do
  * item só no azulejo do ícone e na tab ativa, alvos ≥ 48 dp e foco visível.
  * A banca é dos vendedores Keke & Han (recorte + piscar), em superfície plana.
- * A secção Premium é um cartão único do clube Kwendi Ouro (lista VIP).
+ * A secção VIP é um cartão único do clube Kwendi VIP (lista de acesso antecipado).
  * A degustação gratuita vive nas Definições, fora da loja.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -49,7 +49,7 @@ const AJUDA_SECCAO: Record<CategoriaLoja, string> = {
   powerup: "Ajudas para manteres a tua rotina de prática.",
   bau: "Recompensas para abrir quando quiseres.",
   cultura: "Histórias e músicas para conhecer melhor Angola.",
-  premium: "Clube Kwendi Ouro: entra na lista VIP do acesso antecipado.",
+  premium: "Clube Kwendi VIP: entra na lista de acesso antecipado.",
 };
 
 /** O item em destaque vive só no cartão do topo, não se repete na grelha. */
@@ -163,7 +163,7 @@ const LojaScreen = () => {
       setJaInteressado(false);
       setTotalVip(VIP_BASE + Math.max(0, atual - 1));
       toast("Interesse retirado", {
-        description: "Já não estás na lista VIP do Kwendi Ouro.",
+        description: "Já não estás na lista VIP.",
       });
     } else {
       const pos = atual + 1;

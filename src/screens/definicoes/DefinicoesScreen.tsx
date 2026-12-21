@@ -80,7 +80,7 @@ const DefinicoesScreen = () => {
           >
             <span className="min-w-0">
               <span className="block k-body font-extrabold text-k-ink">
-                {t("def.degustacaoTitulo", "Degustação Kwendi Ouro")}
+                {t("def.degustacaoTitulo", "Degustação Kwendi VIP")}
               </span>
               <span className="block k-caption leading-snug text-k-ink-muted">
                 {premiumAtivo

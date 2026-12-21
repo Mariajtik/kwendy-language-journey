@@ -1,5 +1,5 @@
 /**
- * PremiumInteresseModal — confirma a entrada na lista VIP do Kwendi Ouro.
+ * PremiumInteresseModal — confirma a entrada na lista VIP do Kwendi VIP.
  * Superfície plana com tokens semânticos e um só acento (amarelo).
  */
 import { useEffect } from "react";
@@ -64,11 +64,11 @@ const PremiumInteresseModal = ({ aberto, total, onFechar }: Props) => {
             </div>
 
             <h3 id="premium-interesse-titulo" className="k-h2 mb-1">
-              Ndapandula Calwa!
+              Bem-vindo ao VIP!
             </h3>
             <p className="k-body-sm font-bold">O teu lugar na lista VIP está guardado.</p>
             <p className="my-1 k-num text-5xl font-extrabold">{total}</p>
-            <p className="mb-4 k-body-sm font-bold">exploradores à espera do Kwendi Ouro.</p>
+            <p className="mb-4 k-body-sm font-bold">exploradores à espera do Kwendi VIP.</p>
 
             <p className="mb-4 rounded-k-md border border-k-line bg-k-paper p-3 k-caption leading-snug text-k-ink-muted">
               Avisamos-te em primeiro lugar quando o acesso abrir —{" "}

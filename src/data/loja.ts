@@ -153,7 +153,7 @@ export const CATEGORIAS: { id: CategoriaLoja; nome: string; cor: string }[] = [
   { id: "powerup", nome: "Power-ups", cor: "25 90% 55%" },
   { id: "bau", nome: "Baús", cor: "270 60% 50%" },
   { id: "cultura", nome: "Cultura", cor: "5 84% 42%" },
-  { id: "premium", nome: "Premium", cor: "45 96% 53%" },
+  { id: "premium", nome: "VIP", cor: "45 96% 53%" },
 ];
 
 export const getItem = (id: ItemId) => ITENS_LOJA.find((i) => i.id === id);
