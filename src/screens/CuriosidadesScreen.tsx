@@ -77,6 +77,7 @@ const CuriosidadesScreen = () => {
         <div className="mt-5">
           <FalaPersonagem
             personagem="hossy"
+            slotArte="hossy-mapa"
             corRotulo="text-k-green-800"
             tamanho="md"
             fala={

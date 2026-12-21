@@ -25,6 +25,32 @@ import suzanaBlink from "@/assets/characters/suzana-cutout-blink.png";
 import kiameBlink from "@/assets/characters/kiame-cutout-blink.png";
 import kekehanBlink from "@/assets/characters/kekehan-cutout-blink.png";
 
+/**
+ * Slots de arte extra: o componente usa o recorte normal enquanto o PNG não
+ * existir. Basta largar `extra-<slot>.png` (e `extra-<slot>-blink.png`) em
+ * `src/assets/characters/` para a arte entrar sem mexer no código.
+ */
+export type SlotArteExtra = "kekehan-banca" | "hossy-lupa" | "hossy-mapa" | "kwendi-confetti";
+
+const EXTRAS = import.meta.glob("../../assets/characters/extra-*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+
+const acharExtra = (slot: SlotArteExtra, blink = false): string | null => {
+  const alvo = `extra-${slot}${blink ? "-blink" : ""}.png`;
+  const entrada = Object.entries(EXTRAS).find(([caminho]) => caminho.endsWith(`/${alvo}`));
+  return entrada ? entrada[1] : null;
+};
+
+export const ARTES_EXTRA: Record<SlotArteExtra, { cutout: string | null; cutoutBlink: string | null }> = {
+  "kekehan-banca": { cutout: acharExtra("kekehan-banca"), cutoutBlink: acharExtra("kekehan-banca", true) },
+  "hossy-lupa": { cutout: acharExtra("hossy-lupa"), cutoutBlink: acharExtra("hossy-lupa", true) },
+  "hossy-mapa": { cutout: acharExtra("hossy-mapa"), cutoutBlink: acharExtra("hossy-mapa", true) },
+  "kwendi-confetti": { cutout: acharExtra("kwendi-confetti"), cutoutBlink: acharExtra("kwendi-confetti", true) },
+};
+
 export const PERSONAGENS: Record<
   Personagem,
   { nome: string; avatar: string | null; cutout: string | null; cutoutBlink: string | null }

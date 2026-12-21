@@ -250,6 +250,7 @@ const EmptyState = ({
   <div className="rounded-k-lg border-2 border-dashed border-k-line bg-k-surface p-5">
     <FalaPersonagem
       personagem="hossy"
+      slotArte="hossy-lupa"
       corRotulo="text-k-green-800"
       tamanho="md"
       fala={

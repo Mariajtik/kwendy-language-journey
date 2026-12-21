@@ -134,6 +134,7 @@ const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar 
             {marco && (
               <FalaPersonagem
                 personagem="kwendi"
+                slotArte="kwendi-confetti"
                 corRotulo="text-k-red-700"
                 tamanho="sm"
                 fala={

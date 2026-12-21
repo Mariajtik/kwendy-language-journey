@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { PERSONAGENS } from "@/components/licao/personagens";
+import { ARTES_EXTRA, PERSONAGENS, type SlotArteExtra } from "@/components/licao/personagens";
 import type { Personagem } from "@/data/licoes/tipos";
 
 type Tamanho = "sm" | "md" | "lg";
@@ -30,6 +30,8 @@ interface Props {
   tamanho?: Tamanho;
   /** Blink cycle delay, in seconds. */
   blinkDelay?: number;
+  /** Optional extra-art slot. Uses the normal cutout while the art does not exist. */
+  slotArte?: SlotArteExtra;
   className?: string;
 }
 
@@ -41,11 +43,15 @@ const FalaPersonagem = ({
   lado = "esquerda",
   tamanho = "sm",
   blinkDelay = 0.6,
+  slotArte,
   className,
 }: Props) => {
   const reduce = useReducedMotion() ?? false;
   const info = PERSONAGENS[personagem];
-  if (!info.cutout) return null;
+  const extra = slotArte ? ARTES_EXTRA[slotArte] : null;
+  const cutout = extra?.cutout ?? info.cutout;
+  const cutoutBlink = extra?.cutout ? extra.cutoutBlink : info.cutoutBlink;
+  if (!cutout) return null;
 
   const direita = lado === "direita";
   const etiqueta = rotulo === undefined ? info.nome : rotulo;
@@ -54,15 +60,15 @@ const FalaPersonagem = ({
     <div className={cn("flex items-end gap-2.5", direita && "flex-row-reverse", className)}>
       <div className={cn("relative shrink-0 select-none", ALTURA[tamanho])}>
         <img
-          src={info.cutout}
+          src={cutout}
           alt=""
           aria-hidden
           className="block h-full w-auto max-w-none object-contain object-bottom"
           draggable={false}
         />
-        {info.cutoutBlink && !reduce && (
+        {cutoutBlink && !reduce && (
           <motion.img
-            src={info.cutoutBlink}
+            src={cutoutBlink}
             alt=""
             aria-hidden
             className="pointer-events-none absolute inset-0 h-full w-auto max-w-none select-none object-contain object-bottom"

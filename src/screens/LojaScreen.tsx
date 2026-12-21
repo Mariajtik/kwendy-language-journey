@@ -16,6 +16,12 @@ import { useTranslation } from "react-i18next";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import kekehanCutout from "@/assets/characters/kekehan-cutout.png";
 import kekehanBlink from "@/assets/characters/kekehan-cutout-blink.png";
+import { ARTES_EXTRA } from "@/components/licao/personagens";
+
+/* Slot opcional: a arte da banca entra quando existir; senão fica o recorte. */
+const bancaKekeHan = ARTES_EXTRA["kekehan-banca"];
+const arteKekeHan = bancaKekeHan.cutout ?? kekehanCutout;
+const arteKekeHanBlink = bancaKekeHan.cutout ? bancaKekeHan.cutoutBlink : kekehanBlink;
 import { useOfensiva } from "@/hooks/useOfensiva";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
@@ -323,14 +329,14 @@ const LojaScreen = () => {
         <div className="mb-4 flex items-end gap-2.5">
           <div className="relative h-24 w-24 shrink-0 select-none">
             <img
-              src={kekehanCutout}
+              src={arteKekeHan}
               alt=""
               className="h-full w-full object-contain object-bottom"
               draggable={false}
             />
-            {!reduce && (
+            {!reduce && arteKekeHanBlink && (
               <motion.img
-                src={kekehanBlink}
+                src={arteKekeHanBlink}
                 alt=""
                 aria-hidden
                 className="pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom select-none"

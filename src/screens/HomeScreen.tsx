@@ -30,6 +30,7 @@ import MinhaOfensivaSheet from "@/components/MinhaOfensivaSheet";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useNivelamento } from "@/hooks/useNivelamento";
 import { rotularUnidade } from "@/data/nivelamento";
+import { PROVERBIOS } from "@/data/proverbios";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRICULO, type Modulo, type Unidade } from "@/data/curriculo";
@@ -123,7 +124,7 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
     };
   }, [unidade.seccoes.length]);
 
-  /* Kwendi guides the current unit; Avó Suzana waits by the chest. */
+  /* Kwendi guides the current unit; Avó Suzana waits by the chest; Kiame marks a culture checkpoint every four lessons. */
   const totalSeccoes = unidade.seccoes.length;
   const concluidas = unidade.seccoes.filter(
     (s) => !visualizacao && statusSeccaoNa(unidade, s.id) === "concluida",
@@ -253,6 +254,26 @@ const CaminhoZigZag = ({ unidade, visualizacao = false, statusSeccaoNa, onAbrir,
                 )}
               </motion.button>
             </div>
+            {(idx + 1) % 4 === 0 && !visualizacao && (() => {
+              const checkpoint = (idx + 1) / 4;
+              const proverbio = PROVERBIOS[(checkpoint - 1) % PROVERBIOS.length];
+              return (
+                <FalaPersonagem
+                  personagem="kiame"
+                  corRotulo="text-k-yellow-700"
+                  lado={checkpoint % 2 === 1 ? "direita" : "esquerda"}
+                  tamanho="sm"
+                  blinkDelay={1.4}
+                  fala={
+                    <>
+                      <span className="block font-extrabold text-k-ink">«{proverbio.umbundu}»</span>
+                      <span className="mt-0.5 block k-caption text-k-ink-muted">{proverbio.traducao}</span>
+                    </>
+                  }
+                  className="w-full max-w-[19rem] pb-4"
+                />
+              );
+            })()}
             </Fragment>
           );
         })}
