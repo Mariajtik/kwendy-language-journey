@@ -6,6 +6,7 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import { Snowflake } from "lucide-react";
 import { Button } from "@/components/kwendi/Button";
 import { cn } from "@/lib/utils";
@@ -43,8 +44,13 @@ const descricoes: Record<Modo, string> = {
   "ja-hoje": "Já validaste a sequência de hoje. Bom trabalho.",
 };
 
+/** Dias de chama em que a Kwendi aparece a celebrar. */
+const MARCOS = [7, 30];
+
 const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar }: Props) => {
   const reduce = useReducedMotion() ?? false;
+  const chamaAcesa = modo !== "quebrada";
+  const marco = chamaAcesa && MARCOS.includes(ofensivaNova);
 
   useEffect(() => {
     if (!aberto) return;
@@ -52,11 +58,9 @@ const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar 
     else if (modo === "incrementar") { playStreakUp(); haptics.success(); }
     else if (modo === "manter-por-chama") { playStreakShield(); haptics.tap(); }
     else if (modo === "quebrada") { playStreakLost(); haptics.error(); }
-    const t = window.setTimeout(onFechar, 2400);
+    const t = window.setTimeout(onFechar, marco ? 4200 : 2400);
     return () => window.clearTimeout(t);
-  }, [aberto, modo, onFechar]);
-
-  const chamaAcesa = modo !== "quebrada";
+  }, [aberto, modo, marco, onFechar]);
 
   return (
     <AnimatePresence>
@@ -126,6 +130,25 @@ const StreakOverlay = ({ aberto, modo, ofensivaNova, ofensivaAnterior, onFechar 
               {titulos[modo]}
             </h2>
             <p className="k-body-sm mt-1 text-k-ink-muted">{descricoes[modo]}</p>
+
+            {marco && (
+              <FalaPersonagem
+                personagem="kwendi"
+                corRotulo="text-k-red-700"
+                tamanho="sm"
+                fala={
+                  <>
+                    <span className="block font-extrabold text-k-ink">
+                      {ofensivaNova} dias seguidos!
+                    </span>
+                    <span className="mt-0.5 block k-caption text-k-ink-muted">
+                      A chama está forte. Kwendi celebra contigo!
+                    </span>
+                  </>
+                }
+                className="mt-4 text-left"
+              />
+            )}
 
             <Button block className="mt-5" onClick={onFechar}>
               Continuar

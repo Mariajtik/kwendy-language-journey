@@ -12,6 +12,7 @@ import { ArrowLeft, Volume2, BookmarkCheck, GraduationCap, RotateCcw } from "luc
 import type { LucideIcon } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import KwendiIcon from "@/components/icons/KwendiIcon";
+import FalaPersonagem from "@/components/personagens/FalaPersonagem";
 import { Button } from "@/components/kwendi/Button";
 import { DICIONARIO, type EntradaDic } from "@/data/dicionario";
 import { useProgresso } from "@/hooks/useProgresso";
@@ -150,8 +151,7 @@ const CadernoScreen = () => {
             <motion.div key="g" {...anim} className="space-y-3">
               {guardadas.length === 0 ? (
                 <EmptyState
-                  Icon={BookmarkCheck}
-                  titulo="Ainda nada guardado."
+                  titulo="Ainda não guardaste palavras."
                   desc="Marca palavras como favoritas no Dicionário para as veres aqui."
                   cta="Abrir Dicionário"
                   onCta={() => nav("/dicionario")}
@@ -192,7 +192,6 @@ const CadernoScreen = () => {
             <motion.div key="a" {...anim} className="space-y-3">
               {aprendidas.length === 0 ? (
                 <EmptyState
-                  Icon={GraduationCap}
                   titulo="Ainda nenhuma lição concluída."
                   desc="Termina secções no Início para acumulares conhecimento aqui."
                   cta="Ir para Início"
@@ -216,7 +215,6 @@ const CadernoScreen = () => {
             <motion.div key="r" {...anim}>
               {rever.length === 0 ? (
                 <EmptyState
-                  Icon={RotateCcw}
                   titulo="Sem palavras para rever."
                   desc="Quando errares numa lição, a palavra aparece aqui para treinares."
                   cta="Treinar uma lição"
@@ -237,28 +235,36 @@ const CadernoScreen = () => {
   );
 };
 
+/** Estado vazio do Caderno: a Hossy orienta e o botão leva ao próximo passo. */
 const EmptyState = ({
-  Icon,
   titulo,
   desc,
   cta,
   onCta,
 }: {
-  Icon: LucideIcon;
   titulo: string;
   desc: string;
   cta: string;
   onCta: () => void;
 }) => (
-  <div className="rounded-k-lg border-2 border-dashed border-k-line bg-k-surface p-6 text-center">
-    <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-k-pill border-2 border-k-line bg-k-green-50 text-k-green-700">
-      <Icon className="h-6 w-6" strokeWidth={2.5} aria-hidden />
+  <div className="rounded-k-lg border-2 border-dashed border-k-line bg-k-surface p-5">
+    <FalaPersonagem
+      personagem="hossy"
+      corRotulo="text-k-green-800"
+      tamanho="md"
+      fala={
+        <>
+          <span className="block font-extrabold text-k-ink">{titulo}</span>
+          <span className="mt-0.5 block k-caption leading-snug text-k-ink-muted">{desc}</span>
+        </>
+      }
+      className="mb-4 text-left"
+    />
+    <div className="flex justify-center">
+      <Button variant="green" onClick={onCta}>
+        {cta}
+      </Button>
     </div>
-    <p className="k-h3 text-k-ink">{titulo}</p>
-    <p className="k-body-sm mb-4 mt-1 text-k-ink-muted">{desc}</p>
-    <Button variant="green" onClick={onCta}>
-      {cta}
-    </Button>
   </div>
 );
 
