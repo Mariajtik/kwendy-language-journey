@@ -17,14 +17,10 @@ import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import kekehanCutout from "@/assets/characters/kekehan-cutout.png";
 import kekehanBlink from "@/assets/characters/kekehan-cutout-blink.png";
 import { ARTES_EXTRA } from "@/components/licao/personagens";
-
-/* Slot opcional: a arte da banca entra quando existir; senão fica o recorte. */
-const bancaKekeHan = ARTES_EXTRA["kekehan-banca"];
-const arteKekeHan = bancaKekeHan.cutout ?? kekehanCutout;
-const arteKekeHanBlink = bancaKekeHan.cutout ? bancaKekeHan.cutoutBlink : kekehanBlink;
 import { useOfensiva } from "@/hooks/useOfensiva";
 import KwendiIcon, { type KwendiIconName } from "@/components/icons/KwendiIcon";
 import ItemLojaCard from "@/components/loja/ItemLojaCard";
+import SeloPosse from "@/components/loja/SeloPosse";
 import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
 import ConfirmarCompraModal from "@/components/loja/ConfirmarCompraModal";
 import CompraSucessoModal from "@/components/loja/CompraSucessoModal";
@@ -35,13 +31,18 @@ import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemId, type ItemLoja } from "@/data/loja";
 import { usePremium } from "@/contexts/PremiumContext";
 import { useLoja } from "@/hooks/useLoja";
+import type { Inventario } from "@/hooks/useInventario";
+import type { Raridade, Saldo } from "@/hooks/useSaldo";
 import { usarTextoClaro } from "@/lib/lojaCor";
 import { toast } from "sonner";
 
+/* Slot opcional: a arte da banca entra quando existir; senão fica o recorte. */
+const bancaKekeHan = ARTES_EXTRA["kekehan-banca"];
+const arteKekeHan = bancaKekeHan.cutout ?? kekehanCutout;
+const arteKekeHanBlink = bancaKekeHan.cutout ? bancaKekeHan.cutoutBlink : kekehanBlink;
+
 const BTN_3D =
   "grid h-12 w-12 shrink-0 place-items-center rounded-k-md border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast hover:bg-k-paper active:translate-y-0.5 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
-
-const CATEGORIAS_LOJA = CATEGORIAS;
 
 const ICONE_TAB: Record<CategoriaLoja, KwendiIconName> = {
   powerup: "raioxp",
@@ -103,24 +104,21 @@ function remover(chave: string) {
   }
 }
 
-function quantidadePossuida(item: ItemLoja, inventario: any, saldo: any, premium: boolean): number {
-  if (item.categoria === "cultura") {
-    return inventario?.desbloqueios?.includes(item.id) || premium ? 1 : 0;
-  }
-  if (item.id === "vida-extra") return saldo?.vidasExtra ?? 0;
+const BAUS_POR_ID: Partial<Record<ItemId, Raridade>> = {
+  "bau-comum": "comum",
+  "bau-raro": "raro",
+  "bau-lendario": "lendario",
+};
+
+/** Quantidade na mochila para itens repetíveis. Cultura usa `desbloqueado`. */
+function quantidadePossuida(item: ItemLoja, inventario: Inventario, saldo: Saldo): number {
+  if (item.id === "vida-extra") return saldo.vidasExtra;
   if (item.categoria === "bau") {
-    if (item.id === "pacote-fragmentos") return 0;
-    const map: Record<string, string> = {
-      "bau-comum": "comum",
-      "bau-raro": "raro",
-      "bau-lendario": "lendario",
-    };
-    const rar = map[item.id];
-    return rar ? (saldo?.baus?.[rar] ?? 0) : 0;
+    const raridade = BAUS_POR_ID[item.id];
+    return raridade ? saldo.baus[raridade] : 0;
   }
   if (item.categoria === "powerup") {
-    const p = inventario?.powerUps?.find((x: any) => x.itemId === item.id);
-    return p?.quantidade ?? 0;
+    return inventario.powerUps.find((p) => p.itemId === item.id)?.quantidade ?? 0;
   }
   return 0;
 }
@@ -147,7 +145,7 @@ const LojaScreen = () => {
 
   const itensPorCategoria = useMemo(() => {
     const map = new Map<CategoriaLoja, ItemLoja[]>();
-    for (const c of CATEGORIAS_LOJA) map.set(c.id, []);
+    for (const c of CATEGORIAS) map.set(c.id, []);
     for (const it of ITENS_LOJA) {
       if (it.id === DESTAQUE_ID) continue;
       map.get(it.categoria)?.push(it);
@@ -196,7 +194,7 @@ const LojaScreen = () => {
       raf = 0;
       const limite = window.innerHeight * 0.28;
       let ativa: CategoriaLoja | null = null;
-      for (const c of CATEGORIAS_LOJA) {
+      for (const c of CATEGORIAS) {
         const el = document.getElementById(`sec-${c.id}`);
         if (el && el.getBoundingClientRect().top <= limite) ativa = c.id;
       }
@@ -289,7 +287,7 @@ const LojaScreen = () => {
 
           {/* Categorias — 4 segmentos iguais (48 dp+), ícone + palavra */}
           <nav className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Categorias da loja">
-            {CATEGORIAS_LOJA.map((c) => {
+            {CATEGORIAS.map((c) => {
               const ativo = tab === c.id;
               const claro = usarTextoClaro(c.cor);
               return (
@@ -385,6 +383,9 @@ const LojaScreen = () => {
                   {MICRO_BADGE[destaqueDoDia.id]}
                 </span>
               )}
+              {ofensiva.chamasCongeladas > 0 && (
+                <SeloPosse>Tens: {ofensiva.chamasCongeladas}</SeloPosse>
+              )}
             </div>
             <div className="flex items-start gap-3">
               <div
@@ -420,7 +421,7 @@ const LojaScreen = () => {
 
         {/* Secções empilhadas */}
         <div className="space-y-8">
-          {CATEGORIAS_LOJA.map((c) => (
+          {CATEGORIAS.map((c) => (
             <section
               key={c.id}
               id={`sec-${c.id}`}
@@ -460,7 +461,7 @@ const LojaScreen = () => {
                         it.categoria === "cultura" &&
                         (inventario.desbloqueios.includes(it.id) || premium)
                       }
-                      quantidadePossuida={quantidadePossuida(it, inventario, saldo, premium)}
+                      quantidadePossuida={quantidadePossuida(it, inventario, saldo)}
                       microBadge={MICRO_BADGE[it.id]}
                       onComprar={() => setConfirmar(it)}
                     />

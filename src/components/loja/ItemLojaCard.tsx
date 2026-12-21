@@ -1,16 +1,17 @@
 /**
  * ItemLojaCard — cartão 3D no estilo de jogo da Loja.
- * Estrutura em duas camadas em todos os ecrãs: topo com o azulejo do ícone
- * (cor do item só aqui) e o texto; base com o botão de compra de largura
- * total, para os botões ficarem sempre alinhados. Cartão neutro
+ * Topo com o azulejo do ícone (cor do item só aqui) e o texto: em linha no
+ * telemóvel, em coluna a partir de `sm`. Base com o botão de compra de
+ * largura total, para os botões ficarem sempre alinhados. Cartão neutro
  * (k-surface + k-line) para cumprir a regra "um acento preenchido por ecrã"
- * do DESIGN.md. Mostra um badge "Tens: N"/"Desbloqueado" quando o item
+ * do DESIGN.md. Mostra um selo "Tens: N"/"Desbloqueado" quando o item
  * já está na mochila.
  */
 import { motion, useReducedMotion } from "framer-motion";
 import { Check } from "lucide-react";
 import DiamanteNegro from "@/components/icons/DiamanteNegro";
 import ItemLojaIcone from "@/components/loja/ItemLojaIcone";
+import SeloPosse from "@/components/loja/SeloPosse";
 import type { ItemLoja } from "@/data/loja";
 
 interface Props {
@@ -80,11 +81,7 @@ const ItemLojaCard = ({
                 {microBadge}
               </span>
             )}
-            {etiquetaPossuido && (
-              <span className="inline-flex items-center rounded-k-pill border border-k-line bg-k-sunken px-2 py-0.5 k-caption font-extrabold text-k-ink-muted">
-                {etiquetaPossuido}
-              </span>
-            )}
+            {etiquetaPossuido && <SeloPosse>{etiquetaPossuido}</SeloPosse>}
           </div>
           <p className="k-body-sm mt-1 leading-snug text-k-ink-muted">{item.descricao}</p>
         </div>
