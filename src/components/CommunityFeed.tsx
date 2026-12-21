@@ -32,6 +32,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePremium } from "@/contexts/PremiumContext";
 import { Button } from "@/components/kwendi/Button";
+import { PublicProfileSheet } from "@/components/PublicProfileSheet";
 import { cn } from "@/lib/utils";
 
 const LANGUAGES = [
@@ -120,6 +121,7 @@ const CommunityFeed = ({ initialSubTab }: { initialSubTab?: SubTab } = {}) => {
   const [pendingOutIds, setPendingOutIds] = useState<Set<string>>(new Set());
   const [pendingInIds, setPendingInIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [profileId, setProfileId] = useState<string | null>(null);
 
   const loadProfiles = useCallback(async (ids: string[]): Promise<Record<string, Profile>> => {
     if (ids.length === 0) return {};
@@ -534,6 +536,7 @@ const CommunityFeed = ({ initialSubTab }: { initialSubTab?: SubTab } = {}) => {
                   }
                   onDraft={(v) => setCommentDraft((d) => ({ ...d, [p.id]: v }))}
                   onSubmitComment={() => submitComment(p.id)}
+                  onOpenProfile={setProfileId}
                 />
               ))
             )}
@@ -575,17 +578,26 @@ const CommunityFeed = ({ initialSubTab }: { initialSubTab?: SubTab } = {}) => {
                   >
                     {i + 1}
                   </div>
-                  {r.avatar_url ? (
-                    <img src={r.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full grid place-items-center bg-k-red-600 text-white font-extrabold text-xs border-2 border-k-red-700">
-                      {(r.nome ?? "K")[0]?.toUpperCase()}
-                    </div>
-                  )}
-                  <span className="flex-1 min-w-0 k-body-sm font-extrabold text-k-ink flex items-center gap-1.5 truncate">
-                    <span className="truncate">{r.nome ?? "Kwendian"}</span>
-                    {i === 0 && <Crown className="w-4 h-4 flex-shrink-0 text-k-yellow-700" fill="currentColor" aria-hidden />}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setProfileId(r.user_id)}
+                    aria-label={`Ver perfil de ${r.nome ?? "Kwendian"}`}
+                    className={cn(
+                      "flex min-h-12 flex-1 items-center gap-2 rounded-k-md text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-red-500",
+                    )}
+                  >
+                    {r.avatar_url ? (
+                      <img src={r.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover border-2 border-k-red-700" />
+                    ) : (
+                      <div className="grid h-9 w-9 place-items-center rounded-full bg-k-red-600 text-xs font-extrabold text-white border-2 border-k-red-700">
+                        {(r.nome ?? "K")[0]?.toUpperCase()}
+                      </div>
+                    )}
+                    <span className="min-w-0 flex-1 k-body-sm font-extrabold text-k-ink flex items-center gap-1.5 truncate">
+                      <span className="truncate">{r.nome ?? "Kwendian"}</span>
+                      {i === 0 && <Crown className="h-4 w-4 flex-shrink-0 text-k-yellow-700" fill="currentColor" aria-hidden />}
+                    </span>
+                  </button>
                   <span className="k-body-sm font-bold text-k-ink-muted whitespace-nowrap">{r.xp} XP</span>
                   {!isMe && (
                     isFriend ? (
@@ -620,6 +632,14 @@ const CommunityFeed = ({ initialSubTab }: { initialSubTab?: SubTab } = {}) => {
           )}
         </div>
       )}
+
+      <PublicProfileSheet
+        userId={profileId}
+        open={!!profileId}
+        onOpenChange={(o) => { if (!o) setProfileId(null); }}
+        seed={profileId ? ranking.find((r) => r.user_id === profileId) : undefined}
+        onFriendshipChange={() => { loadFriends(); loadRanking(); }}
+      />
     </div>
   );
 };
@@ -635,6 +655,7 @@ const PostCard = ({
   onToggleComments,
   onDraft,
   onSubmitComment,
+  onOpenProfile,
 }: {
   post: Post;
   reactions: Record<ReactionKey, number>;
@@ -646,6 +667,7 @@ const PostCard = ({
   onToggleComments: () => void;
   onDraft: (v: string) => void;
   onSubmitComment: () => void;
+  onOpenProfile?: (id: string) => void;
 }) => {
   const reduced = useReducedMotion();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -655,21 +677,28 @@ const PostCard = ({
 
   return (
     <article className="rounded-k-lg border-2 border-k-line bg-k-surface shadow-[0_3px_0_hsl(var(--k-line))] p-4">
-      <header className="flex items-center gap-3 mb-2">
-        <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-extrabold text-sm overflow-hidden bg-k-red-600 border-2 border-k-red-700">
-          {post.author?.avatar_url ? (
-            <img src={post.author.avatar_url} alt="" className="w-full h-full object-cover" />
-          ) : (
-            nome[0]?.toUpperCase()
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-extrabold text-k-ink text-sm">{nome}</div>
-          <div className="inline-flex items-center gap-1 k-caption font-bold mt-0.5 text-k-red-700">
-            <Trophy className="w-3 h-3" aria-hidden />
-            Kwendi
+      <header className="mb-2">
+        <button
+          type="button"
+          onClick={() => onOpenProfile?.(post.user_id)}
+          aria-label={`Ver perfil de ${nome}`}
+          className="flex min-h-12 w-full items-center gap-3 rounded-k-md text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-red-500"
+        >
+          <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-extrabold text-sm overflow-hidden bg-k-red-600 border-2 border-k-red-700">
+            {post.author?.avatar_url ? (
+              <img src={post.author.avatar_url} alt="" className="w-full h-full object-cover" />
+            ) : (
+              nome[0]?.toUpperCase()
+            )}
           </div>
-        </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-extrabold text-k-ink text-sm truncate">{nome}</div>
+            <div className="inline-flex items-center gap-1 k-caption font-bold mt-0.5 text-k-red-700">
+              <Trophy className="w-3 h-3" aria-hidden />
+              Kwendi
+            </div>
+          </div>
+        </button>
       </header>
       <p className="k-body-sm text-k-ink leading-relaxed whitespace-pre-wrap">{post.text}</p>
       {post.image_url && (

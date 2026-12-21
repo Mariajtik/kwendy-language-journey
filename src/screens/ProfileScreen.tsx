@@ -6,7 +6,7 @@
  * UI only — data comes from the same hooks and Supabase calls as before.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Share2,
@@ -35,6 +35,7 @@ import { getStat, STATS } from "@/lib/stats";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PublicProfileSheet } from "@/components/PublicProfileSheet";
 import { Button } from "@/components/kwendi/Button";
 import { Card } from "@/components/kwendi/Card";
 import { ProgressBar } from "@/components/kwendi/ProgressBar";
@@ -82,9 +83,23 @@ const ProfileScreen = () => {
     { id: string; nome: string | null; avatar_url: string | null; xp: number }[]
   >([]);
   const [amigosOpen, setAmigosOpen] = useState<null | "seguidores" | "seguindo">(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const { saldo } = useSaldo();
   const { ativo: premium } = usePremium();
   const { conquistas, resgatarConquista } = useMissoes();
+
+  const carregarAmigos = useCallback(async () => {
+    if (!user) return;
+    const { data: c } = await supabase.rpc("contar_amizades", { _uid: user.id });
+    if (c && c.length > 0) {
+      setCounts({
+        seguidores: (c[0] as any).seguidores ?? 0,
+        seguindo: (c[0] as any).seguindo ?? 0,
+      });
+    }
+    const { data: lst } = await supabase.rpc("listar_amigos", { _uid: user.id });
+    setAmigos((lst ?? []) as any);
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -102,20 +117,12 @@ const ProfileScreen = () => {
           created_at: data.created_at ?? null,
         });
       }
-      const { data: c } = await supabase.rpc("contar_amizades", { _uid: user.id });
-      if (!cancelled && c && c.length > 0) {
-        setCounts({
-          seguidores: (c[0] as any).seguidores ?? 0,
-          seguindo: (c[0] as any).seguindo ?? 0,
-        });
-      }
-      const { data: lst } = await supabase.rpc("listar_amigos", { _uid: user.id });
-      if (!cancelled) setAmigos((lst ?? []) as any);
+      await carregarAmigos();
     })();
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, carregarAmigos]);
 
   const desbloqueadas = useMemo(
     () => conquistas.filter((c) => c.desbloqueada),
@@ -534,6 +541,14 @@ const ProfileScreen = () => {
         )}
       </div>
 
+      <PublicProfileSheet
+        userId={selectedProfileId}
+        open={!!selectedProfileId}
+        onOpenChange={(o) => { if (!o) setSelectedProfileId(null); }}
+        seed={selectedProfileId ? amigos.find((a) => a.id === selectedProfileId) ?? undefined : undefined}
+        onFriendshipChange={() => carregarAmigos()}
+      />
+
       <BottomNav active="user" />
 
       <ConquistaModal
@@ -561,9 +576,12 @@ const ProfileScreen = () => {
           ) : (
             <div className="max-h-96 space-y-2 overflow-y-auto">
               {amigos.map((a) => (
-                <div
+                <button
                   key={a.id}
-                  className="flex items-center gap-3 rounded-k-md border border-k-line px-3 py-2"
+                  type="button"
+                  onClick={() => setSelectedProfileId(a.id)}
+                  aria-label={`Ver perfil de ${a.nome ?? "Kwendian"}`}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-k-md border border-k-line px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-k-red-500"
                 >
                   {a.avatar_url ? (
                     <img src={a.avatar_url} alt="" className="h-9 w-9 rounded-k-pill object-cover" />
@@ -578,7 +596,7 @@ const ProfileScreen = () => {
                     </div>
                     <div className="k-caption text-k-ink-muted">{a.xp} XP</div>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
