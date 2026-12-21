@@ -258,13 +258,17 @@ export const KwendiAvatar = ({
           {/* fill the eye sockets so no background shows around the whites */}
           <circle cx={EYE_L.cx} cy={EYE_L.cy} r={32.5} fill={SKIN} />
           <circle cx={EYE_R.cx} cy={EYE_R.cy} r={32.5} fill={SKIN} />
+          <circle cx={209} cy={293} r={11} fill={SKIN} />
+          <circle cx={461} cy={292.5} r={11} fill={SKIN} />
           <circle cx={209} cy={293} r={6} fill={EAR} />
           <circle cx={461.5} cy={292.5} r={6} fill={EAR} />
 
-          <path d={HAIR_PATH} fill={HAIR} stroke={HAIR} strokeWidth={3} strokeLinejoin="round" />
-          {/* soft fringe lobe where the trace left a narrow notch */}
-          <path d="M 354 250 C 362 236 371 226 380 222 C 389 228 394 240 398 253 C 388 254.5 376 252.5 364 251 Z" fill={HAIR} stroke={HAIR} strokeWidth={3} />
-          <path d="M 356 150 L 396 150 L 383 236 L 371 236 Z" fill={HAIR} />
+          <path d={HAIR_PATH} fill={HAIR} stroke={HAIR} strokeWidth={2.5} strokeLinejoin="round" />
+          {/* clear the right-brow area of the traced fringe so the brow sits on skin */}
+          <path
+            d="M 360 244 C 370 240 380 236 386 236 C 390 243 396 250 397 258 L 397 263 L 345 263 C 350 256 355 249 360 244 Z"
+            fill={SKIN}
+          />
           <path
             d="M 374 151 C 372 175 370 198 367 216"
             fill="none"
@@ -277,8 +281,8 @@ export const KwendiAvatar = ({
             animate={reduce ? undefined : { y: sobrancelhasErguidas ? -3 : 0 }}
             transition={{ duration: reduce ? 0 : 0.15, ease: "easeOut" }}
           >
-            <path d="M 277 269 Q 289 259 302 268" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
-            <path d="M 360 268 Q 374 259 386 269" fill="none" stroke={HAIR} strokeWidth={4} strokeLinecap="round" />
+            <path d="M 262 255 Q 288 243 314 256" fill="none" stroke={HAIR_DARK} strokeWidth={6.5} strokeLinecap="round" />
+            <path d="M 355 254 Q 380 243 404 256" fill="none" stroke={HAIR_DARK} strokeWidth={6.5} strokeLinecap="round" />
           </motion.g>
 
           {eye("L", EYE_L)}
