@@ -12,6 +12,7 @@ import SairConfirmModal from "@/screens/definicoes/SairConfirmModal";
 import { Card } from "@/components/kwendi/Card";
 import { usePremium } from "@/contexts/PremiumContext";
 import { cn } from "@/lib/utils";
+import AudioManager from "@/utils/audio";
 
 const DefinicoesScreen = () => {
   const nav = useNavigate();
@@ -19,6 +20,14 @@ const DefinicoesScreen = () => {
   const reduce = useReducedMotion() ?? false;
   const [sairAberto, setSairAberto] = useState(false);
   const { ativo: premiumAtivo, toggle: togglePremium } = usePremium();
+
+  /* Som próprio do interruptor: fanfarra ao ligar, clique ao desligar. */
+  const alternarDegustacao = () => {
+    const vaiLigar = !premiumAtivo;
+    togglePremium();
+    if (vaiLigar) AudioManager.play("achievement");
+    else AudioManager.play("click");
+  };
 
   const items = [
     { icon: UserIcon, label: t("def.conta", "Conta"), onClick: () => nav("/profile/conta") },
@@ -75,7 +84,8 @@ const DefinicoesScreen = () => {
             type="button"
             role="switch"
             aria-checked={premiumAtivo}
-            onClick={togglePremium}
+            onClick={alternarDegustacao}
+            data-sfx-silent="true"
             className="flex min-h-12 w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset"
           >
             <span className="min-w-0">
