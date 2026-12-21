@@ -235,14 +235,12 @@ export const KwendiAvatar = ({
       <svg viewBox="56 91 560 900" role="img" aria-label="Kwendi" className="h-full w-full">
         {/* ---------------- hair behind + body base ---------------- */}
         <g className="k-breathe">
-          <g className="k-buns">
-            <path d={BUN_L} fill={HAIR} />
-            <path d={BUN_R} fill={HAIR} />
-          </g>
-        {/* skin backing: fills hairline gaps so the video never shows through */}
-        <rect x={270} y={392} width={120} height={170} rx={28} fill={SKIN} />
-        <rect x={308} y={380} width={56} height={56} fill={SKIN} />
-        <rect x={266} y={530} width={126} height={32} fill={SKIN} />
+        {/* waist strip: fills the gap between the top and skirt, as on the card */}
+        <rect x={286} y={530} width={102} height={32} fill={SKIN} />
+        <g className="k-buns">
+          <path d={BUN_L} fill={HAIR} stroke={HAIR} strokeWidth={4} strokeLinejoin="round" />
+          <path d={BUN_R} fill={HAIR} stroke={HAIR} strokeWidth={4} strokeLinejoin="round" />
+        </g>
 
         {/* ---------------- head ---------------- */}
         <motion.g
@@ -255,7 +253,7 @@ export const KwendiAvatar = ({
           transition={reduce ? undefined : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
         >
           {/* solid skin under the face and fringe: removes traced-in gaps */}
-          <ellipse cx={330} cy={302} rx={114} ry={88} fill={SKIN} />
+          <ellipse cx={330} cy={302} rx={128} ry={104} fill={SKIN} />
           <path d={FACE} fill={SKIN} />
           {/* fill the eye sockets so no background shows around the whites */}
           <circle cx={EYE_L.cx} cy={EYE_L.cy} r={32.5} fill={SKIN} />
@@ -263,9 +261,9 @@ export const KwendiAvatar = ({
           <circle cx={209} cy={293} r={6} fill={EAR} />
           <circle cx={461.5} cy={292.5} r={6} fill={EAR} />
 
-          <path d={HAIR_PATH} fill={HAIR} />
+          <path d={HAIR_PATH} fill={HAIR} stroke={HAIR} strokeWidth={3} strokeLinejoin="round" />
           {/* soft fringe lobe where the trace left a narrow notch */}
-          <path d="M 354 250 C 362 236 371 226 380 222 C 389 228 394 240 398 253 C 388 254.5 376 252.5 364 251 Z" fill={HAIR} />
+          <path d="M 354 250 C 362 236 371 226 380 222 C 389 228 394 240 398 253 C 388 254.5 376 252.5 364 251 Z" fill={HAIR} stroke={HAIR} strokeWidth={3} />
           <path d="M 356 150 L 396 150 L 383 236 L 371 236 Z" fill={HAIR} />
           <path
             d="M 374 151 C 372 175 370 198 367 216"
@@ -336,17 +334,17 @@ export const KwendiAvatar = ({
         </g>
 
         {/* ---------------- top ---------------- */}
-        <path d={TOP} fill={RED} />
-        {/* neck: connects chin to the shirt neckline, as on the character card */}
-        <path
-          d="M 316.5 390 L 359.5 390 L 359.5 424 Q 338 437 316.5 424 Z"
-          fill={SKIN}
-        />
+        <path d={TOP} fill={RED} stroke={RED} strokeWidth={5} strokeLinejoin="round" />
+        {/* neck: short skin strip between the chin and the high collar, as on the card */}
+        <rect x={317.5} y={390} width={42} height={14.5} fill={SKIN} />
 
         {/* ---------------- skirt ---------------- */}
         <path
           d="M 296 556 C 288 560 283 566 279 574 C 272 590 267 606 262 622 C 255 646 249 664 243 682 C 240 690 239 698 241 706 C 244 715 252 720 264 720 L 406 720 C 418 720 432 716 435 706 C 437 698 436 690 433 682 C 427 664 421 646 414 622 C 409 606 404 590 397 574 C 393 566 388 560 380 556 Z"
           fill={INK}
+          stroke={INK}
+          strokeWidth={4}
+          strokeLinejoin="round"
         />
         <path d={starPath(378, 571.5, 11)} fill={GOLD} />
         </g>
