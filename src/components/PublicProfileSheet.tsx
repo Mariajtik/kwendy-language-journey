@@ -67,6 +67,7 @@ export const PublicProfileSheet = ({
   seed,
   onFriendshipChange,
 }: PublicProfileSheetProps) => {
+
   const { user } = useAuth();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [loading, setLoading] = useState(false);
@@ -105,6 +106,13 @@ export const PublicProfileSheet = ({
   useEffect(() => {
     if (!open || !userId) return;
     let cancelled = false;
+    // Reset all per-user state before loading the next profile.
+    setProfile(null);
+    setXp(seed?.xp ?? 0);
+    setStreak(seed?.ofensiva ?? 0);
+    setAchievements(seed?.conquistas ?? []);
+    setFriendship(isSelf ? "self" : "none");
+    setPendingId(null);
     setLoading(true);
     (async () => {
       try {
@@ -112,7 +120,6 @@ export const PublicProfileSheet = ({
         const p = (data?.[0] ?? null) as PublicProfile | null;
         if (!cancelled) setProfile(p);
 
-        // XP and streak from the public ranking list when available.
         const { data: ranking } = await supabase.rpc("listar_ranking", { _limit: 50 });
         const rankRow = (ranking ?? []).find((r: any) => r.user_id === userId);
         if (!cancelled && rankRow) {
@@ -120,15 +127,25 @@ export const PublicProfileSheet = ({
           if (typeof rankRow.ofensiva === "number") setStreak(rankRow.ofensiva);
         }
 
+        // Achievements are only readable for the signed-in user's own progress.
+        if (isSelf) {
+          const { data: prog } = await (supabase as any)
+            .from("progresso")
+            .select("conquistas")
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (!cancelled && Array.isArray(prog?.conquistas)) {
+            setAchievements(prog.conquistas as string[]);
+          }
+        }
+
         await loadFriendship();
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [open, userId, loadFriendship]);
+    return () => { cancelled = true; };
+  }, [open, userId]);
 
   // Reset when closed.
   useEffect(() => {
