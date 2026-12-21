@@ -40,7 +40,6 @@ const TotemSeparador = ({ numeroProximoModulo }: Props) => {
               transform: "translate(-50%, -50%)",
               width: "14%",
               aspectRatio: "1 / 1",
-              fontFamily: "Nunito, system-ui, sans-serif",
               fontSize: "clamp(20px, 5.5vw, 34px)",
               lineHeight: 1,
               textShadow:

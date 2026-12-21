@@ -77,7 +77,6 @@ const SplashScreen = () => {
             key="wordmark"
             className="font-black tracking-tight text-center select-none"
             style={{
-              fontFamily: "'Nunito', sans-serif",
               fontWeight: 900,
               fontSize: "clamp(3.5rem, 18vw, 6rem)",
               letterSpacing: "-0.02em",
