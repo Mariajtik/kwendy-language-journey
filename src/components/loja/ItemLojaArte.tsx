@@ -180,134 +180,217 @@ const PacoteFragmentos = ({ className }: ArteProps) => (
   </Svg>
 );
 
-/* ---------- Kianda: golden sea-crest shell over emerald waves ---------- */
+/* ---------- Kianda: golden scallop shell over two blue swells ---------- */
 const Kianda = ({ className }: ArteProps) => (
   <Svg className={className}>
     <path
-      d="M5 43C11 37 15 49 21 43C27 37 31 49 37 43C43 37 47 49 53 43C55 42 58 43 59 45V59H5Z"
+      d="M3 44C8 39 12 39 17 44C22 49 26 49 31 44C36 39 40 39 45 44C50 49 54 49 59 44V60H3Z"
+      fill="hsl(var(--k-blue-700))"
+    />
+    <path
+      d="M3 51C8 46 12 46 17 51C22 56 26 56 31 51C36 46 40 46 45 51C50 56 54 56 59 51V60H3Z"
       fill="hsl(var(--k-blue-500))"
     />
     <path
-      d="M5 49C11 43 15 55 21 49C27 43 31 55 37 49C43 43 47 55 53 49C55 48 58 49 59 51V59H5Z"
-      fill="hsl(var(--k-green-500))"
+      d="M20 51C22 49.4 24 49.4 26 51M38 51C40 49.4 42 49.4 44 51"
+      stroke="hsl(var(--k-surface))"
+      strokeWidth="2.2"
+      opacity="0.85"
+      {...stroke}
     />
     <path
-      d="M32 45C20 45 11 37 11 27C11 20 17 16 23 18C24 12 40 12 41 18C47 16 53 20 53 27C53 37 44 45 32 45Z"
+      d="M32 47C20.5 47 12 38.5 12 28.5C12 25.5 14 23.5 17 23.5C17.5 17.5 22.5 14 27.5 16C29.5 10.5 34.5 10.5 36.5 16C41.5 14 46.5 17.5 47 23.5C50 23.5 52 25.5 52 28.5C52 38.5 43.5 47 32 47Z"
       fill="hsl(var(--k-yellow-500))"
       stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="3"
+      {...stroke}
+    />
+    <path
+      d="M32 41L19 27M32 41L25 21M32 41L32 17M32 41L39 21M32 41L45 27"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.2"
+      {...stroke}
+    />
+    <path
+      d="M20.5 27C21.5 23.5 23.5 21.5 26 20.5"
+      stroke="hsl(var(--k-surface))"
+      strokeWidth="2.8"
+      opacity="0.9"
+      {...stroke}
+    />
+    <ellipse
+      cx="32"
+      cy="42.5"
+      rx="5.2"
+      ry="4.4"
+      fill="hsl(var(--k-surface))"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.4"
+    />
+    <circle cx="30.6" cy="41.4" r="1.3" fill="hsl(var(--k-yellow-500))" />
+    <circle cx="8.5" cy="35" r="2.4" fill="hsl(var(--k-surface))" opacity="0.9" />
+    <circle cx="55" cy="34" r="1.8" fill="hsl(var(--k-surface))" opacity="0.9" />
+    <circle cx="8" cy="27" r="1.5" fill="hsl(var(--k-surface))" opacity="0.75" />
+  </Svg>
+);
+
+/* ---------- Sumbi: green tortoise with a carved hexagonal shell ---------- */
+const Sumbi = ({ className }: ArteProps) => (
+  <Svg className={className}>
+    <path
+      d="M40 43H49V51C49 53.5 47 55 44.5 55C42 55 40 53.5 40 51Z"
+      fill="hsl(var(--k-green-700))"
+      stroke="hsl(var(--k-green-800))"
       strokeWidth="2.8"
       {...stroke}
     />
     <path
-      d="M32 42L20 24M32 42L26 20M32 42V18M32 42L38 20M32 42L44 24"
-      stroke="hsl(var(--k-yellow-700))"
-      strokeWidth="2"
+      d="M15 43H24V51C24 53.5 22 55 19.5 55C17 55 15 53.5 15 51Z"
+      fill="hsl(var(--k-green-700))"
+      stroke="hsl(var(--k-green-800))"
+      strokeWidth="2.8"
       {...stroke}
     />
     <path
-      d="M20 24C21 20 23.5 18.5 26 19"
-      stroke="hsl(var(--k-surface))"
-      strokeWidth="2.6"
-      {...stroke}
-      opacity="0.85"
-    />
-    <circle
-      cx="32"
-      cy="43"
-      r="4.2"
-      fill="hsl(var(--k-surface))"
-      stroke="hsl(var(--k-yellow-700))"
-      strokeWidth="2"
-    />
-  </Svg>
-);
-
-/* ---------- Sumbi: tortoise shell with geometric carvings ---------- */
-const Sumbi = ({ className }: ArteProps) => (
-  <Svg className={className}>
-    <rect x="14" y="44" width="9" height="9" rx="3" fill="hsl(var(--k-green-700))" />
-    <rect x="41" y="44" width="9" height="9" rx="3" fill="hsl(var(--k-green-700))" />
-    <circle
-      cx="55"
-      cy="35"
-      r="6.5"
+      d="M11 41L5 45.8L11.5 46.8Z"
       fill="hsl(var(--k-green-500))"
       stroke="hsl(var(--k-green-800))"
-      strokeWidth="2.6"
+      strokeWidth="2.4"
+      {...stroke}
     />
-    <circle cx="57" cy="33.5" r="1.3" fill="hsl(var(--k-ink))" />
     <path
-      d="M7 39C7 24.5 18 13 32 13C46 13 57 24.5 57 39C57 43 53.5 45 49 45H15C10.5 45 7 43 7 39Z"
+      d="M47 33C47 27.5 51 23.5 55.5 24.5C59.5 25.5 62 29.5 61.5 34.5C61 39.5 57.5 43 53.5 42.5C49.5 42 47 38.5 47 33Z"
+      fill="hsl(var(--k-green-500))"
+      stroke="hsl(var(--k-green-800))"
+      strokeWidth="3"
+      {...stroke}
+    />
+    <circle
+      cx="56"
+      cy="30.5"
+      r="3.2"
+      fill="hsl(var(--k-surface))"
+      stroke="hsl(var(--k-green-800))"
+      strokeWidth="2"
+    />
+    <circle cx="57" cy="30.9" r="1.4" fill="hsl(var(--k-ink))" />
+    <path
+      d="M53.5 37.5C55 38.6 57 38.6 58.5 37.5"
+      stroke="hsl(var(--k-green-800))"
+      strokeWidth="2.2"
+      {...stroke}
+    />
+    <path
+      d="M12 42C12 27 20.5 15.5 32 15.5C43.5 15.5 52 27 52 42C52 45 49.5 46.5 46.5 46.5H17.5C14.5 46.5 12 45 12 42Z"
       fill="hsl(var(--k-green-500))"
       stroke="hsl(var(--k-green-800))"
       strokeWidth="3"
       {...stroke}
     />
     <path
-      d="M32 21L41.5 26.5V37.5L32 43L22.5 37.5V26.5L32 21Z"
+      d="M12 41.5C20 45 44 45 52 41.5C52 44.5 49.5 46.5 46.5 46.5H17.5C14.5 46.5 12 44.5 12 41.5Z"
       fill="hsl(var(--k-green-700))"
-      stroke="hsl(var(--k-yellow-500))"
+      stroke="hsl(var(--k-green-800))"
       strokeWidth="2.4"
       {...stroke}
     />
     <path
-      d="M32 27.5L36 32L32 36.5L28 32L32 27.5Z"
-      fill="hsl(var(--k-yellow-500))"
-    />
-    <path
-      d="M19 28L22.5 30M44.5 30L41 28M16.5 38H21M47.5 38H43"
-      stroke="hsl(var(--k-yellow-500))"
+      d="M32 21.5L39.5 26V35L32 39.5L24.5 35V26Z"
+      fill="hsl(var(--k-green-700))"
+      stroke="hsl(var(--k-green-800))"
       strokeWidth="2.2"
       {...stroke}
     />
     <path
-      d="M15 29C16.5 23.5 21 19.5 26.5 18"
-      stroke="hsl(var(--k-surface))"
-      strokeWidth="2.6"
+      d="M17 29.5L24.5 31.5M47 29.5L39.5 31.5M19.5 38.5L24.5 35M44.5 38.5L39.5 35M32 21.5V17"
+      stroke="hsl(var(--k-green-800))"
+      strokeWidth="2"
       {...stroke}
-      opacity="0.75"
+    />
+    <path
+      d="M32 26.5L35.6 31L32 35.5L28.4 31Z"
+      fill="hsl(var(--k-yellow-500))"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="1.6"
+      {...stroke}
+    />
+    <path
+      d="M17.5 29C19 23.5 23 19.5 28.5 18"
+      stroke="hsl(var(--k-surface))"
+      strokeWidth="2.8"
+      opacity="0.8"
+      {...stroke}
     />
   </Svg>
 );
 
-/* ---------- Músicas Tradicionais: wooden kissange (thumb piano) ---------- */
+/* ---------- Pack de Músicas: wooden kissange with two floating notes ---------- */
 const MusicasTradicionais = ({ className }: ArteProps) => (
   <Svg className={className}>
+    <path
+      d="M22 10V4.5L38 2V7.5"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.8"
+      {...stroke}
+    />
+    <ellipse
+      cx="20"
+      cy="11"
+      rx="4.3"
+      ry="3.5"
+      fill="hsl(var(--k-yellow-500))"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.2"
+    />
+    <ellipse
+      cx="36"
+      cy="8.5"
+      rx="4.3"
+      ry="3.5"
+      fill="hsl(var(--k-yellow-500))"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.2"
+    />
     <rect
-      x="18"
-      y="8"
-      width="28"
-      height="48"
-      rx="8"
+      x="16"
+      y="22"
+      width="32"
+      height="36"
+      rx="9"
       fill="hsl(var(--k-brown-500))"
       stroke="hsl(var(--k-brown-700))"
       strokeWidth="3"
     />
     <path
-      d="M23 17V43"
+      d="M21 29V49"
       stroke="hsl(var(--k-brown-50))"
       strokeWidth="2.4"
+      opacity="0.65"
       {...stroke}
-      opacity="0.7"
     />
-    <circle cx="32" cy="45" r="4.4" fill="hsl(var(--k-brown-700))" />
-    <rect
-      x="21"
-      y="14"
-      width="22"
-      height="5.5"
-      rx="2.5"
-      fill="hsl(var(--k-yellow-500))"
-      stroke="hsl(var(--k-yellow-700))"
+    <circle
+      cx="32"
+      cy="48"
+      r="4"
+      fill="hsl(var(--k-brown-700))"
+      stroke="hsl(var(--k-brown-800))"
       strokeWidth="2"
     />
-    <rect x="23" y="19" width="2.6" height="21" rx="1.3" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
-    <rect x="27.6" y="19" width="2.6" height="19" rx="1.3" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
-    <rect x="32.2" y="19" width="2.6" height="17" rx="1.3" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
-    <rect x="36.8" y="19" width="2.6" height="19" rx="1.3" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
-    <rect x="41.4" y="19" width="2.6" height="21" rx="1.3" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
-    <circle cx="21" cy="12" r="2" fill="hsl(var(--k-red-500))" />
-    <circle cx="43" cy="12" r="2" fill="hsl(var(--k-red-500))" />
+    <rect
+      x="19"
+      y="26"
+      width="26"
+      height="6"
+      rx="3"
+      fill="hsl(var(--k-yellow-500))"
+      stroke="hsl(var(--k-yellow-700))"
+      strokeWidth="2.2"
+    />
+    <rect x="20.2" y="32" width="2.8" height="17" rx="1.4" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
+    <rect x="25.7" y="32" width="2.8" height="15" rx="1.4" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
+    <rect x="31.1" y="32" width="2.8" height="13" rx="1.4" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
+    <rect x="36.6" y="32" width="2.8" height="15" rx="1.4" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
+    <rect x="42" y="32" width="2.8" height="17" rx="1.4" fill="hsl(var(--k-surface))" stroke="hsl(var(--k-line-strong))" strokeWidth="1.4" />
   </Svg>
 );
 
