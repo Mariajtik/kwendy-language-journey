@@ -72,7 +72,7 @@ const MissaoCard = ({ missao, onResgatar }: Props) => {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="k-body-sm truncate font-extrabold leading-tight text-k-ink">
+              <h3 className="k-body-sm font-extrabold leading-tight text-k-ink">
                 {titulo}
               </h3>
               <p className="k-caption mt-1 leading-snug text-k-ink-muted">

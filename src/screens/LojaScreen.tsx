@@ -255,8 +255,8 @@ const LojaScreen = () => {
               <ArrowLeft className="h-5 w-5" aria-hidden />
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="k-h2 truncate text-k-ink">{t("loja.titulo", "Loja Kwendi")}</h1>
-              <p className="k-caption truncate text-k-ink-muted">
+              <h1 className="k-h2 leading-tight text-k-ink">{t("loja.titulo", "Loja Kwendi")}</h1>
+              <p className="k-caption leading-snug text-k-ink-muted">
                 {t("loja.subtitulo", "Power-ups, baús e cultura")}
               </p>
             </div>

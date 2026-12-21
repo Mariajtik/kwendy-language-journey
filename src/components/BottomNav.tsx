@@ -55,7 +55,8 @@ const BottomNav = ({ active }: BottomNavProps) => {
                 aria-label={item.label}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-k-md px-1 py-1",
+                  "relative flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-k-md px-1 py-1",
+                  item.key === "curious" ? "flex-[1.5]" : "flex-1",
                   "transition-colors duration-kfast focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700",
                   isActive ? "" : "hover:bg-k-paper/60",
                 )}

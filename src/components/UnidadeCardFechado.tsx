@@ -28,7 +28,7 @@ const UnidadeCardFechado = ({ modulo, unidade, expandida, onToggle }: Props) => 
         <p className="k-caption text-k-ink-subtle">
           Módulo {modulo.numero} · Unidade {unidade.numero}
         </p>
-        <p className="k-body mt-0.5 truncate text-k-ink">{unidade.titulo}</p>
+        <p className="k-body mt-0.5 leading-snug text-k-ink">{unidade.titulo}</p>
       </div>
     </div>
     <button
