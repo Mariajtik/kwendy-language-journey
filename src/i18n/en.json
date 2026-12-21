@@ -31,7 +31,11 @@
     "estatisticas": "Statistics",
     "idioma": "App Language",
     "sobre": "About Kwendi",
-    "sair": "Sign out"
+    "sair": "Sign out",
+    "beta": "Beta",
+    "degustacaoTitulo": "Kwendi Ouro trial",
+    "degustacaoLigada": "On for this device. Tap to turn off.",
+    "degustacaoDesligada": "Turn on the club benefits on this device."
   },
   "idioma": {
     "titulo": "App Language",

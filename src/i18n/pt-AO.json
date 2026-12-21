@@ -31,7 +31,11 @@
     "estatisticas": "Estatísticas",
     "idioma": "Idioma do App",
     "sobre": "Sobre o Kwendi",
-    "sair": "Sair"
+    "sair": "Sair",
+    "beta": "Beta",
+    "degustacaoTitulo": "Degustação Kwendi Ouro",
+    "degustacaoLigada": "Ligada neste dispositivo. Toca para desligar.",
+    "degustacaoDesligada": "Liga os benefícios do clube neste dispositivo."
   },
   "idioma": {
     "titulo": "Idioma do App",

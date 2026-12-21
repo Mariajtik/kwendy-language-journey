@@ -97,12 +97,14 @@ const PremiumPackCard = ({ onInteresse, jaInteressado = false, totalInteressados
         </Button>
       )}
 
-      <p className="mt-2.5 flex items-center justify-center gap-1.5 k-caption font-bold text-k-ink-muted">
-        <Users className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
-        <span>
-          Já somos <span className="k-num text-k-ink">{totalInteressados}</span> exploradores
-        </span>
-      </p>
+      {totalInteressados > 0 && (
+        <p className="mt-2.5 flex items-center justify-center gap-1.5 k-caption font-bold text-k-ink-muted">
+          <Users className="h-4 w-4 shrink-0" strokeWidth={2.5} aria-hidden />
+          <span>
+            Já somos <span className="k-num text-k-ink">{totalInteressados}</span> exploradores
+          </span>
+        </p>
+      )}
     </motion.div>
   );
 };

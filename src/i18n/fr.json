@@ -31,7 +31,11 @@
     "estatisticas": "Statistiques",
     "idioma": "Langue de l'App",
     "sobre": "À propos de Kwendi",
-    "sair": "Se déconnecter"
+    "sair": "Se déconnecter",
+    "beta": "Beta",
+    "degustacaoTitulo": "Essai Kwendi Ouro",
+    "degustacaoLigada": "Activé sur cet appareil. Touche pour désactiver.",
+    "degustacaoDesligada": "Active les avantages du club sur cet appareil."
   },
   "idioma": {
     "titulo": "Langue de l'App",

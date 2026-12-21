@@ -67,7 +67,9 @@ const DefinicoesScreen = () => {
         </Card>
 
         {/* Degustação Premium: fora da loja, só nas definições. */}
-        <p className="mb-2 mt-6 px-1 k-overline font-extrabold text-k-ink-muted">Beta</p>
+        <p className="mb-2 mt-6 px-1 k-overline font-extrabold text-k-ink-muted">
+          {t("def.beta", "Beta")}
+        </p>
         <Card tone="flat" className="p-4">
           <button
             type="button"
@@ -77,11 +79,13 @@ const DefinicoesScreen = () => {
             className="flex min-h-12 w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-inset"
           >
             <span className="min-w-0">
-              <span className="block k-body font-extrabold text-k-ink">Degustação Kwendi Ouro</span>
+              <span className="block k-body font-extrabold text-k-ink">
+                {t("def.degustacaoTitulo", "Degustação Kwendi Ouro")}
+              </span>
               <span className="block k-caption leading-snug text-k-ink-muted">
                 {premiumAtivo
-                  ? "Ligada neste dispositivo. Toca para desligar."
-                  : "Liga os benefícios do clube neste dispositivo."}
+                  ? t("def.degustacaoLigada", "Ligada neste dispositivo. Toca para desligar.")
+                  : t("def.degustacaoDesligada", "Liga os benefícios do clube neste dispositivo.")}
               </span>
             </span>
             <span

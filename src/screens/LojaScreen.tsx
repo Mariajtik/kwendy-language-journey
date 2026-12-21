@@ -62,8 +62,8 @@ const MICRO_BADGE: Partial<Record<ItemId, string>> = {
 
 const PREMIUM_KEY = "kwendi.premium.interessados";
 const PREMIUM_EU_KEY = "kwendi.premium.eu";
-/** Exploradores já na lista VIP antes deste dispositivo. */
-const VIP_BASE = 142;
+/** Sem contagem de servidor: a lista conta só os interessados deste dispositivo. */
+const VIP_BASE = 0;
 
 function lerNumero(chave: string): number {
   try {
