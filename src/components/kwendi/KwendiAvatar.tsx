@@ -334,12 +334,15 @@ export const KwendiAvatar = ({
         {/* ---------------- arms (behind the top) ---------------- */}
         <path d={ARM_L} fill={SKIN} />
         <g className={waving ? "k-arm k-arm-up" : "k-arm"}>
+          <rect x={392} y={478} width={30} height={32} rx={8} fill={SKIN} />
           <circle cx={412} cy={495} r={22} fill={SKIN} />
           <path d={ARM_R} fill={SKIN} />
         </g>
 
         {/* ---------------- top ---------------- */}
         <path d={TOP} fill={RED} stroke={RED} strokeWidth={5} strokeLinejoin="round" />
+        {/* sleeve cap covering the right shoulder joint */}
+        <circle cx={412} cy={495} r={24} fill={RED} />
         {/* neck: short skin strip between the chin and the high collar, as on the card */}
         <rect x={317.5} y={390} width={42} height={14.5} fill={SKIN} />
 
