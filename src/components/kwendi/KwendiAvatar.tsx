@@ -334,6 +334,7 @@ export const KwendiAvatar = ({
         {/* ---------------- arms (behind the top) ---------------- */}
         <path d={ARM_L} fill={SKIN} />
         <g className={waving ? "k-arm k-arm-up" : "k-arm"}>
+          <circle cx={412} cy={495} r={22} fill={SKIN} />
           <path d={ARM_R} fill={SKIN} />
         </g>
 

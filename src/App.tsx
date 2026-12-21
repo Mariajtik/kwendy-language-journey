@@ -126,7 +126,7 @@ const AnimatedRoutes = () => {
   }, []);
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="sync">
       <AdminTestingBanner />
       <StealthExpiryBanner />
       <RouteGate />

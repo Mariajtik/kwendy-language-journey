@@ -54,6 +54,10 @@ const ApresentationScreen = () => {
   const [loading, setLoading] = useState(false);
   const [muted, setMuted] = useState(true);
   const [hidden, setHidden] = useState(false);
+  const [mascotMounted, setMascotMounted] = useState(false);
+  useEffect(() => {
+    setMascotMounted(true);
+  }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const last = SLIDES.length - 1;
@@ -257,7 +261,7 @@ const ApresentationScreen = () => {
           <motion.div
             className="apresentation-mascot"
             style={{ originX: 0.5, originY: 1 }}
-            initial={reduceMotion ? false : { opacity: 0, y: 26, scaleY: 0.92, scaleX: 1.06 }}
+            initial={reduceMotion ? false : mascotMounted ? false : { opacity: 0, y: 26, scaleY: 0.92, scaleX: 1.06 }}
             animate={
               reduceMotion
                 ? { opacity: 1, y: 0, scaleY: 1, scaleX: 1 }
