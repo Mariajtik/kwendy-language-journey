@@ -751,29 +751,77 @@
   }
 }
 
-/* Kwendi's right arm turns up from the shoulder when she waves: one reach,
-   three glad swings between -104deg and -86deg, then it settles back down.
-   The full move is one animation that ends at 0deg, so the arm never snaps
-   when the class is removed. */
-.k-arm {
+/* Kwendi's right arm waves like a person:
+   - upper arm: lifts from the shoulder to the side and stays there;
+   - forearm: folds close at first, opens into the wave, then swings at the
+     elbow (three glad swings, zero speed at each turn);
+   - hand: palm to the viewer, leaning a little into each swing and arriving
+     about 45ms after the forearm, so it trails the swing;
+   - the way down folds the elbow again and lets the hand trail, then both
+     unfold to the rest pose.
+   Every part is animated on its own joint and ends where it started, so
+   nothing snaps when the class is removed.
+   Time: 0-14% lift, 14-74% swings, 74-100% down. */
+.k-upper,
+.k-fore,
+.k-wrist {
   transform-box: view-box;
-  transform-origin: 412px 495px;
 }
 
-.k-arm-up {
-  animation: k-arm-greet 3s both;
-}
+.k-upper { transform-origin: 412px 495px; }
+.k-fore { transform-origin: 440.6px 550px; }
+.k-wrist { transform-origin: 474.1px 614.2px; }
 
-@keyframes k-arm-greet {
-  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
-  14% { transform: rotate(-104deg); animation-timing-function: ease-in-out; }
-  24% { transform: rotate(-86deg); }
-  34% { transform: rotate(-104deg); }
-  44% { transform: rotate(-86deg); }
-  54% { transform: rotate(-104deg); }
-  64% { transform: rotate(-86deg); }
-  74% { transform: rotate(-104deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+.k-arm-up .k-upper { animation: k-greet-upper 3s both; }
+.k-arm-up .k-fore { animation: k-greet-fore 3s both; }
+.k-arm-up .k-wrist { animation: k-greet-wrist 3s both; }
+
+@keyframes k-greet-upper {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1); }
+  14% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  24% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  34% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  44% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  54% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  74% { transform: rotate(-80deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   100% { transform: rotate(0deg); }
+}
+
+@keyframes k-greet-fore {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  5% { transform: rotate(-62deg); animation-timing-function: ease-in-out; }
+  14% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  24% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  34% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  44% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  54% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  74% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  86% { transform: rotate(-58deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes k-greet-wrist {
+  0% { transform: rotate(90deg); animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  2% { transform: rotate(83.8deg); animation-timing-function: ease-in-out; }
+  3% { transform: rotate(88.6deg); animation-timing-function: ease-in-out; }
+  4% { transform: rotate(96.1deg); animation-timing-function: ease-in-out; }
+  5% { transform: rotate(105.8deg); animation-timing-function: ease-in-out; }
+  6% { transform: rotate(117.5deg); animation-timing-function: ease-in-out; }
+  8% { transform: rotate(127.8deg); animation-timing-function: ease-in-out; }
+  11% { transform: rotate(123.1deg); animation-timing-function: ease-in-out; }
+  14% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  15.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  25.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  35.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  45.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  55.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  65.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  75.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  80% { transform: rotate(119.9deg); animation-timing-function: ease-in-out; }
+  86% { transform: rotate(106.7deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { transform: rotate(90deg); }
 }
 
 /* The resting arm answers the greeting with a small outward sway. */
@@ -783,8 +831,8 @@
   transition: transform 320ms var(--k-ease-standard);
 }
 
-/* The hand turns from the resting mitten to the open waving palm while the
-   arm rises. A quick fade hides the turn during the fast first part of the lift. */
+/* The arm turns from the resting card arm to the waving rig while it rises.
+   A quick fade hides the turn during the fast first part of the lift. */
 .k-hand-rest,
 .k-hand-wave {
   transition: opacity 140ms linear;
@@ -828,7 +876,9 @@
     transition: none;
     animation: none !important;
   }
-  .k-arm-up {
+  .k-arm-up .k-upper,
+  .k-arm-up .k-fore,
+  .k-arm-up .k-wrist {
     animation: none !important;
   }
   .k-breathe,
