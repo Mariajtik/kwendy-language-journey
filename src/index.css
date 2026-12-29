@@ -783,6 +783,17 @@
   transition: transform 320ms var(--k-ease-standard);
 }
 
+/* The hand turns from the resting mitten to the open waving palm while the
+   arm rises. A quick fade hides the turn during the fast first part of the lift. */
+.k-hand-rest,
+.k-hand-wave {
+  transition: opacity 140ms linear;
+}
+
+.k-hand-hidden {
+  opacity: 0;
+}
+
 .k-arm-left-wave {
   transform: rotate(1.8deg);
 }

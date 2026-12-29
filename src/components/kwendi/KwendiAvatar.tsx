@@ -5,7 +5,7 @@
  *   - blink now and then (sometimes twice);
  *   - look at the pointer;
  *   - speak in syllable bursts with a matching brow lift;
- *   - wave with three glad hand swings and a happy eye squint;
+ *   - wave with three glad hand swings, palm to the viewer, and a happy eye squint;
  *   - breathe, with the hair buns swaying a beat behind.
  *   - wave soon after she appears.
  *
@@ -38,6 +38,38 @@ const IRIS = "#935530";
 const LID = "#393836";
 const WHITE = "#FFFFFD";
 const NOSE = "#8F3B1F";
+
+/* ---- waving arm ----
+   The traced ARM_R ends in a side-view mitten (the resting hand on the card).
+   To wave like a real person, the arm lifts from the shoulder and the hand
+   turns its palm to the viewer: fingers up, thumb toward the head. So the
+   waving arm is the traced arm cut at the wrist plus an open hand. */
+const ARM_R_ARM = `M 417.164 478.742 C 411.1 469.8 420.4 491.5 420.7 495.3 C 421.0 499.0 421.0 521.0 420.7 524.2 C 420.4 527.5 418.2 532.8 417.2 534.6 C 416.3 536.3 406.3 537.3 409.6 544.9 C 413.0 552.6 448.9 617.7 457.4 626.2 C 466.0 634.8 506.6 645.5 511.8 646.9 C 517.5 648.5 521.0 644.5 520.0 638.5 C 518.5 630.0 514.5 624.5 512.0 618.5 C 509.5 613.5 502.0 610.0 493.0 602.4 C 481.3 591.7 423.2 487.7 417.2 478.7 Z`;
+
+/** Open waving hand, drawn in a wrist frame (origin at the wrist, fingers
+    toward -y) and turned 104deg to follow the resting forearm. When the arm
+    is up (-104deg) the fingers point straight up and the palm faces out. */
+const WAVE_HAND = (
+  <g transform="translate(512 629) rotate(104) scale(0.93)">
+    {/* heel of the hand, over the wrist */}
+    <rect x={-16} y={-28} width={32} height={44} rx={13} fill={SKIN} />
+    {/* palm */}
+    <rect x={-21} y={-50} width={42} height={42} rx={20} fill={SKIN} />
+    {/* four fingers: index next to the thumb (toward the head), pinky outside */}
+    <rect x={-22} y={-74} width={10.5} height={30} rx={5.25} fill={SKIN} />
+    <rect x={-10.8} y={-80} width={10.8} height={36} rx={5.4} fill={SKIN} />
+    <rect x={0.4} y={-76} width={10.8} height={32} rx={5.4} fill={SKIN} />
+    <rect x={11.6} y={-68} width={10.4} height={26} rx={5.2} fill={SKIN} />
+    {/* thumb, out toward the head side */}
+    <path d="M -17 -24 L -32 -38" fill="none" stroke={SKIN} strokeWidth={13} strokeLinecap="round" />
+    {/* soft lines between the fingers */}
+    <g stroke={SKIN_SHADE} strokeWidth={2} strokeLinecap="round" opacity={0.55}>
+      <path d="M -11.2 -50 L -11.2 -58" />
+      <path d="M 0.2 -50 L 0.2 -60" />
+      <path d="M 11.4 -50 L 11.4 -57" />
+    </g>
+  </g>
+);
 
 /* ---- face landmarks (measured on the card) ---- */
 const EYE_L = { cx: 285.5, cy: 301 };
@@ -345,7 +377,16 @@ export const KwendiAvatar = ({
           {/* armpit filler: hidden under the shirt and arm at rest, it fills the
               wedge that opens while the arm lifts so no background shows */}
           <ellipse cx={415} cy={527} rx={15} ry={25} fill={SKIN} />
-          <path d={ARM_R} fill={SKIN} />
+          {/* the traced arm with the hand cut at the wrist */}
+          <path d={ARM_R_ARM} fill={SKIN} />
+          {/* rest: the traced arm with the mitten hand, as on the card */}
+          <g className={waving ? "k-hand-rest k-hand-hidden" : "k-hand-rest"}>
+            <path d={ARM_R} fill={SKIN} />
+          </g>
+          {/* wave: open hand with the palm to the viewer */}
+          <g className={waving ? "k-hand-wave" : "k-hand-wave k-hand-hidden"}>
+            {WAVE_HAND}
+          </g>
         </g>
 
         {/* ---------------- top ---------------- */}
