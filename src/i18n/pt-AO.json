@@ -47,7 +47,7 @@
   },
   "stats": {
     "titulo": "Estatísticas",
-    "subtitulo": "Progresso e ofensiva",
+    "subtitulo": "O teu ritmo de aprendiz",
     "semana": "Esta semana",
     "ofensiva": "Ofensiva",
     "dias": "dias",
@@ -64,7 +64,14 @@
     "exportar": "Exportar CSV",
     "gateTitulo": "Painel Premium",
     "gateDesc": "Desbloqueia o painel completo: XP semanal, tempo estudado, precisão e mapa de calor.",
-    "gateCta": "Obter Premium"
+    "gateCta": "Obter Premium",
+    "hero": "O Teu Ritmo de Aprendiz",
+    "grafico": "XP por dia (esta semana)",
+    "recordes": "Recordes Pessoais",
+    "vipTitulo": "Desbloqueia o painel Premium",
+    "vipDesc": "Mapa de calor de 20 semanas, exportação CSV e análise granular dos erros.",
+    "breakdown": "Erros por tipo (Premium)",
+    "breakdownDesc": "Em breve: análise granular dos teus erros."
   },
   "sair": {
     "titulo": "Queres mesmo sair?",

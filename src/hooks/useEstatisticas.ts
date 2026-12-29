@@ -15,21 +15,31 @@ export type DiaResumo = { data: string; xp: number; minutos: number; acertos: nu
 export type EstatisticasAggr = {
   carregado: boolean;
   diasAtivosSemana: string[]; // ISO date YYYY-MM-DD
+  diasSemanaAtual: DiaResumo[]; // 7 dias Seg-Dom da semana ISO actual
   xpSemanaAtual: number;
   xpSemanaAnterior: number;
   tempoTotal7d: number; // segundos
   precisao7d: number; // 0..1
   heatmap: DiaResumo[]; // 20 semanas × 7
+  totalLicoes: number; // total de lições concluídas no intervalo
+  melhorOfensiva: number; // maior ofensiva (dias seguidos) no intervalo
+  diaMaisProdutivoData: string | null;
+  diaMaisProdutivoXp: number;
 };
 
 const INICIAL: EstatisticasAggr = {
   carregado: false,
   diasAtivosSemana: [],
+  diasSemanaAtual: [],
   xpSemanaAtual: 0,
   xpSemanaAnterior: 0,
   tempoTotal7d: 0,
   precisao7d: 0,
   heatmap: [],
+  totalLicoes: 0,
+  melhorOfensiva: 0,
+  diaMaisProdutivoData: null,
+  diaMaisProdutivoXp: 0,
 };
 
 function toISODate(d: Date): string {
@@ -105,6 +115,29 @@ export function agregar(rows: LessonEventRow[], ref: Date = new Date()): Estatis
   const totalRespostas = acertos7 + erros7;
   const precisao = totalRespostas === 0 ? 0 : acertos7 / totalRespostas;
 
+  const diasHeatmap = dias.map((d) => porDia.get(d)!);
+  const diasSemanaAtual = diasHeatmap.slice(-7);
+
+  let melhorOfensiva = 0;
+  let seq = 0;
+  for (const d of diasHeatmap) {
+    if (d.xp > 0) {
+      seq += 1;
+      if (seq > melhorOfensiva) melhorOfensiva = seq;
+    } else {
+      seq = 0;
+    }
+  }
+
+  let diaMaisProdutivoData: string | null = null;
+  let diaMaisProdutivoXp = 0;
+  for (const d of diasHeatmap) {
+    if (d.xp > diaMaisProdutivoXp) {
+      diaMaisProdutivoXp = d.xp;
+      diaMaisProdutivoData = d.data;
+    }
+  }
+
   return {
     carregado: true,
     diasAtivosSemana: Array.from(diasAtivosSemanaSet).sort(),
@@ -112,7 +145,12 @@ export function agregar(rows: LessonEventRow[], ref: Date = new Date()): Estatis
     xpSemanaAnterior: xpAnt,
     tempoTotal7d: tempo7,
     precisao7d: precisao,
-    heatmap: dias.map((d) => porDia.get(d)!),
+    heatmap: diasHeatmap,
+    diasSemanaAtual,
+    totalLicoes: rows.length,
+    melhorOfensiva,
+    diaMaisProdutivoData,
+    diaMaisProdutivoXp,
   };
 }
 
