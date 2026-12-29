@@ -148,7 +148,9 @@ export const KwendiAvatar = ({
   useEffect(() => {
     if (reduce || !waveOnMount) return;
     const up = window.setTimeout(() => setWaving(true), 1100);
-    const down = window.setTimeout(() => setWaving(false), 3900);
+    /* backstop: the arm clears the wave on animationend, this only fires if
+       the browser never runs the animation */
+    const down = window.setTimeout(() => setWaving(false), 4500);
     return () => {
       window.clearTimeout(up);
       window.clearTimeout(down);
@@ -332,17 +334,22 @@ export const KwendiAvatar = ({
         </motion.g>
 
         {/* ---------------- arms (behind the top) ---------------- */}
-        <path d={ARM_L} fill={SKIN} />
-        <g className={waving ? "k-arm k-arm-up" : "k-arm"}>
-          <rect x={392} y={478} width={30} height={32} rx={8} fill={SKIN} />
-          <circle cx={412} cy={495} r={22} fill={SKIN} />
+        {/* both arms rest under the shirt: only the part outside its edge shows */}
+        <g className={waving ? "k-arm-left k-arm-left-wave" : "k-arm-left"}>
+          <path d={ARM_L} fill={SKIN} />
+        </g>
+        <g
+          className={waving ? "k-arm k-arm-up" : "k-arm"}
+          onAnimationEnd={() => setWaving(false)}
+        >
+          {/* armpit filler: hidden under the shirt and arm at rest, it fills the
+              wedge that opens while the arm lifts so no background shows */}
+          <ellipse cx={415} cy={527} rx={15} ry={25} fill={SKIN} />
           <path d={ARM_R} fill={SKIN} />
         </g>
 
         {/* ---------------- top ---------------- */}
         <path d={TOP} fill={RED} stroke={RED} strokeWidth={5} strokeLinejoin="round" />
-        {/* sleeve cap covering the right shoulder joint */}
-        <circle cx={412} cy={495} r={24} fill={RED} />
         {/* neck: short skin strip between the chin and the high collar, as on the card */}
         <rect x={317.5} y={390} width={42} height={14.5} fill={SKIN} />
 

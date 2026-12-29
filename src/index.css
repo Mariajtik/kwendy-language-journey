@@ -646,27 +646,39 @@
 }
 
 /* Kwendi's right arm turns up from the shoulder when she waves: one reach,
-   three glad swings between -104deg and -86deg, then it settles back down. */
+   three glad swings between -104deg and -86deg, then it settles back down.
+   The full move is one animation that ends at 0deg, so the arm never snaps
+   when the class is removed. */
 .k-arm {
   transform-box: view-box;
   transform-origin: 412px 495px;
-  transition: transform 700ms cubic-bezier(0.34, 1.25, 0.64, 1);
 }
 
 .k-arm-up {
-  transform: rotate(-104deg);
-  animation: k-arm-greet 1.7s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+  animation: k-arm-greet 3s both;
 }
 
 @keyframes k-arm-greet {
-  0% { transform: rotate(0deg); }
-  14% { transform: rotate(-104deg); }
-  27% { transform: rotate(-86deg); }
-  40% { transform: rotate(-104deg); }
-  53% { transform: rotate(-86deg); }
-  66% { transform: rotate(-104deg); }
-  79% { transform: rotate(-86deg); }
-  100% { transform: rotate(-104deg); }
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
+  14% { transform: rotate(-104deg); animation-timing-function: ease-in-out; }
+  24% { transform: rotate(-86deg); }
+  34% { transform: rotate(-104deg); }
+  44% { transform: rotate(-86deg); }
+  54% { transform: rotate(-104deg); }
+  64% { transform: rotate(-86deg); }
+  74% { transform: rotate(-104deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { transform: rotate(0deg); }
+}
+
+/* The resting arm answers the greeting with a small outward sway. */
+.k-arm-left {
+  transform-box: view-box;
+  transform-origin: 256px 495px;
+  transition: transform 320ms var(--k-ease-standard);
+}
+
+.k-arm-left-wave {
+  transform: rotate(1.8deg);
 }
 
 /* Slow breathing of the chest/shoulders and a pendulum sway on the hair buns. */
@@ -694,7 +706,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .k-arm {
+  .k-arm,
+  .k-arm-left {
     transition: none;
     animation: none !important;
   }
