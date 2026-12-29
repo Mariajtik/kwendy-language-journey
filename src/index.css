@@ -266,10 +266,12 @@
   min-height: 100dvh;
   overflow: hidden;
   isolation: isolate;
+  touch-action: manipulation;
   color: hsl(var(--k-surface));
   background-color: hsl(var(--k-green-700));
 }
 
+/* Telemóvel e tablet em pé: vídeo em ecrã inteiro. */
 .apresentation-video {
   position: absolute;
   inset: 0;
@@ -279,6 +281,35 @@
   object-fit: cover;
   object-position: center 54%;
   pointer-events: none;
+}
+
+/* Ecrãs largos: cópia desfocada do vídeo como fundo ambiente. */
+.apresentation-video-ambient {
+  position: absolute;
+  inset: -3rem;
+  z-index: 0;
+  width: calc(100% + 6rem);
+  height: calc(100% + 6rem);
+  object-fit: cover;
+  filter: blur(42px) saturate(1.05);
+  transform: scale(1.18);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+/* Ecrãs largos: palco 9:16 nítido. O vídeo é reduzido, nunca esticado. */
+.apresentation-video--stage {
+  inset: auto;
+  z-index: 2;
+  top: 5.25rem;
+  left: 50%;
+  width: auto;
+  height: calc(100dvh - 6.75rem);
+  aspect-ratio: 9 / 16;
+  object-position: center;
+  transform: translateX(-50%);
+  border: 1px solid hsl(var(--k-surface) / 0.18);
+  border-radius: var(--k-radius-lg);
 }
 
 .apresentation-shade {
@@ -297,7 +328,7 @@
 
 .apresentation-frame {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: min(100%, var(--kwendi-shell-wide));
   min-height: 100svh;
   min-height: 100dvh;
@@ -389,7 +420,7 @@
   outline-offset: 2px;
 }
 
-.apresentation-sound {
+.apresentation-round {
   display: grid;
   width: 3rem;
   height: 3rem;
@@ -398,22 +429,50 @@
   border-radius: 9999px;
 }
 
-.apresentation-pause {
+/* Aviso visual de pausa: não interceta toques; o ecrã inteiro continua a ser o botão. */
+.apresentation-paused {
   position: absolute;
-  z-index: 20;
-  top: 50%;
+  z-index: 22;
+  top: 26%;
   left: 50%;
-  padding: 1rem;
-  border-radius: 9999px;
-  background-color: hsl(var(--k-scrim) / 0.55);
-  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.125rem 0.5rem 0.5rem;
+  border: 1px solid hsl(var(--k-surface) / 0.18);
+  border-radius: var(--k-radius-pill);
+  background-color: hsl(var(--k-scrim) / 0.72);
+  color: hsl(var(--k-surface));
   backdrop-filter: blur(0.5rem);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.apresentation-pause-glyph {
+.apresentation-paused-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 9999px;
+  background-color: hsl(var(--k-surface) / 0.16);
+}
+
+.apresentation-paused-copy {
   display: flex;
-  gap: 0.375rem;
-  color: hsl(var(--k-surface));
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.apresentation-paused-copy .k-caption {
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--k-surface) / 0.82);
+}
+
+/* A barra de progresso congela com a pausa e com o separador escondido. */
+.apresentation-scene.is-paused .apresentation-progress-fill,
+.apresentation-scene.is-hidden .apresentation-progress-fill {
+  animation-play-state: paused;
 }
 
 .apresentation-copy-wrap {
@@ -459,46 +518,90 @@
 }
 
 .apresentation-nav {
-  display: none;
+  display: grid;
   position: absolute;
   z-index: 21;
-  top: 50%;
+  top: 26%;
   width: 3rem;
   height: 3rem;
   place-items: center;
   border-radius: 9999px;
-  border: 1px solid hsl(var(--k-surface) / 0.18);
-  background-color: hsl(var(--k-scrim) / 0.35);
+  border: 1px solid hsl(var(--k-surface) / 0.22);
+  background-color: hsl(var(--k-scrim) / 0.5);
   color: hsl(var(--k-surface));
   backdrop-filter: blur(0.5rem);
   transform: translateY(-50%);
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition: background-color var(--k-dur-base) var(--k-ease-standard),
+    opacity var(--k-dur-base) var(--k-ease-standard);
+  opacity: 0.85;
 }
 
 .apresentation-nav--prev {
-  left: 1.5rem;
+  left: 0.75rem;
 }
 
 .apresentation-nav--next {
-  right: 1.5rem;
+  right: 0.75rem;
 }
 
+.apresentation-nav:hover {
+  background-color: hsl(var(--k-scrim) / 0.7);
+  opacity: 1;
+}
+
+.apresentation-nav:focus-visible {
+  opacity: 1;
+  outline: 3px solid hsl(var(--k-blue-500));
+  outline-offset: 2px;
+}
+
+.apresentation-nav:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Dica de teclado: só em ecrãs largos com rato. */
 .apresentation-keyhint {
   display: none;
   position: absolute;
   z-index: 20;
-  top: 4.25rem;
+  top: 4.75rem;
   right: 3rem;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0;
   padding: 0.375rem 0.75rem;
-  border-radius: 9999px;
-  border: 1px solid hsl(var(--k-surface) / 0.18);
-  background-color: hsl(var(--k-scrim) / 0.35);
+  border-radius: var(--k-radius-pill);
+  border: 1px solid hsl(var(--k-surface) / 0.16);
+  background-color: hsl(var(--k-scrim) / 0.45);
   backdrop-filter: blur(0.5rem);
   font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: hsl(var(--k-surface) / 0.95);
+  color: hsl(var(--k-surface) / 0.9);
+}
+
+.apresentation-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.apresentation-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border: 1px solid hsl(var(--k-surface) / 0.28);
+  border-radius: var(--k-radius-sm);
+  background-color: hsl(var(--k-surface) / 0.14);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: hsl(var(--k-surface));
 }
 
 /* Kwendi stands above the text panel on phones, and grows on wider screens. */
@@ -584,12 +687,14 @@
     left: 3rem;
   }
 
+  /* Palco 9:16 ao centro: o painel fica à esquerda com largura própria,
+     sem tocar no palco nem na Kwendi. */
   .apresentation-copy-wrap {
-    padding: 0 46% 4rem 3rem;
+    padding: 0 0 4rem 3rem;
   }
 
   .apresentation-panel {
-    max-width: none;
+    max-width: calc(30vw - 2rem);
   }
 
   .apresentation-panel::after {
@@ -601,47 +706,48 @@
     border-right: 1px solid hsl(var(--k-surface) / 0.16);
   }
 
-  /* A seta seguinte fica ao lado da Kwendi, sem lhe tapar o corpo. */
-  .apresentation-nav--next {
-    right: calc(2.5rem + 36vw + 1rem);
-  }
-}
-
-@media (min-width: 80rem) {
-  .apresentation-nav--next {
-    right: calc(4rem + 36vw + 1rem);
-  }
-}
-
-/* Setas e dica de teclado: só em ecrãs com rato e largura de desktop. */
-@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
   .apresentation-nav {
-    display: grid;
-    opacity: 0.55;
+    top: 50%;
   }
 
-  .apresentation-scene:hover .apresentation-nav {
-    opacity: 0.85;
+  .apresentation-nav--prev {
+    left: 1.5rem;
   }
 
-  .apresentation-nav:hover {
-    background-color: hsl(var(--k-scrim) / 0.65);
-    opacity: 1;
+  .apresentation-nav--next {
+    right: 1.5rem;
   }
 
-  .apresentation-nav:focus-visible {
-    opacity: 1;
-    outline: 3px solid hsl(var(--k-blue-500));
-    outline-offset: 2px;
+  .apresentation-paused {
+    top: 50%;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .apresentation-nav {
+    top: 40%;
   }
 
-  .apresentation-nav:disabled {
-    opacity: 0;
-    pointer-events: none;
+  .apresentation-nav--prev {
+    left: 1.25rem;
   }
 
+  .apresentation-nav--next {
+    right: 1.25rem;
+  }
+}
+
+/* Dica de teclado: só em ecrãs largos com rato. */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
   .apresentation-keyhint {
-    display: block;
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apresentation-nav,
+  .apresentation-control {
+    transition: none;
   }
 }
 

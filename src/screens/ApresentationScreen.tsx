@@ -4,8 +4,11 @@
  * Primeira abertura do app: a Kwendi apresenta a missão.
  *
  * - Vídeo `mountain.mp4` como fundo (self-hosted, em public/media).
+ *   Em ecrãs largos (tablet deitado e desktop) o vídeo aparece num palco 9:16
+ *   nítido, sobre uma cópia desfocada do próprio vídeo, para não ser esticado.
  * - Cinco slides com barra de progresso animada.
- * - Toque: lado direito avança, lado esquerdo volta. Teclado: ← → Esc.
+ * - Tocar no ecrã pausa/continua. Espaço e Enter fazem o mesmo no teclado.
+ *   Setas ← → (e deslizar no ecrã táctil) mudam de slide. Esc pula.
  * - Último slide mostra o CTA "Vamos?" e segue para /features.
  * - Com `prefers-reduced-motion` não há auto-avanço nem vídeo a correr.
  */
@@ -15,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { setFlag } from "@/lib/backend/prefsFlags";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Volume2, VolumeX, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Volume2, VolumeX, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/kwendi/Button";
 import mountainAsset from "@/assets/mountain.mp4.asset.json";
 import { KwendiAvatar } from "@/components/kwendi/KwendiAvatar";
@@ -44,6 +47,9 @@ const SLIDES: Slide[] = [
 
 /* Duração de cada slide (ms) */
 const SLIDE_DURATION = 6500;
+/* Largura mínima onde o vídeo passa para o palco 9:16 (64rem) */
+const WIDE_QUERY = "(min-width: 64rem) and (orientation: landscape)";
+const CONTROL_SELECTOR = "button, a, input, textarea, select, [contenteditable='true']";
 
 const ApresentationScreen = () => {
   const navigate = useNavigate();
@@ -53,12 +59,21 @@ const ApresentationScreen = () => {
   const [finished, setFinished] = useState(false);
   const [loading, setLoading] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [anuncio, setAnuncio] = useState("");
   const [mascotMounted, setMascotMounted] = useState(false);
   useEffect(() => {
     setMascotMounted(true);
   }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const ambientRef = useRef<HTMLVideoElement | null>(null);
+  /* tempo que falta do slide atual, para a pausa não perder o progresso */
+  const remainingRef = useRef(SLIDE_DURATION);
+  const pointerStartRef = useRef<{ x: number; y: number; type: string } | null>(null);
+  const suppressClickRef = useRef(false);
+  const firstPauseEffect = useRef(true);
 
   const last = SLIDES.length - 1;
 
@@ -80,52 +95,116 @@ const ApresentationScreen = () => {
     navigate("/features", { replace: true });
   }, [navigate]);
 
-  /* Auto-avanço — parado com reduced motion ou com o separador escondido. */
-  useEffect(() => {
-    if (reduceMotion || hidden || finished) return;
-    const t = setTimeout(goNext, SLIDE_DURATION);
-    return () => clearTimeout(t);
-  }, [index, finished, hidden, reduceMotion, goNext]);
+  const togglePause = useCallback(() => {
+    /* com menos movimento não há auto-avanço nem vídeo, logo não há pausa */
+    if (reduceMotion) return;
+    setPaused((p) => !p);
+  }, [reduceMotion]);
 
-  /* Pausa o vídeo quando o separador fica escondido. */
+  /* Ecrãs largos: palco 9:16 nítido em vez de vídeo esticado. */
   useEffect(() => {
-    const onVisibility = () => {
-      const isHidden = document.hidden;
-      setHidden(isHidden);
-      if (isHidden) videoRef.current?.pause();
-      else videoRef.current?.play().catch(() => undefined);
+    const mq = window.matchMedia(WIDE_QUERY);
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  /* Auto-avanço — para com reduced motion, separador escondido ou pausa. */
+  useEffect(() => {
+    remainingRef.current = SLIDE_DURATION;
+  }, [index, finished]);
+
+  useEffect(() => {
+    if (reduceMotion || hidden || finished || paused) return;
+    const startedAt = Date.now();
+    const budget = remainingRef.current;
+    const t = window.setTimeout(() => {
+      remainingRef.current = SLIDE_DURATION;
+      goNext();
+    }, budget);
+    return () => {
+      window.clearTimeout(t);
+      remainingRef.current = Math.max(0, budget - (Date.now() - startedAt));
     };
+  }, [index, finished, hidden, reduceMotion, paused, goNext]);
+
+  /* Vídeo: toca quando o ecrã está ativo; para na pausa ou com o separador escondido. */
+  useEffect(() => {
+    const v = videoRef.current;
+    const amb = ambientRef.current;
+    if (reduceMotion || paused || hidden) {
+      v?.pause();
+      amb?.pause();
+      return;
+    }
+    v?.play().catch(() => undefined);
+    amb?.play().catch(() => undefined);
+  }, [paused, hidden, reduceMotion, wide]);
+
+  /* Separa o ecrã quando o separador fica escondido. */
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  /* Anúncio para leitores de ecrã quando a pausa muda. */
   useEffect(() => {
-    if (reduceMotion) return;
-    videoRef.current?.play().catch(() => undefined);
-  }, [reduceMotion]);
+    if (firstPauseEffect.current) {
+      firstPauseEffect.current = false;
+      return;
+    }
+    setAnuncio(paused ? "Apresentação pausada" : "Apresentação retomada");
+  }, [paused]);
 
-  /* Teclado: setas avançam/voltam, Esc pula. */
+  /* Teclado: Espaço/Enter pausa e continua, setas mudam, Esc pula. */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement | null;
+      const isControl = !!alvo?.closest(CONTROL_SELECTOR);
       if (e.key === "ArrowRight") goNext();
       else if (e.key === "ArrowLeft") goPrev();
-      else if (e.key === " " || e.code === "Space") {
-        const alvo = e.target as HTMLElement | null;
-        if (alvo?.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+      else if (e.key === " " || e.code === "Space" || e.key === "Enter") {
+        if (isControl) return;
         e.preventDefault();
-        goNext();
+        togglePause();
       } else if (e.key === "Escape") handleSkip();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, goPrev, handleSkip]);
+  }, [goNext, goPrev, handleSkip, togglePause]);
 
-  const handleTap = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const side: "L" | "R" = e.clientX - rect.left < rect.width / 2 ? "L" : "R";
-    videoRef.current?.play().catch(() => undefined);
-    if (side === "R") goNext();
-    else goPrev();
+  /* Toque: um toque pausa/continua; deslizar na horizontal muda de slide. */
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    const alvo = e.target as HTMLElement | null;
+    if (alvo?.closest(CONTROL_SELECTOR)) return;
+    pointerStartRef.current = { x: e.clientX, y: e.clientY, type: e.pointerType };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    if (!start || start.type === "mouse") return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 350);
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const handleSceneClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    togglePause();
   };
 
   const handleGo = () => {
@@ -139,6 +218,13 @@ const ApresentationScreen = () => {
   const current = SLIDES[index];
   const progressWidth = (i: number) =>
     i < index || finished ? "100%" : i === index ? undefined : "0%";
+  const sceneClass = [
+    "apresentation-scene",
+    paused ? "is-paused" : "",
+    hidden ? "is-hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
@@ -148,10 +234,25 @@ const ApresentationScreen = () => {
         path="/apresentation"
       />
       <div
-        className="apresentation-scene"
-        onPointerDown={() => videoRef.current?.play().catch(() => undefined)}
-        onClick={handleTap}
+        className={sceneClass}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onClick={handleSceneClick}
       >
+        {wide && (
+          <video
+            ref={ambientRef}
+            src={mountainAsset.url}
+            autoPlay={!reduceMotion}
+            preload="auto"
+            loop
+            muted
+            playsInline
+            aria-hidden
+            className="apresentation-video-ambient"
+          />
+        )}
+        <div className="apresentation-shade" aria-hidden="true" />
         <video
           ref={videoRef}
           src={mountainAsset.url}
@@ -161,16 +262,19 @@ const ApresentationScreen = () => {
           muted={muted}
           playsInline
           aria-hidden
-          className="apresentation-video"
+          className={wide ? "apresentation-video apresentation-video--stage" : "apresentation-video"}
         />
-        <div className="apresentation-shade" aria-hidden="true" />
+
+        <p className="sr-only" aria-live="polite">
+          {anuncio}
+        </p>
 
         <div className="apresentation-frame">
           <h1 className="sr-only">
             Apresentação do Kwendi: uma jornada pela língua Umbundu e cultura angolana
           </h1>
 
-          {/* ---- Barra superior: progresso, contador, pular ---- */}
+          {/* ---- Barra superior: progresso, contador, pausa, som, pular ---- */}
           <div className="apresentation-topbar">
             <div className="apresentation-progress" aria-hidden>
               {SLIDES.map((_, i) => (
@@ -181,7 +285,7 @@ const ApresentationScreen = () => {
                     style={{
                       width: progressWidth(i),
                       animation:
-                        i === index && !finished && !reduceMotion && !hidden
+                        i === index && !finished && !reduceMotion
                           ? `k-slide-fill ${SLIDE_DURATION}ms linear forwards`
                           : undefined,
                     }}
@@ -193,6 +297,20 @@ const ApresentationScreen = () => {
               {finished ? SLIDES.length : index + 1} de {SLIDES.length}
             </p>
 
+            {!reduceMotion && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePause();
+                }}
+                aria-label={paused ? "Continuar apresentação" : "Pausar apresentação"}
+                className="apresentation-control apresentation-round focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
+              >
+                {paused ? <Play className="h-5 w-5" aria-hidden /> : <Pause className="h-5 w-5" aria-hidden />}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={(e) => {
@@ -202,12 +320,12 @@ const ApresentationScreen = () => {
                 setMuted(next);
                 if (v) {
                   v.muted = next;
-                  if (!next) v.play().catch(() => undefined);
+                  if (!next && !paused && !reduceMotion) v.play().catch(() => undefined);
                 }
               }}
               aria-label={muted ? "Ativar som do vídeo" : "Desativar som do vídeo"}
               aria-pressed={!muted}
-              className="apresentation-control apresentation-sound focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
+              className="apresentation-control apresentation-round focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-scrim"
             >
               {muted ? <VolumeX className="h-5 w-5" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
             </button>
@@ -224,14 +342,13 @@ const ApresentationScreen = () => {
             </button>
           </div>
 
-          {/* ---- Setas de navegação (desktop com rato) ---- */}
+          {/* ---- Setas de navegação, nas bordas do ecrã ---- */}
           <button
             type="button"
             aria-label={index === 0 && !finished ? "Primeiro slide" : "Slide anterior"}
             disabled={index === 0 && !finished}
             onClick={(e) => {
               e.stopPropagation();
-              videoRef.current?.play().catch(() => undefined);
               goPrev();
             }}
             className="apresentation-nav apresentation-nav--prev"
@@ -244,17 +361,39 @@ const ApresentationScreen = () => {
             disabled={finished}
             onClick={(e) => {
               e.stopPropagation();
-              videoRef.current?.play().catch(() => undefined);
               goNext();
             }}
             className="apresentation-nav apresentation-nav--next"
           >
             <ChevronRight className="h-6 w-6" strokeWidth={2.5} aria-hidden />
           </button>
-          {!finished && (
-            <p className="apresentation-keyhint" aria-hidden="true">
-              ← → ou Espaço
-            </p>
+          {!finished && !reduceMotion && (
+            <div className="apresentation-keyhint" aria-hidden="true">
+              <span className="apresentation-key">
+                <kbd className="apresentation-kbd">Espaço</kbd> pausar
+              </span>
+              <span className="apresentation-key">
+                <kbd className="apresentation-kbd">
+                  <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+                </kbd>
+                <kbd className="apresentation-kbd">
+                  <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+                </kbd>
+                mudar
+              </span>
+            </div>
+          )}
+
+          {paused && (
+            <div className="apresentation-paused" aria-hidden="true">
+              <span className="apresentation-paused-icon">
+                <Play className="h-5 w-5" aria-hidden />
+              </span>
+              <span className="apresentation-paused-copy">
+                <span className="k-overline">Pausado</span>
+                <span className="k-caption">Toca para continuar</span>
+              </span>
+            </div>
           )}
 
           {/* ---- Mascote ---- */}
@@ -283,7 +422,7 @@ const ApresentationScreen = () => {
                   }
             }
           >
-            <KwendiAvatar speaking={!finished} waveOnMount />
+            <KwendiAvatar speaking={!finished && !paused} waveOnMount />
           </motion.div>
 
           {/* ---- Zona inferior: texto do slide ou CTA final ---- */}
@@ -308,9 +447,10 @@ const ApresentationScreen = () => {
                       <p className="k-caption mt-2 text-k-surface/80">— {current.autor}</p>
                     )}
                     {index === 0 && (
-                      <p className="k-caption mt-3 flex items-center gap-1.5 text-k-surface/80">
-                        Toca no lado direito para continuar
-                        <ArrowRight className="h-4 w-4" aria-hidden />
+                      <p className="k-caption mt-3 text-k-surface/80">
+                        {reduceMotion
+                          ? "Usa as setas para mudar"
+                          : "Toca para pausar · usa as setas para mudar"}
                       </p>
                     )}
                   </motion.div>
