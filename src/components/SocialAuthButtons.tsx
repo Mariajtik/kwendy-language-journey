@@ -46,8 +46,8 @@ const SocialAuthButtons = ({ mode = "login", tone = "light", onProvider }: Props
   const base =
     "inline-flex min-h-12 w-full select-none items-center justify-center gap-3 rounded-k-md border-2 px-5 k-body font-extrabold transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
-  const night =
-    "inline-flex min-h-14 w-full select-none items-center justify-center gap-3 rounded-k-md border border-transparent bg-k-surface px-5 k-body font-extrabold text-k-night-bg transition-[background-color,transform] duration-kfast ease-[var(--k-ease-standard)] active:translate-y-0.5 hover:bg-k-night-ink disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-night-focus focus-visible:ring-offset-2 focus-visible:ring-offset-k-night-bg motion-reduce:transition-none motion-reduce:active:translate-y-0";
+  // Night tone: Kwendi block button (white surface, 4 px edge, 3D press).
+  const night = "k-block";
 
   const apple = (
     <button

@@ -975,15 +975,15 @@
   --k-line-strong: 27 14% 68%;
   --k-scrim: 20 20% 10%;
 
-  /* Night access surface — deep teal, used by the login screen */
-  --k-night-bg: 184 58% 10%;
-  --k-night-bg-top: 184 46% 18%;
-  --k-night-bg-bottom: 186 64% 6%;
-  --k-night-surface: 185 32% 16%;
-  --k-night-line: 183 22% 32%;
-  --k-night-ink: 180 25% 97%;
-  --k-night-ink-muted: 180 18% 78%;
-  --k-night-focus: 172 68% 64%;
+  /* Night access surface — warm Kwendi night (ink + brand red), used by the login screen */
+  --k-night-bg: 20 24% 11%;
+  --k-night-bg-top: 2 58% 24%;
+  --k-night-bg-bottom: 20 34% 6%;
+  --k-night-surface: 22 18% 17%;
+  --k-night-line: 24 16% 34%;
+  --k-night-ink: 33 44% 96%;
+  --k-night-ink-muted: 30 18% 79%;
+  --k-night-focus: 202 100% 74%;
 
   /* Radius — three values only */
   --k-radius-sm: 0.5rem;   /* 8 */
@@ -1164,9 +1164,10 @@
 }
 
 /* ==========================================================================
-   NIGHT ACCESS — dark teal screen used by the login view.
-   The logo sits at the top and fades into the teal; the form fields and the
-   password eye take the night colours inside this scope only.
+   NIGHT ACCESS — warm dark screen used by the login view.
+   The logo sits at the top and fades into the night; the inputs keep the
+   light .input-duo skin, and the actions are Kwendi block buttons (.k-block)
+   with the same 3D press as .btn-duo.
    ========================================================================== */
 .k-night {
   background-color: hsl(var(--k-night-bg));
@@ -1177,36 +1178,86 @@
 }
 
 .k-night-hero {
-  -webkit-mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 42%, transparent 88%);
-  mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 42%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 62%, transparent 98%);
+  mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 62%, transparent 98%);
 }
 
-.k-night .input-duo {
-  background: hsl(var(--k-night-surface) / 0.82);
-  border-color: hsl(var(--k-night-line));
-  color: hsl(var(--k-night-ink));
+/* Block button: white surface, 4 px bottom edge, presses down like .btn-duo. */
+.k-block {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 2px solid hsl(var(--k-line));
+  border-radius: var(--k-radius-md);
+  background-color: hsl(var(--k-surface));
+  color: hsl(var(--k-ink));
+  padding: 0 1.25rem;
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 0 hsl(var(--k-line));
+  transition: transform var(--k-dur-fast) var(--k-ease-standard),
+    box-shadow var(--k-dur-fast) var(--k-ease-standard),
+    background-color var(--k-dur-fast) var(--k-ease-standard);
+}
+.k-block:hover {
+  background-color: hsl(var(--k-paper));
+}
+.k-block:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--k-shadow-press);
+}
+.k-block:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: 0 4px 0 hsl(var(--k-line));
+}
+.k-block:focus-visible {
+  outline: 3px solid hsl(var(--k-blue-500));
+  outline-offset: 2px;
 }
 
-.k-night .input-duo::placeholder {
-  color: hsl(var(--k-night-ink-muted) / 0.75);
+/* Primary: brand red fill, dark red edge — the app CTA. */
+.k-block-primary {
+  border-color: hsl(var(--k-red-700));
+  background-color: hsl(var(--k-red-600));
+  color: hsl(var(--k-surface));
+  box-shadow: 0 4px 0 hsl(var(--k-red-700));
+}
+.k-block-primary:hover {
+  background-color: hsl(var(--k-red-600));
+  filter: brightness(1.08);
+}
+.k-block-primary:disabled {
+  box-shadow: 0 4px 0 hsl(var(--k-red-700));
 }
 
-.k-night .input-duo:focus-visible {
-  border-color: hsl(var(--k-night-focus));
-  outline: 3px solid hsl(var(--k-night-focus) / 0.35);
+/* Toggle row with a chevron on the right. */
+.k-block-toggle {
+  padding-right: 3rem;
 }
 
-.k-night .input-duo ~ button {
-  color: hsl(var(--k-night-ink-muted));
-}
-
-.k-night .input-duo ~ button:hover {
-  color: hsl(var(--k-night-ink));
-}
-
-.k-night .input-duo ~ button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px hsl(var(--k-night-focus) / 0.55);
+@media (prefers-reduced-motion: reduce) {
+  .k-block {
+    transition: none;
+  }
+  .k-block:active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 4px 0 hsl(var(--k-line));
+  }
+  .k-block-primary:active:not(:disabled) {
+    box-shadow: 0 4px 0 hsl(var(--k-red-700));
+  }
 }
 
 /* ==========================================================================

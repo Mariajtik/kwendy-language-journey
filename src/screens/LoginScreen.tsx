@@ -1,9 +1,10 @@
 /**
  * LoginScreen.tsx
  * -----------------
- * Email + password login on the night access surface: deep teal background,
- * the Kwendi logo at the top fading into the teal, then the stacked sign-in
- * pills (Apple, Google, e-mail). Built on the Kwendi design system (tokens only).
+ * Email + password login on the Kwendi night surface: warm dark background,
+ * the Kwendi logo at the top fading into the night, then stacked block
+ * buttons (.k-block, 3D press) — Apple, Google and e-mail — in Nunito.
+ * Built on the Kwendi design system (tokens only).
  */
 
 import { useState } from "react";
@@ -17,11 +18,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { isDeviceTrusted } from "@/lib/deviceTrust";
 
-const nightPill =
-  "inline-flex min-h-14 w-full select-none items-center justify-center gap-3 rounded-k-md bg-k-surface px-5 k-body font-extrabold text-k-night-bg transition-[background-color,transform] duration-kfast ease-[var(--k-ease-standard)] hover:bg-k-night-ink active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-night-focus focus-visible:ring-offset-2 focus-visible:ring-offset-k-night-bg motion-reduce:transition-none motion-reduce:active:translate-y-0";
-
 const nightLink =
-  "rounded-k-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-night-focus";
+  "rounded-k-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500";
+
+const blockWhite =
+  "grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] hover:bg-k-paper active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-night-bg motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const LoginScreen = () => {
   const navigate = useNavigate();
@@ -91,11 +92,11 @@ const LoginScreen = () => {
           transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
           className="flex w-full max-w-xs flex-col items-center text-center"
         >
-          <span className="grid h-20 w-20 place-items-center rounded-k-pill bg-k-surface text-k-night-bg">
+          <span className="grid h-20 w-20 place-items-center rounded-k-lg border-2 border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
             <Check className="h-10 w-10" strokeWidth={3} aria-hidden />
           </span>
           <h1 className="k-h2 mt-6 text-k-night-ink">Autenticação concluída com sucesso.</h1>
-          <button type="button" className={`${nightPill} mt-8`} onClick={() => navigate("/home")}>
+          <button type="button" className="k-block k-block-primary mt-8" onClick={() => navigate("/home")}>
             Continuar
           </button>
         </motion.div>
@@ -114,7 +115,7 @@ const LoginScreen = () => {
       transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
     >
       <div className="relative flex min-h-dvh w-full max-w-[30rem] flex-col">
-        {/* Logo hero: fades into the teal, like the scene image of the reference */}
+        {/* Logo hero: fades into the night surface */}
         <header className="relative shrink-0">
           <img
             src={logo}
@@ -122,15 +123,11 @@ const LoginScreen = () => {
             draggable={false}
             className="k-night-hero h-[clamp(14rem,34dvh,20rem)] w-full object-cover"
           />
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-k-night-bottom/60 to-transparent"
-            aria-hidden
-          />
           <button
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Voltar"
-            className="absolute left-4 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center rounded-k-pill border border-k-night-ink/25 bg-k-night-bottom/45 text-k-night-ink backdrop-blur-sm transition-colors duration-kfast hover:bg-k-night-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-night-focus"
+            className={`absolute left-4 top-[max(0.75rem,env(safe-area-inset-top))] ${blockWhite}`}
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </button>
@@ -151,7 +148,7 @@ const LoginScreen = () => {
             onClick={() => setEmailOpen((v) => !v)}
             aria-expanded={emailOpen}
             aria-controls="login-email-form"
-            className="relative mt-3 inline-flex min-h-14 w-full select-none items-center justify-center gap-3 rounded-k-md border border-k-night-line bg-k-night-surface/70 pl-5 pr-12 k-body font-extrabold text-k-night-ink transition-colors duration-kfast ease-[var(--k-ease-standard)] hover:bg-k-night-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-night-focus focus-visible:ring-offset-2 focus-visible:ring-offset-k-night-bg motion-reduce:transition-none"
+            className="k-block k-block-primary k-block-toggle mt-3"
           >
             <Mail className="h-5 w-5" strokeWidth={2.4} aria-hidden />
             Continuar com e-mail
@@ -175,7 +172,7 @@ const LoginScreen = () => {
               >
                 <form
                   id="login-email-form"
-                  className="mt-3 rounded-k-lg border border-k-night-line/70 bg-k-night-surface/45 p-4"
+                  className="mt-3 rounded-k-lg border-2 border-k-night-line bg-k-night-surface p-4 shadow-[0_4px_0_hsl(var(--k-night-bg-bottom))]"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void handleLogin();
@@ -201,13 +198,13 @@ const LoginScreen = () => {
                     <button
                       type="button"
                       onClick={() => navigate("/forgot-password")}
-                      className={`k-body-sm min-h-12 px-1 font-bold text-k-night-focus ${nightLink}`}
+                      className={`k-body-sm min-h-12 px-1 font-extrabold text-k-red-500 ${nightLink}`}
                     >
                       Esqueceu a senha?
                     </button>
                   </div>
 
-                  <button type="submit" disabled={!podeEntrar || busy} className={nightPill}>
+                  <button type="submit" disabled={!podeEntrar || busy} className="k-block k-block-primary">
                     {busy && <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />}
                     Entrar
                   </button>
@@ -222,7 +219,7 @@ const LoginScreen = () => {
               <button
                 type="button"
                 onClick={() => navigate("/signup")}
-                className={`min-h-12 px-1 align-middle k-body-sm font-extrabold text-k-night-ink decoration-k-night-focus decoration-2 ${nightLink}`}
+                className={`min-h-12 px-1 align-middle k-body-sm font-extrabold text-k-yellow-500 decoration-k-yellow-500 decoration-2 ${nightLink}`}
               >
                 Começar
               </button>
