@@ -116,6 +116,18 @@ export default {
           },
           pink: "hsl(var(--k-pink-500))",
           scrim: "hsl(var(--k-scrim) / <alpha-value>)",
+          night: {
+            bg: "hsl(var(--k-night-bg))",
+            top: "hsl(var(--k-night-bg-top))",
+            bottom: "hsl(var(--k-night-bg-bottom))",
+            surface: "hsl(var(--k-night-surface))",
+            line: "hsl(var(--k-night-line))",
+            ink: {
+              DEFAULT: "hsl(var(--k-night-ink))",
+              muted: "hsl(var(--k-night-ink-muted))",
+            },
+            focus: "hsl(var(--k-night-focus))",
+          },
         },
       },
       borderRadius: {

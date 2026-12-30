@@ -975,6 +975,16 @@
   --k-line-strong: 27 14% 68%;
   --k-scrim: 20 20% 10%;
 
+  /* Night access surface — deep teal, used by the login screen */
+  --k-night-bg: 184 58% 10%;
+  --k-night-bg-top: 184 46% 18%;
+  --k-night-bg-bottom: 186 64% 6%;
+  --k-night-surface: 185 32% 16%;
+  --k-night-line: 183 22% 32%;
+  --k-night-ink: 180 25% 97%;
+  --k-night-ink-muted: 180 18% 78%;
+  --k-night-focus: 172 68% 64%;
+
   /* Radius — three values only */
   --k-radius-sm: 0.5rem;   /* 8 */
   --k-radius-md: 1rem;     /* 16 */
@@ -1151,6 +1161,52 @@
     radial-gradient(hsl(var(--k-line-strong) / 0.16) 1px, transparent 1px);
   background-size: 100% 100%, 22px 22px;
   background-repeat: no-repeat, repeat;
+}
+
+/* ==========================================================================
+   NIGHT ACCESS — dark teal screen used by the login view.
+   The logo sits at the top and fades into the teal; the form fields and the
+   password eye take the night colours inside this scope only.
+   ========================================================================== */
+.k-night {
+  background-color: hsl(var(--k-night-bg));
+  background-image:
+    radial-gradient(120% 50% at 50% 0%, hsl(var(--k-night-bg-top)) 0%, transparent 72%),
+    linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
+  color: hsl(var(--k-night-ink));
+}
+
+.k-night-hero {
+  -webkit-mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 42%, transparent 88%);
+  mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 42%, transparent 88%);
+}
+
+.k-night .input-duo {
+  background: hsl(var(--k-night-surface) / 0.82);
+  border-color: hsl(var(--k-night-line));
+  color: hsl(var(--k-night-ink));
+}
+
+.k-night .input-duo::placeholder {
+  color: hsl(var(--k-night-ink-muted) / 0.75);
+}
+
+.k-night .input-duo:focus-visible {
+  border-color: hsl(var(--k-night-focus));
+  outline: 3px solid hsl(var(--k-night-focus) / 0.35);
+}
+
+.k-night .input-duo ~ button {
+  color: hsl(var(--k-night-ink-muted));
+}
+
+.k-night .input-duo ~ button:hover {
+  color: hsl(var(--k-night-ink));
+}
+
+.k-night .input-duo ~ button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--k-night-focus) / 0.55);
 }
 
 /* ==========================================================================
