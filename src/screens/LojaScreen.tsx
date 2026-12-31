@@ -30,7 +30,6 @@ import PremiumInteresseModal from "@/components/loja/PremiumInteresseModal";
 import MochilaSheet from "@/components/inventario/MochilaSheet";
 import { CATEGORIAS, ITENS_LOJA, type CategoriaLoja, type ItemId, type ItemLoja } from "@/data/loja";
 import { usePremium } from "@/contexts/PremiumContext";
-import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
 import { useLoja } from "@/hooks/useLoja";
 import type { Inventario } from "@/hooks/useInventario";
 import type { Raridade, Saldo } from "@/hooks/useSaldo";
@@ -131,7 +130,6 @@ const LojaScreen = () => {
   const { comprar, saldo, inventario } = useLoja();
   const { estado: ofensiva } = useOfensiva();
   const { ativo: premium } = usePremium();
-  const { temaEscuro } = useAcessibilidade();
   const [tab, setTab] = useState<CategoriaLoja>("powerup");
   const [confirmar, setConfirmar] = useState<ItemLoja | null>(null);
   const [sucesso, setSucesso] = useState<ItemLoja | null>(null);
@@ -234,13 +232,8 @@ const LojaScreen = () => {
 
   return (
     <motion.div
-      className={`${temaEscuro ? "k-night-page " : ""}app-shell app-shell--wide relative`}
-      style={{
-        minHeight: "100dvh",
-        background: temaEscuro
-          ? "linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%)"
-          : "radial-gradient(120% 55% at 50% -10%, hsl(var(--k-yellow-500) / 0.22), transparent 65%), hsl(var(--k-paper))",
-      }}
+      className="k-paper-grain app-shell app-shell--wide relative"
+      style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}

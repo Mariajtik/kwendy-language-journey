@@ -32,7 +32,6 @@ import { useNivelamento } from "@/hooks/useNivelamento";
 import { rotularUnidade } from "@/data/nivelamento";
 import { PROVERBIOS } from "@/data/proverbios";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRICULO, type Modulo, type Unidade } from "@/data/curriculo";
 import UnidadeCardFechado from "@/components/UnidadeCardFechado";
@@ -293,7 +292,6 @@ const HomeScreen = () => {
   const { estado: niv, consumirPopup } = useNivelamento();
   const { ativo: premium } = usePremium();
   const { user } = useAuth();
-  const { temaEscuro } = useAcessibilidade();
   const reduceMotion = useReducedMotion() ?? false;
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
@@ -431,7 +429,7 @@ const HomeScreen = () => {
 
   return (
     <motion.div
-      className={`${temaEscuro ? "k-night-page " : ""}k-paper-grain app-shell app-shell--wide relative min-h-[100dvh]`}
+      className="k-paper-grain app-shell app-shell--wide relative min-h-[100dvh]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}

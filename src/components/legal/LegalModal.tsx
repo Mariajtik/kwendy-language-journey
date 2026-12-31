@@ -61,7 +61,7 @@ const LegalModal = ({ open, onClose, doc }: Props) => {
                 <p className="k-overline text-k-brown-700">Em resumo</p>
                 <ul className="mt-2 space-y-1.5">
                   {doc.resumo.map((linha) => (
-                    <li key={linha} className="flex gap-2 k-body-sm text-k-ink">
+                    <li key={linha} className="flex gap-2 k-body-sm text-k-yellow-800">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-k-green-700" strokeWidth={3} aria-hidden />
                       <span>{linha}</span>
                     </li>

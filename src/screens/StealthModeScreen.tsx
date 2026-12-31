@@ -14,7 +14,6 @@ import avatar from "@/assets/avatar.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { registerLocalUser, setStealthActive } from "@/lib/adminRegistry";
 import { Button } from "@/components/kwendi/Button";
-import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
 import { cn } from "@/lib/utils";
 
 const focusRing =
@@ -23,8 +22,6 @@ const focusRing =
 const StealthModeScreen = () => {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
-  const { temaEscuro } = useAcessibilidade();
-  const nightClass = temaEscuro ? "k-night-page " : "";
 
   /* Editable username — defaults to "Angola" */
   const [username, setUsername] = useState("Angola");
@@ -144,7 +141,7 @@ const StealthModeScreen = () => {
   if (activated) {
     return (
       <motion.div
-        className={`${nightClass}app-shell app-shell--form k-paper-grain flex flex-col items-center justify-center px-6 text-center`}
+        className="app-shell app-shell--form k-paper-grain flex flex-col items-center justify-center px-6 text-center"
         style={{ minHeight: "100dvh" }}
         initial={reduced ? false : { scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -170,7 +167,7 @@ const StealthModeScreen = () => {
 
   return (
     <motion.div
-      className={`${nightClass}app-shell app-shell--form k-paper-grain flex flex-col px-6 py-6`}
+      className="app-shell app-shell--form k-paper-grain flex flex-col px-6 py-6"
       style={{ minHeight: "100dvh" }}
       initial={reduced ? false : { opacity: 0, x: 40 }}
       animate={{ opacity: 1, x: 0 }}

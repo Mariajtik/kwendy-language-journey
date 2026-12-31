@@ -35,17 +35,17 @@ const SobreScreen = () => {
           <p className="k-overline text-k-red-700">
             {t("sobre.versao", "KWENDI · v0.1.0 (beta)")}
           </p>
-          <h2 className="k-h2 mt-1 text-balance text-k-ink">
+          <h2 className="k-h2 mt-1 text-balance text-k-brown-800">
             {t("sobre.slogan1", "Aprende Umbundu")}{" "}
             {t("sobre.slogan2", "de forma simples e divertida.")}
           </h2>
-          <p className="k-body-sm mt-3 text-k-ink-muted">
+          <p className="k-body-sm mt-3 text-k-brown-700">
             {t(
               "sobre.descricao",
               "Aplicação educacional para preservar e promover a riqueza linguística e cultural de Angola.",
             )}
           </p>
-          <p className="k-caption mt-3 inline-flex items-center gap-1 text-k-ink-muted">
+          <p className="k-caption mt-3 inline-flex items-center gap-1 text-k-brown-700">
             {t("sobre.feitoCom", "Feito com")}{" "}
             <KwendiIcon name="coracao" className="h-4 w-4" />
             {t("sobre.feitoResto", "em Angola.")}

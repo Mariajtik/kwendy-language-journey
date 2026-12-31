@@ -1201,7 +1201,6 @@
   color: hsl(var(--k-night-ink));
 }
 
-.k-night-page.k-paper-grain,
 .dark .k-paper-grain {
   background-color: hsl(var(--k-night-bg));
   background-image:
@@ -1216,7 +1215,7 @@ html.dark body {
   background-color: hsl(var(--k-night-bg));
 }
 
-/* Dialogs that open above a night page keep the night surface tokens. */
+/* Dialogs, sheets and modals that open above a night page keep the night surface tokens. */
 .dark [role="dialog"] {
   --k-paper: 20 24% 11%;
   --k-surface: 22 18% 17%;
@@ -1226,6 +1225,43 @@ html.dark body {
   --k-ink-subtle: 30 12% 64%;
   --k-line: 24 16% 34%;
   --k-line-strong: 24 18% 46%;
+  --k-scrim: 0 0% 0%;
+}
+
+/* Radix dialogs and sheets portal to <body>, so they use the shadcn surface by default. */
+.dark [role="dialog"][data-state] {
+  background-color: hsl(var(--k-paper));
+  border-color: hsl(var(--k-line));
+  color: hsl(var(--k-ink));
+}
+
+/* Toasts (Sonner and Radix) sit outside the screen tree: give them the night surface. */
+html.dark [data-sonner-toaster] {
+  --normal-bg: hsl(var(--k-night-surface));
+  --normal-border: hsl(var(--k-night-line));
+  --normal-text: hsl(var(--k-night-ink));
+  --success-bg: hsl(var(--k-night-surface));
+  --success-border: hsl(var(--k-night-line));
+  --success-text: hsl(var(--k-night-ink));
+  --error-bg: hsl(var(--k-night-surface));
+  --error-border: hsl(var(--k-red-600));
+  --error-text: hsl(var(--k-night-ink));
+  --info-bg: hsl(var(--k-night-surface));
+  --info-border: hsl(var(--k-night-line));
+  --info-text: hsl(var(--k-night-ink));
+}
+html.dark [data-sonner-toaster] [data-sonner-toast] {
+  background-color: hsl(var(--k-night-surface));
+  border-color: hsl(var(--k-night-line));
+  color: hsl(var(--k-night-ink));
+}
+html.dark [data-sonner-toaster] [data-description] {
+  color: hsl(var(--k-night-ink-muted));
+}
+html.dark li.group.pointer-events-auto {
+  background-color: hsl(var(--k-night-surface));
+  border-color: hsl(var(--k-night-line));
+  color: hsl(var(--k-night-ink));
 }
 
 /* Block button: white surface, 4 px bottom edge, presses down like .btn-duo. */
