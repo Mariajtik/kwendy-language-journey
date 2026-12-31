@@ -12,7 +12,7 @@ import { rememberOAuthNext } from "@/lib/authRedirect";
 interface Props {
   /** Action verb shown in the toast — "Login" or "Cadastro" */
   mode?: "login" | "signup";
-  /** "night" paints the white pills of the dark login screen, Apple first. */
+  /** "night" paints the white block buttons of the dark login screen. */
   tone?: "light" | "night";
   onProvider?: (provider: "google" | "apple") => void;
 }
@@ -93,17 +93,8 @@ const SocialAuthButtons = ({ mode = "login", tone = "light", onProvider }: Props
 
   return (
     <div className="flex w-full flex-col gap-3">
-      {tone === "night" ? (
-        <>
-          {apple}
-          {google}
-        </>
-      ) : (
-        <>
-          {google}
-          {apple}
-        </>
-      )}
+      {google}
+      {apple}
     </div>
   );
 };

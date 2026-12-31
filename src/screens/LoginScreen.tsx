@@ -1,9 +1,10 @@
 /**
  * LoginScreen.tsx
  * -----------------
- * Email + password login on the Kwendi night surface: warm dark background,
- * the Kwendi logo at the top fading into the night, then stacked block
- * buttons (.k-block, 3D press) — Apple, Google and e-mail — in Nunito.
+ * Email + password login on the original Kwendi paper surface: the logo as a
+ * hero card, then stacked Google, Apple and e-mail block buttons (.k-block,
+ * 3D press) in Nunito. When the dark theme is on in the app settings, the
+ * same layout uses the warm night surface instead.
  * Built on the Kwendi design system (tokens only).
  */
 
@@ -17,22 +18,38 @@ import SocialAuthButtons from "@/components/SocialAuthButtons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { isDeviceTrusted } from "@/lib/deviceTrust";
+import { useAcessibilidade } from "@/contexts/AcessibilidadeContext";
 
-const nightLink =
-  "rounded-k-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500";
+const linkBase =
+  "rounded-k-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px]";
 
-const blockWhite =
-  "grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] hover:bg-k-paper active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-k-night-bg motion-reduce:transition-none motion-reduce:active:translate-y-0";
+const backBase =
+  "grid h-12 w-12 place-items-center rounded-k-md border-2 border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] hover:bg-k-paper active:translate-y-1 active:shadow-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const LoginScreen = () => {
   const navigate = useNavigate();
   const reduce = useReducedMotion() ?? false;
+  const { temaEscuro } = useAcessibilidade();
+  const dark = temaEscuro;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailOpen, setEmailOpen] = useState(false);
   const [success, setSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const surface = dark ? "k-night" : "k-paper-grain app-shell app-shell--form";
+  const ink = dark ? "text-k-night-ink" : "text-k-ink";
+  const muted = dark ? "text-k-night-ink-muted" : "text-k-ink-muted";
+  const link = `${linkBase} ${dark ? "focus-visible:ring-k-blue-500" : "focus-visible:ring-k-blue-700"}`;
+  const back = `${backBase} ${
+    dark
+      ? "focus-visible:ring-k-blue-500 focus-visible:ring-offset-k-night-bg"
+      : "focus-visible:ring-k-blue-700 focus-visible:ring-offset-k-paper"
+  }`;
+  const backPos = dark
+    ? "absolute left-4 top-[max(0.75rem,env(safe-area-inset-top))]"
+    : "absolute left-7 top-[max(1.75rem,calc(env(safe-area-inset-top)+0.75rem))]";
 
   const handleLogin = async () => {
     if (!/\S+@\S+\.\S+/.test(email)) {
@@ -85,17 +102,17 @@ const LoginScreen = () => {
   /* ---- SUCCESS STATE ---- */
   if (success) {
     return (
-      <div className="k-night flex min-h-dvh w-full flex-col items-center justify-center px-5">
+      <div className={`${surface} flex min-h-dvh w-full flex-col items-center justify-center px-5`}>
         <motion.div
           initial={reduce ? false : { scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
           className="flex w-full max-w-xs flex-col items-center text-center"
         >
-          <span className="grid h-20 w-20 place-items-center rounded-k-lg border-2 border-k-green-700 bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
+          <span className="grid h-20 w-20 place-items-center rounded-k-pill bg-k-green-500 text-k-green-800 shadow-[0_4px_0_hsl(var(--k-green-700))]">
             <Check className="h-10 w-10" strokeWidth={3} aria-hidden />
           </span>
-          <h1 className="k-h2 mt-6 text-k-night-ink">Autenticação concluída com sucesso.</h1>
+          <h1 className={`k-h2 mt-6 ${ink}`}>Autenticação concluída com sucesso.</h1>
           <button type="button" className="k-block k-block-primary mt-8" onClick={() => navigate("/home")}>
             Continuar
           </button>
@@ -108,39 +125,49 @@ const LoginScreen = () => {
 
   return (
     <motion.div
-      className="k-night flex min-h-dvh w-full justify-center"
+      className={`${surface} flex min-h-dvh w-full justify-center`}
       initial={{ opacity: 0, x: reduce ? 0 : 24 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: reduce ? 0 : -24 }}
       transition={{ duration: reduce ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
     >
       <div className="relative flex min-h-dvh w-full max-w-[30rem] flex-col">
-        {/* Logo hero: fades into the night surface */}
+        {/* Logo hero: night fades into the dark surface; paper shows the logo as a card */}
         <header className="relative shrink-0">
-          <img
-            src={logo}
-            alt="Kwendi"
-            draggable={false}
-            className="k-night-hero h-[clamp(14rem,34dvh,20rem)] w-full object-cover"
-          />
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            aria-label="Voltar"
-            className={`absolute left-4 top-[max(0.75rem,env(safe-area-inset-top))] ${blockWhite}`}
-          >
+          {dark ? (
+            <img
+              src={logo}
+              alt="Kwendi"
+              draggable={false}
+              className="k-night-hero h-[clamp(14rem,34dvh,20rem)] w-full object-cover"
+            />
+          ) : (
+            <div className="px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+              <img
+                src={logo}
+                alt="Kwendi"
+                draggable={false}
+                className="h-[clamp(9rem,24dvh,15rem)] w-full rounded-k-lg border-2 border-k-red-700 object-cover shadow-[0_4px_0_hsl(var(--k-red-700))]"
+              />
+            </div>
+          )}
+          <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className={`${backPos} ${back}`}>
             <ArrowLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
           </button>
         </header>
 
-        <main className="relative -mt-12 flex flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <main
+          className={`relative flex flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+            dark ? "-mt-12" : "mt-6"
+          }`}
+        >
           <header className="flex flex-col items-center text-center">
-            <h1 className="k-h1 text-k-night-ink">Entrar na conta</h1>
-            <p className="k-body-sm mt-1 text-k-night-ink-muted">Bem-vindo de volta ao Kwendi.</p>
+            <h1 className={`k-h1 ${ink}`}>Entrar na conta</h1>
+            <p className={`k-body-sm mt-1 ${muted}`}>Bem-vindo de volta ao Kwendi.</p>
           </header>
 
           <div className="mt-7">
-            <SocialAuthButtons mode="login" tone="night" />
+            <SocialAuthButtons mode="login" tone={dark ? "night" : "light"} />
           </div>
 
           <button
@@ -172,13 +199,17 @@ const LoginScreen = () => {
               >
                 <form
                   id="login-email-form"
-                  className="mt-3 rounded-k-lg border-2 border-k-night-line bg-k-night-surface p-4 shadow-[0_4px_0_hsl(var(--k-night-bg-bottom))]"
+                  className={`mt-3 rounded-k-lg border-2 p-4 ${
+                    dark
+                      ? "border-k-night-line bg-k-night-surface shadow-[0_4px_0_hsl(var(--k-night-bg-bottom))]"
+                      : "border-k-line bg-k-surface shadow-[0_4px_0_hsl(var(--k-line))]"
+                  }`}
                   onSubmit={(e) => {
                     e.preventDefault();
                     void handleLogin();
                   }}
                 >
-                  <label className="k-caption mb-1.5 block text-k-night-ink-muted" htmlFor="login-email">
+                  <label className={`k-caption mb-1.5 block ${muted}`} htmlFor="login-email">
                     E-mail
                   </label>
                   <input
@@ -198,7 +229,7 @@ const LoginScreen = () => {
                     <button
                       type="button"
                       onClick={() => navigate("/forgot-password")}
-                      className={`k-body-sm min-h-12 px-1 font-extrabold text-k-red-500 ${nightLink}`}
+                      className={`k-body-sm min-h-12 px-1 font-extrabold ${dark ? "text-k-red-500" : "text-k-red-700"} ${link}`}
                     >
                       Esqueceu a senha?
                     </button>
@@ -214,26 +245,33 @@ const LoginScreen = () => {
           </AnimatePresence>
 
           <div className="mt-auto pt-8">
-            <p className="k-body-sm text-center text-k-night-ink-muted">
+            <p className={`k-body-sm text-center ${muted}`}>
               Ainda não tens conta?{" "}
               <button
                 type="button"
                 onClick={() => navigate("/signup")}
-                className={`min-h-12 px-1 align-middle k-body-sm font-extrabold text-k-yellow-500 decoration-k-yellow-500 decoration-2 ${nightLink}`}
+                className={`min-h-12 px-1 align-middle k-body-sm font-extrabold decoration-2 ${
+                  dark
+                    ? "text-k-yellow-500 decoration-k-yellow-500"
+                    : "text-k-red-700 decoration-k-red-700"
+                } ${link}`}
               >
                 Começar
               </button>
             </p>
-            <nav aria-label="Legal" className="mt-1 flex flex-wrap items-center justify-center gap-x-2 k-caption text-k-night-ink-muted">
+            <nav
+              aria-label="Legal"
+              className={`mt-1 flex flex-wrap items-center justify-center gap-x-2 k-caption ${muted}`}
+            >
               <button
                 type="button"
                 onClick={() => navigate("/privacy")}
-                className={`min-h-12 px-1 ${nightLink}`}
+                className={`min-h-12 px-1 ${link}`}
               >
                 Política de privacidade
               </button>
               <span aria-hidden>·</span>
-              <button type="button" onClick={() => navigate("/terms")} className={`min-h-12 px-1 ${nightLink}`}>
+              <button type="button" onClick={() => navigate("/terms")} className={`min-h-12 px-1 ${link}`}>
                 Termos de uso
               </button>
             </nav>

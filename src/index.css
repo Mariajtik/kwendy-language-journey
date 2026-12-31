@@ -1164,10 +1164,10 @@
 }
 
 /* ==========================================================================
-   NIGHT ACCESS — warm dark screen used by the login view.
-   The logo sits at the top and fades into the night; the inputs keep the
-   light .input-duo skin, and the actions are Kwendi block buttons (.k-block)
-   with the same 3D press as .btn-duo.
+   NIGHT ACCESS — warm dark screen used by the login view when the app dark
+   theme is on. The logo sits at the top and fades into the night; the inputs
+   keep the light .input-duo skin, and the actions are Kwendi block buttons
+   (.k-block) with the same 3D press as .btn-duo.
    ========================================================================== */
 .k-night {
   background-color: hsl(var(--k-night-bg));
