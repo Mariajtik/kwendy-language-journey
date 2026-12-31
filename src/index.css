@@ -1182,6 +1182,44 @@
   mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 62%, transparent 98%);
 }
 
+/* Night page: re-point the semantic surface tokens to the warm night values
+   when the app dark theme is on. Home and stealth mode use it on paper
+   screens so every card, label and border follows the dark surface. */
+.k-night-page {
+  --k-paper: 20 24% 11%;
+  --k-surface: 22 18% 17%;
+  --k-sunken: 220 12% 13%;
+  --k-ink: 33 44% 96%;
+  --k-ink-muted: 30 18% 79%;
+  --k-ink-subtle: 30 12% 64%;
+  --k-line: 24 16% 34%;
+  --k-line-strong: 24 18% 46%;
+  --k-scrim: 0 0% 0%;
+  background-color: hsl(var(--k-night-bg));
+  color: hsl(var(--k-night-ink));
+}
+
+.k-night-page.k-paper-grain {
+  background-color: hsl(var(--k-night-bg));
+  background-image:
+    radial-gradient(120% 40% at 50% 0%, hsl(var(--k-night-bg-top) / 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Dialogs that open above a night page keep the night surface tokens. */
+.dark [role="dialog"] {
+  --k-paper: 20 24% 11%;
+  --k-surface: 22 18% 17%;
+  --k-sunken: 220 12% 13%;
+  --k-ink: 33 44% 96%;
+  --k-ink-muted: 30 18% 79%;
+  --k-ink-subtle: 30 12% 64%;
+  --k-line: 24 16% 34%;
+  --k-line-strong: 24 18% 46%;
+}
+
 /* Block button: white surface, 4 px bottom edge, presses down like .btn-duo. */
 .k-block {
   position: relative;
