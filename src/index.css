@@ -1183,9 +1183,11 @@
 }
 
 /* Night page: re-point the semantic surface tokens to the warm night values
-   when the app dark theme is on. Home and stealth mode use it on paper
-   screens so every card, label and border follows the dark surface. */
-.k-night-page {
+   when the app dark theme is on. Every paper screen (.k-paper-grain) gets the
+   night surface automatically through the .dark class on <html>; .k-night-page
+   is kept for screens that build their own background, such as the shop. */
+.k-night-page,
+.dark .k-paper-grain {
   --k-paper: 20 24% 11%;
   --k-surface: 22 18% 17%;
   --k-sunken: 220 12% 13%;
@@ -1199,13 +1201,19 @@
   color: hsl(var(--k-night-ink));
 }
 
-.k-night-page.k-paper-grain {
+.k-night-page.k-paper-grain,
+.dark .k-paper-grain {
   background-color: hsl(var(--k-night-bg));
   background-image:
     radial-gradient(120% 40% at 50% 0%, hsl(var(--k-night-bg-top) / 0.55) 0%, transparent 70%),
     linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
   background-size: 100% 100%, 100% 100%;
   background-repeat: no-repeat;
+}
+
+/* Keep the wide-screen gutters on the warm night colour, not the old steel. */
+html.dark body {
+  background-color: hsl(var(--k-night-bg));
 }
 
 /* Dialogs that open above a night page keep the night surface tokens. */
