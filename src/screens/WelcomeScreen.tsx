@@ -70,7 +70,7 @@ const WelcomeScreen = () => {
               src={logo}
               alt="Kwendi"
               draggable={false}
-              className="h-[clamp(4.5rem,9dvh,6rem)] w-[clamp(4.5rem,9dvh,6rem)] rounded-k-md border-2 border-k-red-700 object-cover shadow-[0_4px_0_hsl(var(--k-red-700))]"
+              className="h-[clamp(5.5rem,13dvh,8rem)] w-auto rounded-k-lg border-2 border-k-red-700 object-cover shadow-[0_4px_0_hsl(var(--k-red-700))]"
             />
             <p className="k-caption mt-2 text-k-ink-muted">Aprende Umbundu</p>
           </motion.header>
@@ -81,7 +81,7 @@ const WelcomeScreen = () => {
               variants={item}
               className="k-welcome-card relative isolate w-full max-w-xl overflow-hidden rounded-k-lg border border-k-line bg-k-surface px-5 py-7 sm:px-10 sm:py-9"
             >
-              {/* Faint warm tint from the old road image, top of the card only */}
+              {/* Soft green paper wash from the old road image, over the whole card */}
               <div aria-hidden="true" className="k-welcome-tint">
                 <img src={natureRoad} alt="" draggable={false} />
               </div>
@@ -132,7 +132,7 @@ const WelcomeScreen = () => {
                 >
                   Modo Furtivo
                 </Button>
-                <p className="k-caption mt-1 text-center text-k-ink-subtle">
+                <p className="k-caption mt-1 text-center text-k-ink-muted">
                   Sem conta. Explora primeiro.
                 </p>
               </div>
