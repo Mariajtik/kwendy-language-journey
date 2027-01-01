@@ -1108,6 +1108,40 @@
   background-repeat: no-repeat;
 }
 
+/* Welcome: flat paper canvas for the light-only wordmark motif. The night
+   theme keeps the warm night gradient. */
+.k-paper-grain.k-welcome-canvas {
+  background-color: hsl(var(--k-paper));
+  background-image: none;
+  background-size: auto;
+  background-repeat: repeat;
+}
+
+.dark .k-paper-grain.k-welcome-canvas {
+  background-color: hsl(var(--k-night-bg));
+  background-image:
+    radial-gradient(120% 40% at 50% 0%, hsl(var(--k-night-bg-top) / 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Welcome: clean paper band around the card so the motif stays out of the
+   reading area. The night theme keeps the card's normal edge. */
+.k-welcome-card {
+  box-shadow: 0 3px 0 hsl(var(--k-line)), 0 0 0 1.5rem hsl(var(--k-paper));
+}
+
+@media (min-width: 640px) {
+  .k-welcome-card {
+    box-shadow: 0 3px 0 hsl(var(--k-line)), 0 0 0 2.5rem hsl(var(--k-paper));
+  }
+}
+
+.dark .k-welcome-card {
+  box-shadow: 0 3px 0 hsl(var(--k-line));
+}
+
 /* Keep the wide-screen gutters on the warm night colour, not the old steel. */
 html.dark body {
   background-color: hsl(var(--k-night-bg));

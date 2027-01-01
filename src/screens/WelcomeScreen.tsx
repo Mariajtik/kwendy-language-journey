@@ -13,6 +13,7 @@ import logo from "@/assets/logo.jpg";
 import { useAuth } from "@/contexts/AuthContext";
 import RouteSeo from "@/components/seo/RouteSeo";
 import { Button } from "@/components/kwendi/Button";
+import KwendiMotifBackdrop from "@/components/kwendi/KwendiMotifBackdrop";
 
 const WelcomeScreen = () => {
   const navigate = useNavigate();
@@ -48,18 +49,19 @@ const WelcomeScreen = () => {
         path="/welcome"
       />
       <motion.div
-        className="k-paper-grain app-shell app-shell--wide flex flex-col"
+        className="k-paper-grain k-welcome-canvas app-shell app-shell--wide flex flex-col"
         style={{ minHeight: "100dvh" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, x: -40 }}
         transition={{ duration: reduce ? 0 : 0.35 }}
       >
+        <KwendiMotifBackdrop />
         <motion.div
           variants={container}
           initial="hidden"
           animate="show"
-          className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-8 pt-6 sm:px-8 sm:pt-8"
+          className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-8 pt-6 sm:px-8 sm:pt-8"
         >
           {/* Brand row */}
           <motion.header variants={item} className="flex justify-center">
@@ -80,7 +82,7 @@ const WelcomeScreen = () => {
           <div className="flex flex-1 items-center justify-center py-8 sm:py-10">
             <motion.main
               variants={item}
-              className="w-full max-w-xl rounded-k-lg border border-k-line bg-k-surface px-5 py-7 shadow-k-rest sm:px-10 sm:py-9"
+              className="k-welcome-card w-full max-w-xl rounded-k-lg border border-k-line bg-k-surface px-5 py-7 sm:px-10 sm:py-9"
             >
               <h1 className="sr-only">Kwendi — aprenda Umbundu e descubra a cultura angolana</h1>
 
