@@ -106,6 +106,10 @@ export async function hydrateAll(userId: string) {
   window.dispatchEvent(new CustomEvent("kwendi:hydrated"));
 }
 
+// Device keys that must survive sign-out: accessibility/theme preferences and
+// the one-shot reset flag from main.tsx (without it the next load wipes them).
+const KEEP_ON_SIGN_OUT = new Set(["kwendi:acessibilidade", "kwendi.reset.v2"]);
+
 export function clearAllLocal() {
   currentUserId = null;
   merged.clear();
@@ -113,7 +117,7 @@ export function clearAllLocal() {
   pending.clear();
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith("kwendi"))
+      .filter((k) => k.startsWith("kwendi") && !KEEP_ON_SIGN_OUT.has(k))
       .forEach((k) => localStorage.removeItem(k));
   } catch {
     /* noop */

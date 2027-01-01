@@ -232,12 +232,8 @@ const LojaScreen = () => {
 
   return (
     <motion.div
-      className="app-shell app-shell--wide relative"
-      style={{
-        minHeight: "100dvh",
-        background:
-          "radial-gradient(120% 55% at 50% -10%, hsl(var(--k-yellow-500) / 0.22), transparent 65%), hsl(var(--k-paper))",
-      }}
+      className="k-paper-grain app-shell app-shell--wide relative"
+      style={{ minHeight: "100dvh" }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: reduce ? 0 : 0.2 }}

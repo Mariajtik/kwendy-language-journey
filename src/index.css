@@ -751,29 +751,77 @@
   }
 }
 
-/* Kwendi's right arm turns up from the shoulder when she waves: one reach,
-   three glad swings between -104deg and -86deg, then it settles back down.
-   The full move is one animation that ends at 0deg, so the arm never snaps
-   when the class is removed. */
-.k-arm {
+/* Kwendi's right arm waves like a person:
+   - upper arm: lifts from the shoulder to the side and stays there;
+   - forearm: folds close at first, opens into the wave, then swings at the
+     elbow (three glad swings, zero speed at each turn);
+   - hand: palm to the viewer, leaning a little into each swing and arriving
+     about 45ms after the forearm, so it trails the swing;
+   - the way down folds the elbow again and lets the hand trail, then both
+     unfold to the rest pose.
+   Every part is animated on its own joint and ends where it started, so
+   nothing snaps when the class is removed.
+   Time: 0-14% lift, 14-74% swings, 74-100% down. */
+.k-upper,
+.k-fore,
+.k-wrist {
   transform-box: view-box;
-  transform-origin: 412px 495px;
 }
 
-.k-arm-up {
-  animation: k-arm-greet 3s both;
-}
+.k-upper { transform-origin: 412px 495px; }
+.k-fore { transform-origin: 440.6px 550px; }
+.k-wrist { transform-origin: 474.1px 614.2px; }
 
-@keyframes k-arm-greet {
-  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.35, 0, 0.25, 1); }
-  14% { transform: rotate(-104deg); animation-timing-function: ease-in-out; }
-  24% { transform: rotate(-86deg); }
-  34% { transform: rotate(-104deg); }
-  44% { transform: rotate(-86deg); }
-  54% { transform: rotate(-104deg); }
-  64% { transform: rotate(-86deg); }
-  74% { transform: rotate(-104deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+.k-arm-up .k-upper { animation: k-greet-upper 3s both; }
+.k-arm-up .k-fore { animation: k-greet-fore 3s both; }
+.k-arm-up .k-wrist { animation: k-greet-wrist 3s both; }
+
+@keyframes k-greet-upper {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.4, 0, 0.25, 1); }
+  14% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  24% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  34% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  44% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  54% { transform: rotate(-80deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(-77deg); animation-timing-function: ease-in-out; }
+  74% { transform: rotate(-80deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   100% { transform: rotate(0deg); }
+}
+
+@keyframes k-greet-fore {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  5% { transform: rotate(-62deg); animation-timing-function: ease-in-out; }
+  14% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  24% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  34% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  44% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  54% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(-59deg); animation-timing-function: ease-in-out; }
+  74% { transform: rotate(-33deg); animation-timing-function: ease-in-out; }
+  86% { transform: rotate(-58deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes k-greet-wrist {
+  0% { transform: rotate(90deg); animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1); }
+  2% { transform: rotate(83.8deg); animation-timing-function: ease-in-out; }
+  3% { transform: rotate(88.6deg); animation-timing-function: ease-in-out; }
+  4% { transform: rotate(96.1deg); animation-timing-function: ease-in-out; }
+  5% { transform: rotate(105.8deg); animation-timing-function: ease-in-out; }
+  6% { transform: rotate(117.5deg); animation-timing-function: ease-in-out; }
+  8% { transform: rotate(127.8deg); animation-timing-function: ease-in-out; }
+  11% { transform: rotate(123.1deg); animation-timing-function: ease-in-out; }
+  14% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  15.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  25.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  35.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  45.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  55.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  65.5% { transform: rotate(129.7deg); animation-timing-function: ease-in-out; }
+  75.5% { transform: rotate(119.3deg); animation-timing-function: ease-in-out; }
+  80% { transform: rotate(119.9deg); animation-timing-function: ease-in-out; }
+  86% { transform: rotate(106.7deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  100% { transform: rotate(90deg); }
 }
 
 /* The resting arm answers the greeting with a small outward sway. */
@@ -781,6 +829,17 @@
   transform-box: view-box;
   transform-origin: 256px 495px;
   transition: transform 320ms var(--k-ease-standard);
+}
+
+/* The arm turns from the resting card arm to the waving rig while it rises.
+   A quick fade hides the turn during the fast first part of the lift. */
+.k-hand-rest,
+.k-hand-wave {
+  transition: opacity 140ms linear;
+}
+
+.k-hand-hidden {
+  opacity: 0;
 }
 
 .k-arm-left-wave {
@@ -817,7 +876,9 @@
     transition: none;
     animation: none !important;
   }
-  .k-arm-up {
+  .k-arm-up .k-upper,
+  .k-arm-up .k-fore,
+  .k-arm-up .k-wrist {
     animation: none !important;
   }
   .k-breathe,
@@ -913,6 +974,16 @@
   --k-line: 27 22% 87%;
   --k-line-strong: 27 14% 68%;
   --k-scrim: 20 20% 10%;
+
+  /* Night access surface — warm Kwendi night (ink + brand red), used by the login screen */
+  --k-night-bg: 20 24% 11%;
+  --k-night-bg-top: 2 58% 24%;
+  --k-night-bg-bottom: 20 34% 6%;
+  --k-night-surface: 22 18% 17%;
+  --k-night-line: 24 16% 34%;
+  --k-night-ink: 33 44% 96%;
+  --k-night-ink-muted: 30 18% 79%;
+  --k-night-focus: 202 100% 74%;
 
   /* Radius — three values only */
   --k-radius-sm: 0.5rem;   /* 8 */
@@ -1090,6 +1161,185 @@
     radial-gradient(hsl(var(--k-line-strong) / 0.16) 1px, transparent 1px);
   background-size: 100% 100%, 22px 22px;
   background-repeat: no-repeat, repeat;
+}
+
+/* ==========================================================================
+   NIGHT ACCESS — warm dark screen used by the login view when the app dark
+   theme is on. The logo sits at the top and fades into the night; the inputs
+   keep the light .input-duo skin, and the actions are Kwendi block buttons
+   (.k-block) with the same 3D press as .btn-duo.
+   ========================================================================== */
+.k-night {
+  background-color: hsl(var(--k-night-bg));
+  background-image:
+    radial-gradient(120% 50% at 50% 0%, hsl(var(--k-night-bg-top)) 0%, transparent 72%),
+    linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
+  color: hsl(var(--k-night-ink));
+}
+
+.k-night-hero {
+  -webkit-mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 62%, transparent 98%);
+  mask-image: linear-gradient(to bottom, hsl(0 0% 0%) 62%, transparent 98%);
+}
+
+/* Night page: re-point the semantic surface tokens to the warm night values
+   when the app dark theme is on. Every paper screen (.k-paper-grain) gets the
+   night surface automatically through the .dark class on <html>; .k-night-page
+   is kept for screens that build their own background, such as the shop. */
+.k-night-page,
+.dark .k-paper-grain {
+  --k-paper: 20 24% 11%;
+  --k-surface: 22 18% 17%;
+  --k-sunken: 220 12% 13%;
+  --k-ink: 33 44% 96%;
+  --k-ink-muted: 30 18% 79%;
+  --k-ink-subtle: 30 12% 64%;
+  --k-line: 24 16% 34%;
+  --k-line-strong: 24 18% 46%;
+  --k-scrim: 0 0% 0%;
+  background-color: hsl(var(--k-night-bg));
+  color: hsl(var(--k-night-ink));
+}
+
+.dark .k-paper-grain {
+  background-color: hsl(var(--k-night-bg));
+  background-image:
+    radial-gradient(120% 40% at 50% 0%, hsl(var(--k-night-bg-top) / 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, hsl(var(--k-night-bg)) 0%, hsl(var(--k-night-bg-bottom)) 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Keep the wide-screen gutters on the warm night colour, not the old steel. */
+html.dark body {
+  background-color: hsl(var(--k-night-bg));
+}
+
+/* Dialogs, sheets and modals that open above a night page keep the night surface tokens. */
+.dark [role="dialog"] {
+  --k-paper: 20 24% 11%;
+  --k-surface: 22 18% 17%;
+  --k-sunken: 220 12% 13%;
+  --k-ink: 33 44% 96%;
+  --k-ink-muted: 30 18% 79%;
+  --k-ink-subtle: 30 12% 64%;
+  --k-line: 24 16% 34%;
+  --k-line-strong: 24 18% 46%;
+  --k-scrim: 0 0% 0%;
+}
+
+/* Radix dialogs and sheets portal to <body>, so they use the shadcn surface by default. */
+.dark [role="dialog"][data-state] {
+  background-color: hsl(var(--k-paper));
+  border-color: hsl(var(--k-line));
+  color: hsl(var(--k-ink));
+}
+
+/* Toasts (Sonner and Radix) sit outside the screen tree: give them the night surface. */
+html.dark [data-sonner-toaster] {
+  --normal-bg: hsl(var(--k-night-surface));
+  --normal-border: hsl(var(--k-night-line));
+  --normal-text: hsl(var(--k-night-ink));
+  --success-bg: hsl(var(--k-night-surface));
+  --success-border: hsl(var(--k-night-line));
+  --success-text: hsl(var(--k-night-ink));
+  --error-bg: hsl(var(--k-night-surface));
+  --error-border: hsl(var(--k-red-600));
+  --error-text: hsl(var(--k-night-ink));
+  --info-bg: hsl(var(--k-night-surface));
+  --info-border: hsl(var(--k-night-line));
+  --info-text: hsl(var(--k-night-ink));
+}
+html.dark [data-sonner-toaster] [data-sonner-toast] {
+  background-color: hsl(var(--k-night-surface));
+  border-color: hsl(var(--k-night-line));
+  color: hsl(var(--k-night-ink));
+}
+html.dark [data-sonner-toaster] [data-description] {
+  color: hsl(var(--k-night-ink-muted));
+}
+html.dark li.group.pointer-events-auto {
+  background-color: hsl(var(--k-night-surface));
+  border-color: hsl(var(--k-night-line));
+  color: hsl(var(--k-night-ink));
+}
+
+/* Block button: white surface, 4 px bottom edge, presses down like .btn-duo. */
+.k-block {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: 2px solid hsl(var(--k-line));
+  border-radius: var(--k-radius-md);
+  background-color: hsl(var(--k-surface));
+  color: hsl(var(--k-ink));
+  padding: 0 1.25rem;
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 0 hsl(var(--k-line));
+  transition: transform var(--k-dur-fast) var(--k-ease-standard),
+    box-shadow var(--k-dur-fast) var(--k-ease-standard),
+    background-color var(--k-dur-fast) var(--k-ease-standard);
+}
+.k-block:hover {
+  background-color: hsl(var(--k-paper));
+}
+.k-block:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: var(--k-shadow-press);
+}
+.k-block:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: 0 4px 0 hsl(var(--k-line));
+}
+.k-block:focus-visible {
+  outline: 3px solid hsl(var(--k-blue-500));
+  outline-offset: 2px;
+}
+
+/* Primary: brand red fill, dark red edge — the app CTA. */
+.k-block-primary {
+  border-color: hsl(var(--k-red-700));
+  background-color: hsl(var(--k-red-600));
+  color: hsl(var(--k-surface));
+  box-shadow: 0 4px 0 hsl(var(--k-red-700));
+}
+.k-block-primary:hover {
+  background-color: hsl(var(--k-red-600));
+  filter: brightness(1.08);
+}
+.k-block-primary:disabled {
+  box-shadow: 0 4px 0 hsl(var(--k-red-700));
+}
+
+/* Toggle row with a chevron on the right. */
+.k-block-toggle {
+  padding-right: 3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-block {
+    transition: none;
+  }
+  .k-block:active:not(:disabled) {
+    transform: none;
+    box-shadow: 0 4px 0 hsl(var(--k-line));
+  }
+  .k-block-primary:active:not(:disabled) {
+    box-shadow: 0 4px 0 hsl(var(--k-red-700));
+  }
 }
 
 /* ==========================================================================

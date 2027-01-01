@@ -12,10 +12,12 @@ import { rememberOAuthNext } from "@/lib/authRedirect";
 interface Props {
   /** Action verb shown in the toast — "Login" or "Cadastro" */
   mode?: "login" | "signup";
+  /** "night" paints the white block buttons of the dark login screen. */
+  tone?: "light" | "night";
   onProvider?: (provider: "google" | "apple") => void;
 }
 
-const SocialAuthButtons = ({ mode = "login", onProvider }: Props) => {
+const SocialAuthButtons = ({ mode = "login", tone = "light", onProvider }: Props) => {
   const [busyProvider, setBusyProvider] = useState<"google" | "apple" | null>(null);
 
   const handle = async (provider: "google" | "apple") => {
@@ -44,35 +46,55 @@ const SocialAuthButtons = ({ mode = "login", onProvider }: Props) => {
   const base =
     "inline-flex min-h-12 w-full select-none items-center justify-center gap-3 rounded-k-md border-2 px-5 k-body font-extrabold transition-[transform,box-shadow,background-color] duration-kfast ease-[var(--k-ease-standard)] active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-k-blue-700 focus-visible:ring-offset-2 focus-visible:ring-offset-k-paper motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
+  // Night tone: Kwendi block button (white surface, 4 px edge, 3D press).
+  const night = "k-block";
+
+  const apple = (
+    <button
+      key="apple"
+      type="button"
+      onClick={() => handle("apple")}
+      disabled={busyProvider !== null}
+      className={
+        tone === "night"
+          ? night
+          : `${base} border-k-ink bg-k-ink text-k-surface shadow-[0_3px_0_hsl(var(--k-line-strong))] hover:brightness-110`
+      }
+    >
+      {busyProvider === "apple" ? (
+        <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
+      ) : (
+        <AppleIcon className="h-5 w-5" />
+      )}
+      Continuar com Apple
+    </button>
+  );
+
+  const google = (
+    <button
+      key="google"
+      type="button"
+      onClick={() => handle("google")}
+      disabled={busyProvider !== null}
+      className={
+        tone === "night"
+          ? night
+          : `${base} border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper`
+      }
+    >
+      {busyProvider === "google" ? (
+        <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
+      ) : (
+        <GoogleIcon className="h-5 w-5" />
+      )}
+      Continuar com Google
+    </button>
+  );
+
   return (
     <div className="flex w-full flex-col gap-3">
-      <button
-        type="button"
-        onClick={() => handle("google")}
-        disabled={busyProvider !== null}
-        className={`${base} border-k-line bg-k-surface text-k-ink shadow-[0_3px_0_hsl(var(--k-line))] hover:bg-k-paper`}
-      >
-        {busyProvider === "google" ? (
-          <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
-        ) : (
-          <GoogleIcon className="h-5 w-5" />
-        )}
-        Continuar com Google
-      </button>
-
-      <button
-        type="button"
-        onClick={() => handle("apple")}
-        disabled={busyProvider !== null}
-        className={`${base} border-k-ink bg-k-ink text-k-surface shadow-[0_3px_0_hsl(var(--k-line-strong))] hover:brightness-110`}
-      >
-        {busyProvider === "apple" ? (
-          <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
-        ) : (
-          <AppleIcon className="h-5 w-5" />
-        )}
-        Continuar com Apple
-      </button>
+      {google}
+      {apple}
     </div>
   );
 };

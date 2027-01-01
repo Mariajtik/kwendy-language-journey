@@ -11,7 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { AcessibilidadeProvider } from "@/contexts/AcessibilidadeContext";
+import { AcessibilidadeProvider, useAcessibilidade } from "@/contexts/AcessibilidadeContext";
 import { PremiumProvider } from "@/contexts/PremiumContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { useBackendSync } from "@/hooks/useBackendSync";
@@ -77,6 +77,17 @@ import PrivacyScreen from "./screens/PrivacyScreen";
 import TermsScreen from "./screens/TermsScreen";
 
 const queryClient = new QueryClient();
+
+/** Toasts follow the app theme (Acessibilidade settings), not the OS theme. */
+const Toasters = () => {
+  const { temaEscuro } = useAcessibilidade();
+  return (
+    <>
+      <Toaster />
+      <Sonner theme={temaEscuro ? "dark" : "light"} />
+    </>
+  );
+};
 
 const PUBLIC_ROUTES = new Set([
   "/",
@@ -205,8 +216,7 @@ const App = () => (
     <AcessibilidadeProvider>
       <PremiumProvider>
         <TooltipProvider>
-        <Toaster />
-        <Sonner />
+        <Toasters />
         <BrowserRouter>
           <AnimatedRoutes />
         </BrowserRouter>

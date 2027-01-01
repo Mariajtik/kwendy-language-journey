@@ -99,7 +99,7 @@ const CuriosidadeModal = ({ item, onClose }: Props) => {
         </button>
 
         {/* Title block */}
-        <div className="absolute bottom-5 left-5 right-5 text-k-surface">
+        <div className="absolute bottom-5 left-5 right-5 text-white">
           <span
             className="inline-block px-3 py-1 rounded-k-pill k-overline mb-2"
             style={{ background: color, color: "hsl(var(--k-ink))" }}
