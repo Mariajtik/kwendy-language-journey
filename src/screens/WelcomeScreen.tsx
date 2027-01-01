@@ -2,14 +2,13 @@
  * WelcomeScreen.tsx
  * ------------------
  * Main landing screen after the splash.
- * Greeting in Umbundu/Portuguese, the landscape image, a quote and the three
+ * Greeting in Umbundu/Portuguese, the brand quote and the three
  * entry actions. Built on the Kwendi design system (tokens only).
  */
 
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
-import natureRoad from "@/assets/nature-road.jpg";
 import logo from "@/assets/logo.jpg";
 import { useAuth } from "@/contexts/AuthContext";
 import RouteSeo from "@/components/seo/RouteSeo";
@@ -49,7 +48,7 @@ const WelcomeScreen = () => {
         path="/welcome"
       />
       <motion.div
-        className="k-paper-grain app-shell app-shell--wide"
+        className="k-paper-grain app-shell app-shell--wide flex flex-col"
         style={{ minHeight: "100dvh" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -60,76 +59,80 @@ const WelcomeScreen = () => {
           variants={container}
           initial="hidden"
           animate="show"
-          className="mx-auto flex w-full max-w-5xl flex-col px-5 pb-8 pt-6 sm:px-8"
-          style={{ minHeight: "100dvh" }}
+          className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-8 pt-6 sm:px-8 sm:pt-8"
         >
           {/* Brand row */}
-          <motion.header variants={item} className="flex items-center gap-3">
-            <img
-              src={logo}
-              alt=""
-              className="h-11 w-11 rounded-k-md border border-k-line object-cover shadow-k-rest"
-            />
-            <div>
-              <p className="k-overline text-k-red-700">Kwendi</p>
-              <p className="k-caption text-k-ink-muted">Aprende Umbundu</p>
+          <motion.header variants={item} className="flex justify-center">
+            <div className="flex items-center gap-3">
+              <img
+                src={logo}
+                alt=""
+                className="h-14 w-14 rounded-k-md border border-k-line object-cover shadow-k-rest"
+              />
+              <div>
+                <p className="k-overline text-k-red-700 dark:text-k-red-500">Kwendi</p>
+                <p className="k-caption text-k-ink-muted">Aprende Umbundu</p>
+              </div>
             </div>
           </motion.header>
 
-          <div className="mt-8 grid flex-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
-            {/* Greeting */}
-            <motion.section variants={item}>
+          {/* Content panel: greeting, quote and actions in one balanced column */}
+          <div className="flex flex-1 items-center justify-center py-8 sm:py-10">
+            <motion.main
+              variants={item}
+              className="w-full max-w-xl rounded-k-lg border border-k-line bg-k-surface px-5 py-7 shadow-k-rest sm:px-10 sm:py-9"
+            >
               <h1 className="sr-only">Kwendi — aprenda Umbundu e descubra a cultura angolana</h1>
+
+              {/* Welcome message: primary focal point */}
               <p className="k-display text-k-ink">Kalunga, ndati okasi?</p>
-              <p className="k-h2 mt-1 text-k-ink">
-                Onduko yange ame <span className="text-k-red-700">Kwendi</span>.
+              <p className="k-display mt-1 text-k-ink">
+                Onduko yange ame <span className="text-k-red-700 dark:text-k-red-500">Kwendi</span>.
               </p>
 
-              <p className="k-body mt-5 max-w-md text-k-ink-muted">
+              <p className="k-body mt-4 text-k-ink-muted">
                 Você já fala Umbundu? Ou não? Junte-se a nós!
               </p>
-            </motion.section>
 
-            {/* Landscape + quote */}
-            <motion.section variants={item}>
-              <div className="overflow-hidden rounded-k-lg border border-k-line bg-k-surface shadow-k-overlay">
-                <img
-                  src={natureRoad}
-                  alt="Estrada entre árvores — o caminho para a descoberta"
-                  className="aspect-[16/10] w-full object-cover lg:aspect-[4/3]"
-                />
-              </div>
-              <figure className="mt-4 border-l-4 border-k-yellow-500 pl-3">
+              {/* Quote */}
+              <figure className="mt-6 border-l-4 border-k-yellow-500 pl-4">
                 <blockquote className="k-body-sm text-k-ink">
                   "Cada caminho começa com um primeiro passo. Este é o teu rumo pela língua e cultura de
                   Angola."
                 </blockquote>
               </figure>
-            </motion.section>
+
+              {/* Actions — one primary, one secondary, one quiet entry */}
+              <div className="mt-8">
+                <Button block size="lg" onClick={() => navigate("/signup")}>
+                  Começar
+                </Button>
+
+                <Button
+                  block
+                  size="lg"
+                  variant="secondary"
+                  className="mt-3"
+                  onClick={() => navigate("/login")}
+                >
+                  Já tenho conta
+                </Button>
+
+                <Button
+                  block
+                  size="lg"
+                  variant="ghost"
+                  className="mt-2"
+                  onClick={() => navigate("/stealth")}
+                >
+                  Modo Furtivo
+                </Button>
+                <p className="k-caption mt-1 text-center text-k-ink-subtle">
+                  Sem conta. Explora primeiro.
+                </p>
+              </div>
+            </motion.main>
           </div>
-
-          {/* Actions — one primary, one secondary, one quiet entry */}
-          <motion.div variants={item} className="mt-8 lg:mt-10">
-            <Button block size="lg" onClick={() => navigate("/signup")}>
-              Começar
-            </Button>
-
-            <Button
-              block
-              variant="secondary"
-              className="mt-3"
-              onClick={() => navigate("/login")}
-            >
-              Já tenho conta
-            </Button>
-
-            <Button block variant="ghost" className="mt-1" onClick={() => navigate("/stealth")}>
-              Modo Furtivo
-            </Button>
-            <p className="k-caption mt-1 text-center text-k-ink-subtle">
-              Sem conta. Explora primeiro.
-            </p>
-          </motion.div>
         </motion.div>
       </motion.div>
     </>
